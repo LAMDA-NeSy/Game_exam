@@ -1,0 +1,11 @@
+{
+ "source": "game_first_exam/benchmarks/ptcg",
+ "files": {
+  "SOURCE.json": "7c4c658d76f9f8c59eb65e86a6fff8a44b3d50396827cfc44810fe5fde5586c1",
+  "adapter.py": "418e9b209484dd94b55ffa595bedc9dd492b06dc1122a0663e4d1db88dacfc45",
+  "instance_schema.py": "b24a6a83a21ac50b972a94442bcc63f74e0c543c4b706db2785a699e4817fc81",
+  "metric_rules.py": "6e4bcbf0e4211ecc654dfef00c5455a165dc182357c4cd9dc9d92602ba3e317a",
+  "requirements.txt": "bb09acd6a4b4189ab3028c5b35dbbef3db6473e341f5cc106d304bb935654450"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:ptcg-files-0.1.0@sha256:f5325d82a488e1e563c15601947af40aaddd5983959857e474c4ec7bf96d9000"
+}
