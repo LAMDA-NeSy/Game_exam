@@ -89,13 +89,16 @@ class Adapter:
         return actions[0]
 
     def _autoplay_opponent(self):
-        # Auto-play PLAYER2 until it is PLAYER1's turn (or the game ends).
+        # Auto-play PLAYER2 until it is PLAYER1's turn (or the game ends). Each
+        # opponent action is a distinct event, so capture the board after it for a
+        # per-event replay.
         while not self.done and not self._is_agent_turn():
             action = self._opponent_action()
             if action is None:
                 break
             self.obs, reward, self.done, self.info = self.env.step(action)
             self.return_ += float(reward)
+            self._observations.append(self.env.observe(self.PlayerId.PLAYER1))
 
     # ------------------------------------------------------------- contract
 

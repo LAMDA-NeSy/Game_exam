@@ -26,6 +26,7 @@ h1{font-size:20px;margin:4px 0} .meta{color:#94a3b8;font-size:13px;margin-bottom
 .card .sub{font-size:10px;color:#94a3b8}
 .nocard{width:120px;height:150px;border:1px dashed #475569;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;text-align:center;padding:4px;box-sizing:border-box}
 .hp{font-size:11px;color:#fca5a5} .energy{font-size:10px;color:#fde68a}
+.e{display:inline-block;font-size:9px;color:#0f172a;padding:1px 5px;border-radius:3px;margin:0 1px;font-weight:600}
 .events{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:13px}
 .events div{margin:2px 0} .summary{color:#94a3b8;font-size:12px;margin:2px 0}
 """
@@ -67,13 +68,28 @@ def load_images(cache_path):
     return name_to_img
 
 
+ENERGY_COLORS = {
+    "fire": "#f97316", "water": "#38bdf8", "grass": "#22c55e", "lightning": "#eab308",
+    "psychic": "#a855f7", "fighting": "#b45309", "darkness": "#334155", "metal": "#94a3b8",
+    "colorless": "#cbd5e1", "rainbow": "#f472b6",
+}
+
+
+def energy_badges(energy):
+    badges = []
+    for e in energy:
+        c = ENERGY_COLORS.get(e.lower(), "#64748b")
+        badges.append(f'<span class="e" style="background:{c}">{html.escape(e)}</span>')
+    return "".join(badges)
+
+
 def card_html(card, images):
     if not isinstance(card, dict):
         return '<div class="nocard">hidden</div>'
     name = card.get("name", "?")
     img = images.get(name)
     hp = card.get("hp")
-    energy = ",".join(card.get("energy") or [])
+    energy = card.get("energy") or []
     tool = ",".join(card.get("tool") or [])
     if img:
         body = f'<img src="{html.escape(img)}" alt="{html.escape(name)}">'
@@ -83,9 +99,12 @@ def card_html(card, images):
     if hp is not None:
         sub.append(f'<span class="hp">HP {hp}</span>')
     if energy:
-        sub.append(f'<span class="energy">{html.escape(energy)}</span>')
+        sub.append(energy_badges(energy))
     if tool:
         sub.append(f'<span class="energy">T:{html.escape(tool)}</span>')
+    attach = [a for a in (card.get("attachment") or []) if a != name]
+    if attach:
+        sub.append(f'<span class="energy">+{html.escape(",".join(attach))}</span>')
     return (f'<div class="card">{body}<div class="nm">{html.escape(name)}</div>'
             f'<div class="sub">{" ".join(sub)}</div></div>')
 
@@ -121,6 +140,21 @@ def obs_html(obs, images):
 
 def render(observations, cache_path):
     images = load_images(cache_path)
-    body = [obs_html(obs, images) for obs in observations]
+    frames = []
+    for i, obs in enumerate(observations):
+        frames.append(f"<div class='frame' id='frame-{i}'>{obs_html(obs, images)}</div>")
+    controls = (
+        "<div class='controls'>"
+        "<button id='prev'>&#9664;</button>"
+        "<button id='play'>&#9654;</button>"
+        "<button id='next'>&#9654;</button>"
+        "<span id='counter'></span>"
+        "<input type='range' id='slider' min='0' max='{max_i}' value='0'>"
+        "<label>speed <select id='speed'>"
+        "<option value='1200'>slow</option><option value='700' selected>normal</option>"
+        "<option value='350'>fast</option></select></label>"
+        "</div>"
+    ).format(max_i=len(frames) - 1)
     return ("<!doctype html><meta charset='utf-8'><title>PTCG 观战</title>"
-            f"<style>{CSS}</style><div class='board'>" + "\n<hr>\n".join(body) + "</div>")
+            f"<style>{CSS}</style><div class='board'>{controls}"
+            + "\n".join(frames) + f"</div><script>{JS}</script>")
