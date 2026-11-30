@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
     && rm -rf /var/lib/apt/lists/*
 
 # Native poke-env fork (VGC doubles support) and pinned runtime deps.
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:ed3c5b7a5a1dd2247d7fa819a6b16834debe7d27facb901be45062e2a9cfb422 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:c6dce9732e966d5ccf04a4eef422e42bd7e5b90abae6ca7fb46b5729c5e1e0b6 /requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir -r /srv/requirements.txt
 
 # Pin the native Pokemon Showdown simulator to the vgc-bench submodule commit.
@@ -23,11 +23,11 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:ed3c5b7a5a1dd2247d7fa819a6b16834debe7d27facb901be45062e2a9cfb422 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:ed3c5b7a5a1dd2247d7fa819a6b16834debe7d27facb901be45062e2a9cfb422 /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:ed3c5b7a5a1dd2247d7fa819a6b16834debe7d27facb901be45062e2a9cfb422 /vgc_bench /srv/vgc_bench
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:ed3c5b7a5a1dd2247d7fa819a6b16834debe7d27facb901be45062e2a9cfb422 /data /srv/data
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:ed3c5b7a5a1dd2247d7fa819a6b16834debe7d27facb901be45062e2a9cfb422 /models /srv/models
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:c6dce9732e966d5ccf04a4eef422e42bd7e5b90abae6ca7fb46b5729c5e1e0b6 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:c6dce9732e966d5ccf04a4eef422e42bd7e5b90abae6ca7fb46b5729c5e1e0b6 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:c6dce9732e966d5ccf04a4eef422e42bd7e5b90abae6ca7fb46b5729c5e1e0b6 /vgc_bench /srv/vgc_bench
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:c6dce9732e966d5ccf04a4eef422e42bd7e5b90abae6ca7fb46b5729c5e1e0b6 /data /srv/data
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:c6dce9732e966d5ccf04a4eef422e42bd7e5b90abae6ca7fb46b5729c5e1e0b6 /models /srv/models
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 # Start the native Showdown server on loopback, wait for it, then run the trusted
