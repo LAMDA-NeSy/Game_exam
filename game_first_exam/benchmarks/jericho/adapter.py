@@ -15,7 +15,7 @@ ACTION_PATTERN = (
     r"(?ai)(?=.*[!-~])(?! *(?:q|die|about|author|credits?|info|help|hints?|clues?|menu|walkthrou(?:gh)?|walkthru)\b)"
     r"(?!.*[.,;\[\]])"
     r"(?!.*\b(?:then|reset|restart|restar|undo|save|restore|restor|quit|"
-    r"noscript|unscript|script|transcrip(?:t)?|recording|replay|debug|trace)\b)[ -~]{1,198}"
+    r"noscript|unscript|script|transcrip(?:t)?|recording|replay|debug|trace)\b)[ -~]+"
 )
 
 

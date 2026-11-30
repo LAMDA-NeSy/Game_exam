@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -99,6 +100,11 @@ for bad in ({**x, 'benchmark': 'unregistered'}, {**x, 'schema_path': 'evil.py'},
             expected.add(f"ADD {checksum} {url} /roms/{instance['rom']}")
         self.assertEqual(expected, {line for line in ci.read_text().splitlines() if line.startswith('ADD ')})
 
+    def test_jericho_collects_monitor_artifact_once(self):
+        for path in (ROOT / 'game_first_exam/tasks/jericho').glob('*/task.toml'):
+            artifacts = tomllib.loads(path.read_text())['artifacts']
+            self.assertEqual(artifacts.count({'source': '/var/rcb-monitor/', 'service': 'rcb_monitor'}), 1, path.parent.name)
+
     def test_spec_capabilities_and_action_schema(self):
         config = instance(); spec = Backend().spec()
         validate_spec(spec, config)
@@ -111,7 +117,6 @@ for bad in ({**x, 'benchmark': 'unregistered'}, {**x, 'schema_path': 'evil.py'},
             validate_spec(bad, config)
 
     def test_preflight_validates_all_tasks_without_building(self):
-        import tomllib
         suite = tomllib.loads((ROOT / 'configs/game_suites/core.toml').read_text())
         with patch('files_image.build', side_effect=AssertionError('must not build')):
             for path in sorted((ROOT / 'configs/game_suites').glob('*.toml')):

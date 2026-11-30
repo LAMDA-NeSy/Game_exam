@@ -1,5 +1,4 @@
 """Validate native score, incremental return and termination without conflating the two flags."""
-import math
 
 
 def validate_metrics(final, instance):
@@ -12,8 +11,7 @@ def validate_metrics(final, instance):
         raise ValueError("wrong starting score")
     if type(score) is not int or score > maximum or score - initial != final["return"]:
         raise ValueError("inconsistent native score and reward increments")
-    normalized = metrics["normalized_score"]
-    if type(normalized) not in (int, float) or not math.isclose(normalized, score / maximum):
+    if metrics["normalized_score"] != score / maximum:
         raise ValueError("inconsistent normalized score")
     for key in ("won", "game_over"):
         if type(metrics[key]) is not int or metrics[key] not in (0, 1):

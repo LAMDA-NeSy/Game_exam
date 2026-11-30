@@ -29,9 +29,7 @@ def module(name, filename):
 
 
 def native_assets(task):
-    if BENCHMARK == 'jericho':
-        return Path(os.environ.get('JERICHO_TEST_ROMS', '/roms'))
-    return task / 'environment/sim'
+    return Path('/roms') if BENCHMARK == 'jericho' else task / 'environment/sim'
 
 
 class NativeAdapters(unittest.TestCase):
@@ -124,6 +122,9 @@ class NativeAdapters(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     grade(altered, instance, rules.validate_metrics)
                 if BENCHMARK == 'jericho' and instance['initial_score']:
+                    altered['metrics']['normalized_score'] = result['primary_score'] + 1e-12
+                    with self.assertRaisesRegex(ValueError, 'normalized score'):
+                        grade(altered, instance, rules.validate_metrics)
                     altered = copy.deepcopy(game.final)
                     altered['return'] = altered['metrics']['score']
                     with self.assertRaisesRegex(ValueError, 'reward increments'):
