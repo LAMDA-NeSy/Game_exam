@@ -1,6 +1,6 @@
-# PTCG · ptcg-charizard_ex-v1
+# PTCG · ptcg-vs-first-v1
 
-You control Player 1 in a full Pokemon TCG match (the native ptcg-engine) against a fixed first opponent. Both players use the bundled `charizard_ex` deck. The native engine runs one turn at a time; when it is your turn you choose one legal action, and the opponent's turns are played automatically for you.
+You control Player 1 in a full Pokemon TCG match (the native ptcg-engine) against a fixed first opponent. Both players independently draw a deck from the engine's preset deck pool (charizard_ex / gholdengo_ex / miraidon_ex / lugia_archeops / gardevori_ex), selected by the episode seed. The native engine runs one turn at a time; when it is your turn you choose one legal action, and the opponent's turns are played automatically for you.
 
 **Task.** Win the match. Drive Player 1 with a program that reads each observation and submits one legal action index per own turn, until `done` is true. You win when you take all prize cards, knock out all of the opponent's Pokemon, or the opponent decks out.
 

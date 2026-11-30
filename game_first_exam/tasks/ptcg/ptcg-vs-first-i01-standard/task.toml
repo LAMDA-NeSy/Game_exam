@@ -11,7 +11,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/ptcg-vs-first-i01-standard"
-description = "Win a Pokemon TCG match against a fixed random opponent."
+description = "Win a Pokemon TCG match against a fixed first opponent."
 keywords = ["game", "ptcg", "pokemon-tcg", "standard-mode"]
 
 [metadata]
@@ -22,7 +22,7 @@ family = "vs-first"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "full"
-instance_seed = 0
+instance_seed = 2
 expert_time_estimate_hours = 0.5
 
 [verifier]

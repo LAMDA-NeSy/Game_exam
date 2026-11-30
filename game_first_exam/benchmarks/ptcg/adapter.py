@@ -27,6 +27,10 @@ _BENCH_DIR = os.path.dirname(os.path.abspath(__file__))
 # One action per agent turn: a single native action index (0-based).
 ACTION_PATTERN = r"^\d{1,3}$"
 
+# The engine's preset deck pool; the frozen instance draws its deck from this pool
+# (seeded, so the draw is reproducible).
+DECKS = ["charizard_ex", "gholdengo_ex", "miraidon_ex", "lugia_archeops", "gardevori_ex"]
+
 
 class Adapter:
     def __init__(self, instance, assets=None):
@@ -39,10 +43,13 @@ class Adapter:
         from ptcg.core.enums import PlayerId
         self.PlayerId = PlayerId
 
+        rng = random.Random(instance["seed"])
+        self._deck1 = rng.choice(DECKS)
+        self._deck2 = rng.choice(DECKS)
         self.env = PokemonTCG(
             seed=instance["seed"],
-            deck1=instance["deck1"],
-            deck2=instance["deck2"],
+            deck1=self._deck1,
+            deck2=self._deck2,
             record_game=False,
         )
         self.obs, reward, self.done, self.info = self.env.reset()
@@ -109,8 +116,8 @@ class Adapter:
             "action_schema": {"type": "string", "max_length": 4, "pattern": ACTION_PATTERN},
             "observation": "native Pokemon TCG state serialized as JSON; see instruction.md",
             "opponent": self.instance["opponent_policy"],
-            "deck1": self.instance["deck1"],
-            "deck2": self.instance["deck2"],
+            "deck1": self._deck1,
+            "deck2": self._deck2,
         }
 
     def observe(self):
@@ -171,12 +178,12 @@ class Adapter:
             pass
 
     def fingerprint(self):
-        # Deterministic initial configuration: both decks and the engine seed. The
-        # ptcg-engine RNG is seeded from the instance seed, so the initial deal is
+        # Deterministic initial configuration: the seeded deck draw and the engine
+        # seed. The ptcg-engine RNG is seeded from the instance seed, so the deal is
         # reproducible; damage/coin-flip randomness is engine-internal and excluded.
         return state_hash({
-            "deck1": self.instance["deck1"],
-            "deck2": self.instance["deck2"],
+            "deck1": self._deck1,
+            "deck2": self._deck2,
             "seed": self.instance["seed"],
         })
 

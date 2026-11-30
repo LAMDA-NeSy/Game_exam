@@ -3,7 +3,7 @@ from config_schema import validate_engine_versions
 
 SCHEMA_VERSION = '1.0.0'
 BENCHMARK = 'ptcg'
-FIELDS = {'deck1', 'deck2', 'opponent_policy', 'engine_versions', 'engine_commit'}
+FIELDS = {'opponent_policy', 'engine_versions', 'engine_commit'}
 METRICS = {'win', 'completion_score', 'native_return', 'native_steps'}
 PROFILES = {'native-observation-v1'}
 REDUCERS = {('family_macro', '1.0.0')}
@@ -17,7 +17,5 @@ def validate(value):
     validate_engine_versions(value['engine_versions'], ENGINE_VERSIONS)
     if value['engine_commit'] != ENGINE_COMMIT:
         raise ValueError('unsupported ptcg-engine source')
-    if value['deck1'] not in DECKS or value['deck2'] not in DECKS:
-        raise ValueError('unsupported deck')
     if value['opponent_policy'] not in OPPONENT_POLICIES:
         raise ValueError('unsupported opponent policy')

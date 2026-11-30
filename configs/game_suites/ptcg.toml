@@ -10,71 +10,11 @@ benchmark = "ptcg"
 family = "vs-random"
 
 [[tasks]]
-name = "ptcg-vs-random-i02-standard"
-benchmark = "ptcg"
-family = "vs-random"
-
-[[tasks]]
-name = "ptcg-vs-random-i03-standard"
-benchmark = "ptcg"
-family = "vs-random"
-
-[[tasks]]
-name = "ptcg-vs-random-i04-standard"
-benchmark = "ptcg"
-family = "vs-random"
-
-[[tasks]]
-name = "ptcg-vs-random-i05-standard"
-benchmark = "ptcg"
-family = "vs-random"
-
-[[tasks]]
 name = "ptcg-vs-greedy-i01-standard"
 benchmark = "ptcg"
 family = "vs-greedy"
 
 [[tasks]]
-name = "ptcg-vs-greedy-i02-standard"
-benchmark = "ptcg"
-family = "vs-greedy"
-
-[[tasks]]
-name = "ptcg-vs-greedy-i03-standard"
-benchmark = "ptcg"
-family = "vs-greedy"
-
-[[tasks]]
-name = "ptcg-vs-greedy-i04-standard"
-benchmark = "ptcg"
-family = "vs-greedy"
-
-[[tasks]]
-name = "ptcg-vs-greedy-i05-standard"
-benchmark = "ptcg"
-family = "vs-greedy"
-
-[[tasks]]
 name = "ptcg-vs-first-i01-standard"
-benchmark = "ptcg"
-family = "vs-first"
-
-[[tasks]]
-name = "ptcg-vs-first-i02-standard"
-benchmark = "ptcg"
-family = "vs-first"
-
-[[tasks]]
-name = "ptcg-vs-first-i03-standard"
-benchmark = "ptcg"
-family = "vs-first"
-
-[[tasks]]
-name = "ptcg-vs-first-i04-standard"
-benchmark = "ptcg"
-family = "vs-first"
-
-[[tasks]]
-name = "ptcg-vs-first-i05-standard"
 benchmark = "ptcg"
 family = "vs-first"

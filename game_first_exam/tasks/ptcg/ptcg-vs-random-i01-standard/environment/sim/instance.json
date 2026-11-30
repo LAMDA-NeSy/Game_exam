@@ -9,18 +9,16 @@
     "native_truncation": false
   },
   "benchmark": "ptcg",
-  "env_id": "ptcg-charizard_ex-v1",
+  "env_id": "ptcg-vs-random-v1",
   "family": "vs-random",
   "seed": 0,
   "max_steps": 1000,
-  "deck1": "charizard_ex",
-  "deck2": "charizard_ex",
   "opponent_policy": "random",
   "engine_commit": "92c3cc4fe85a26f102d7bb6b3e8be7678512d2e5",
   "engine_versions": {
     "ptcg-engine": "0.1.0"
   },
-  "initial_state_sha256": "07e19ea2b70ad7fadb48eaf1a91a95a99420bf80634d6fa400f9319afad01ab8",
+  "initial_state_sha256": "c1f374fd105c98109d07bb13c3c54213a528f44728f5c75edeafafb8b2b2a716",
   "observation_profile": "native-observation-v1",
   "metric_spec": {
     "primary": "win",
