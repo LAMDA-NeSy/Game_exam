@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:jericho-files-0.2.0@sha256:d9e54c90ff7d244f8193fb24061a8d19c218bd8a212dfcadff7597e97befd231",
+  "source": "game_first_exam/benchmarks/jericho",
+  "files": {
+    "adapter.py": "a77b3ea35e87181112d453d49be43f02d34cd9e7ccb5ea3894908452ff7fc43c",
+    "instance_schema.py": "423f7499d904b9d3e6193f881e7498d502c5a403b3736b020e248ca2a9f10056",
+    "metric_rules.py": "16e3d431b343a035a107b79754acbbc7192fddb6d0561b00ba66a4fcc8620667",
+    "requirements.txt": "cf6055e9fc6efc8d91e8de6abd0413bfa5f68c2fc23eebeff0a49f341f83e531"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "benchmark": "jericho",
+  "env_id": "Jericho-night-computer-center-4.0.0",
+  "family": "night-computer-center",
+  "seed": 0,
+  "max_steps": null,
+  "observation_profile": "parser-feedback-v1",
+  "engine_versions": {
+    "jericho": "4.0.0",
+    "numpy": "1.26.4"
+  },
+  "rom": "night.z5",
+  "rom_sha256": "134081ad18cf4c0fd643af8e7cd9a620955e45104ea4e1a96f70bb79745617d4",
+  "max_score": 10,
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "success_label": "game_won",
+    "reducer_version": "1.0.0"
+  },
+  "initial_state_sha256": "d331ee120fd8b30fc367d4ec5715562c8b428fef0b655bbd37cde32cdd495e72",
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "initial_score": 0
+}

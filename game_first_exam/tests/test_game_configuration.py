@@ -1,5 +1,6 @@
 """Fail-closed configuration and fault-policy regressions; no native game packages required."""
 import copy
+import json
 import os
 import shutil
 import subprocess
@@ -84,6 +85,19 @@ for bad in ({**x, 'benchmark': 'unregistered'}, {**x, 'schema_path': 'evil.py'},
             runtime = ROOT / 'game_first_exam/benchmarks' / benchmark / filename
             lock = ROOT / 'game_first_exam/tests/envs/locks' / (benchmark + '.txt')
             self.assertEqual(runtime.read_text(), lock.read_text(), benchmark)
+
+    def test_jericho_ci_downloads_match_frozen_simulator_roms(self):
+        ci = ROOT / 'game_first_exam/tests/envs/jericho.Dockerfile'
+        expected = set()
+        for task in (ROOT / 'game_first_exam/tasks/jericho').glob('*-standard'):
+            sim = task / 'environment/sim'
+            instance = json.loads((sim / 'instance.json').read_text())
+            add, = [line for line in (sim / 'Dockerfile').read_text().splitlines() if line.startswith('ADD ')]
+            _, checksum, url, target = add.split()
+            self.assertEqual(checksum, f"--checksum=sha256:{instance['rom_sha256']}", task.name)
+            self.assertEqual(target, f"/srv/{instance['rom']}", task.name)
+            expected.add(f"ADD {checksum} {url} /roms/{instance['rom']}")
+        self.assertEqual(expected, {line for line in ci.read_text().splitlines() if line.startswith('ADD ')})
 
     def test_spec_capabilities_and_action_schema(self):
         config = instance(); spec = Backend().spec()
