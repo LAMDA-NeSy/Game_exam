@@ -11,6 +11,7 @@ descriptions. The native action objects are passed back by reference, so the ada
 never reconstructs them.
 """
 import importlib.metadata
+import os
 import random
 import re
 import textwrap
@@ -20,6 +21,8 @@ from PIL import Image, ImageDraw
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
+
+_BENCH_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # One action per agent turn: a single native action index (0-based).
 ACTION_PATTERN = r"^\d{1,3}$"
@@ -47,6 +50,7 @@ class Adapter:
         self.steps = 0
         self._opponent_rng = random.Random(instance["seed"] + 1)
         self._autoplay_opponent()
+        self._observations = [self.env.observe(self.PlayerId.PLAYER1)]
 
     # ------------------------------------------------------------- native loop helpers
 
@@ -59,7 +63,30 @@ class Adapter:
             return None
         if self.info.get("is_choosing_card"):
             return actions[0]  # first valid choice (the minimum required cards)
+        if self.instance.get("opponent_policy") == "first":
+            return actions[0]  # the engine's built-in "first-action" policy
+        if self.instance.get("opponent_policy") == "greedy":
+            return self._greedy_action(actions)
         return self._opponent_rng.choice(list(actions))
+
+    def _greedy_action(self, actions):
+        # Mirrors poke-env's MaxBasePowerPlayer: attack with the highest-damage
+        # move, else the most productive setup (energy > evolve > play pokemon),
+        # else the first legal action.
+        from ptcg.core.action import (
+            AttackAction,
+            AttachEnergyAction,
+            EvolvePokemonAction,
+            PlayPokemonAction,
+        )
+        attacks = [a for a in actions if isinstance(a, AttackAction)]
+        if attacks:
+            return max(attacks, key=lambda a: a.attack.damage)
+        for cls in (AttachEnergyAction, EvolvePokemonAction, PlayPokemonAction):
+            for a in actions:
+                if isinstance(a, cls):
+                    return a
+        return actions[0]
 
     def _autoplay_opponent(self):
         # Auto-play PLAYER2 until it is PLAYER1's turn (or the game ends).
@@ -102,17 +129,24 @@ class Adapter:
         if not re.fullmatch(ACTION_PATTERN, action):
             raise ValueError("action must be a single action index")
         actions = self.info["raw_available_actions"]
-        act = actions[int(action)]
+        index = int(action)
+        if index < 0 or index >= len(actions):
+            raise ValueError(f"illegal action index {index} (0..{len(actions) - 1})")
+        act = actions[index]
         self.obs, reward, self.done, self.info = self.env.step(act)
         self.steps += 1
         self.return_ += float(reward)
         self._autoplay_opponent()
+        self._observations.append(self.env.observe(self.PlayerId.PLAYER1))
         return Transition(float(reward), self.done, False)
 
     def success(self):
         return self.info.get("winner") == self.PlayerId.PLAYER1
 
     def metrics(self):
+        # Called from finalize(), before Harbor collects artifacts: write the HTML
+        # spectator board so it is captured even though close() runs after collection.
+        self._write_replay_html()
         win = int(self.success())
         return {
             "win": win,
@@ -120,6 +154,18 @@ class Adapter:
             "native_return": self.return_,
             "native_steps": self.steps,
         }
+
+    def _write_replay_html(self):
+        try:
+            import replay_renderer
+            from pathlib import Path
+            Path("/data").mkdir(parents=True, exist_ok=True)
+            cache = os.path.join(_BENCH_DIR, "card_images.json")
+            Path("/data/replay.html").write_text(
+                replay_renderer.render(self._observations, cache), encoding="utf-8"
+            )
+        except Exception:
+            pass
 
     def fingerprint(self):
         # Deterministic initial configuration: both decks and the engine seed. The
@@ -132,47 +178,76 @@ class Adapter:
         })
 
     def frame(self):
-        """Audit-video transcript of the current state; not an added observation."""
+        """Audit-video transcript of the current state, mirroring the engine's `ptcg play`
+        console layout: header, recent events, both players' board, hand and legal actions."""
         obs = self.observe()["observation"]
-        lines = [f"PTCG | turn {obs.get('turn_number')} | step {self.steps}"]
+        lines = [
+            f"PTCG ENGINE  Turn {obs.get('turn_number')} · Decision {obs.get('timestep')} "
+            f"· Seed {self.instance['seed']} · Opponent: {self.instance['opponent_policy']}",
+            f"Deck: {self.instance['deck1']} · Opponent deck: {self.instance['deck2']}",
+        ]
         if obs.get("termination_reason"):
             lines.append(f"RESULT: {obs['termination_reason']}")
-        lines += ["", "== SELF =="]
-        lines += self._describe_side(obs.get("self", {}))
-        lines += ["", "== OPPONENT =="]
-        lines += self._describe_side(obs.get("opponent", {}))
+        lines.append("-" * 72)
+        for event in (obs.get("auto_events") or [])[-6:]:
+            lines.append(f"  {event}")
+        lines += self._render_player("OPPONENT", obs.get("opponent", {}))
         if obs.get("stadium"):
-            lines += ["", "Stadium: " + ", ".join(c.get("name", "?") for c in obs["stadium"])]
+            lines.append("STADIUM: " + ", ".join(c.get("name", "?") for c in obs["stadium"]))
+        lines += self._render_player("YOU", obs.get("self", {}))
+        lines.append("YOUR HAND:")
+        lines += self._render_hand(obs.get("self", {}).get("hand") or [])
+        lines.append("LEGAL ACTIONS:")
+        lines += self._render_actions(obs)
         text = re.sub(r"[^\x20-\x7e\n]", "?", "\n".join(lines))
-        canvas = Image.new("RGB", (960, 640), (245, 246, 248))
+        canvas = Image.new("RGB", (960, 720), (245, 246, 248))
         draw = ImageDraw.Draw(canvas)
         wrapped = []
         for line in text.splitlines():
-            wrapped.extend(textwrap.wrap(line, width=130) or [""])
-        draw.multiline_text((20, 18), "\n".join(wrapped[:46]), fill=(20, 25, 35), spacing=3)
+            wrapped.extend(textwrap.wrap(line, width=100) or [""])
+        draw.multiline_text((20, 18), "\n".join(wrapped[:48]), fill=(20, 25, 35), spacing=3)
         return np.asarray(canvas)
 
-    def _describe_side(self, side):
-        out = []
-        for card in side.get("active", []):
-            out.append("active: " + self._describe_card(card))
-        for card in side.get("bench", []):
-            out.append("bench: " + self._describe_card(card))
-        hand = side.get("hand")
-        if hand is None:
-            out.append(f"hand: {side.get('hand_count', 0)} cards (hidden)")
-        else:
-            out.append(f"hand: " + ", ".join(self._describe_card(c) for c in hand))
-        out.append(f"deck: {side.get('deck_count', 0)} | prizes: {side.get('prize_count', 0)}")
+    @staticmethod
+    def _render_player(label, side):
+        out = [f"{label} · {str(side.get('id', '?')).upper()}"]
+        out.append(
+            f"  Prize {side.get('prize_count', 0)} · Hand {side.get('hand_count', 0)} · "
+            f"Deck {side.get('deck_count', 0)} · Discard {len(side.get('discard') or [])}"
+        )
+        cards = (side.get("active") or []) + (side.get("bench") or [])
+        for i, card in enumerate(cards):
+            if not isinstance(card, dict):
+                continue
+            slot = "Active" if i == 0 else f"Bench {i}"
+            name = card.get("name", "?")
+            hp = card.get("hp")
+            hp_str = f" [HP {hp}]" if hp is not None else ""
+            energy = ",".join(card.get("energy") or []) or "-"
+            tool = ",".join(card.get("tool") or []) or "-"
+            out.append(f"  {slot:<7} {name}{hp_str}  [E:{energy}] [T:{tool}]")
         return out
 
     @staticmethod
-    def _describe_card(card):
-        name = card.get("name", "?")
-        hp = card.get("hp")
-        energy = card.get("energy") or []
-        return f"{name}" + (f" [HP {hp}]" if hp is not None else "") + \
-            (f" [{','.join(energy)}]" if energy else "")
+    def _render_hand(hand):
+        if not hand:
+            return ["  Empty"]
+        out = []
+        for card in hand[:8]:
+            if not isinstance(card, dict):
+                continue
+            name = card.get("name", "?")
+            set_name = card.get("set_name", "?")
+            number = card.get("number", "?")
+            energy = ",".join(card.get("energy") or []) or "-"
+            out.append(f"  {name} ({set_name} {number})  [E:{energy}]")
+        return out
+
+    def _render_actions(self, obs):
+        actions = obs.get("available_actions") or []
+        if not actions:
+            return ["  (none)"]
+        return [f"  {a}" for a in actions[:10]]
 
     def close(self):
         if hasattr(self.env, "close"):
