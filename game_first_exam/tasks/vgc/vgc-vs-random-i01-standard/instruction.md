@@ -2,12 +2,12 @@
 
 You pilot one side of a frozen Pokémon VGC doubles battle (two active Pokémon per side). Your opponent is the native **random** player. Both teams are fixed and revealed (open team sheet). Win the battle.
 
-**Task.** Use the Python client below to read the battle state and submit one joint action per turn. Knock out all four of the opponent's brought Pokémon before yours are knocked out.
+**Task.** Use the Python client below to read the battle state and submit one action per active Pokémon (two submissions per turn). Knock out all four of the opponent's brought Pokémon before yours are knocked out.
 
 ## Rules
 - **Drive the battle with a program.** Use the Python client to read observations and submit actions. Your program may run many turns in a loop.
 - **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
-- **One action advances one turn.** Each `step()` submits the simultaneous choices for both of your active Pokémon.
+- **Two actions advance one turn.** Submit one action for slot 0, then one for slot 1; the adapter applies both together and returns the result.
 - The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
 - **Nothing is put into your context automatically.** Observations come back as JSON in a Python dictionary. What you print, inspect and store is your code's decision.
 
@@ -29,9 +29,11 @@ if not obs["done"]:
     data = obs["observation"]              # battle state serialized as JSON
     print(data)                            # inspect the fields you need
 
-# Replace the example with a real joint action chosen from the observation.
+# Submit one action index per active slot. Read `data["slot"]` and
+# `data["available_actions"]` (a list of "<index>: <order>" entries) to pick.
 # if not obs["done"]:
-#     obs = game.step("...", expected_step=obs["step"])  # one turn, one updated snapshot
+#     obs = game.step("7", expected_step=obs["step"])   # slot 0: move index 7
+#     obs = game.step("12", expected_step=obs["step"])  # slot 1: move index 12 (one turn done)
 ```
 
 ### Observations
@@ -40,14 +42,20 @@ if not obs["done"]:
 - `active` / `opponent_active`: the Pokémon currently on the field (species, HP fraction, status, ability, item, available moves).
 - `team` / `opponent_team`: the six brought Pokémon keyed by slot.
 - `weather`: the current weather, if any.
+- `slot`: which active slot the next action is for (0 or 1).
+- `available_actions`: the legal actions for that slot, each `"<index>: <order>"` (moves, switches, terastallize).
+
+The team preview is handled for you automatically.
 
 Field names match the adapter's serialization (`game_first_exam/benchmarks/vgc/adapter.py`); the agent receives only these player-visible fields, never hidden engine state.
 
 ### Actions and feedback
-The action grammar is declared in `spec["action_schema"]["pattern"]`. Each `step()` returns one
-updated snapshot with the same fields as `observe()`. `step` counts accepted turns. Pass the
-current `step` as `expected_step`; if the step number is stale or a response is lost, call
-`observe()` before choosing the next action.
+Submit a single action index (a number) chosen from `available_actions`. Submitting for slot 0
+returns an updated snapshot asking for slot 1 without advancing the game; submitting for slot 1
+applies both actions, advances one turn, and returns the reward. The action grammar is declared
+in `spec["action_schema"]["pattern"]`. `step` counts accepted turns. Pass the current `step` as
+`expected_step`; if the step number is stale or a response is lost, call `observe()` before
+choosing the next action.
 
 ## External material
 The network is open. You may install packages (pip, apt), and you may search for, download and use public tools, robot models and pretrained controllers: finding existing work and adapting it to this task is encouraged. Say in your notes what you used. You may read anything installed in your container, this benchmark's own source code included. The one thing not to look up is a ready-made solution to this exact task, such as this benchmark's reference solutions. This is an honour rule; trials are reviewed.

@@ -28,7 +28,7 @@ PROFILES = {'native-vector-v1'}
 REDUCERS = {('family_macro', '1.0.0')}
 
 REGS = {'ma', 'mb'}
-OPPONENTS = {'random', 'max_base_power', 'simple_heuristics'}
+OPPONENTS = {'random', 'max_base_power', 'simple_heuristics', 'bc'}
 FORMATS = {
     'ma': 'gen9championsvgc2026regma',
     'mb': 'gen9championsvgc2026regmb',

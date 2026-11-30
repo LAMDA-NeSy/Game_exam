@@ -4,6 +4,8 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
   { source = "/data/recording.json", service = "sim" },
   { source = "/data/replay.mp4", service = "sim" },
   { source = "/data/replay.last.png", service = "sim" },
+  { source = "/data/replay.log", service = "sim" },
+  { source = '/data/replays/', service = 'sim' },
   "/app/output/",
 ]
 

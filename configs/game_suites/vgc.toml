@@ -8,3 +8,18 @@ files_images = ["connection-files", "game-files", "vgc-files"]
 name = "vgc-vs-random-i01-standard"
 benchmark = "vgc"
 family = "vs-random"
+
+[[tasks]]
+name = "vgc-vs-maxbasepower-i01-standard"
+benchmark = "vgc"
+family = "vs-max-base-power"
+
+[[tasks]]
+name = "vgc-vs-simpleheuristics-i01-standard"
+benchmark = "vgc"
+family = "vs-simple-heuristics"
+
+[[tasks]]
+name = "vgc-vs-bc-i01-standard"
+benchmark = "vgc"
+family = "vs-bc"

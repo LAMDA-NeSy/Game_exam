@@ -17,5 +17,8 @@ def validate_metrics(final, instance):
         raise ValueError('invalid native return')
     if metrics['native_return'] != final['return']:
         raise ValueError('inconsistent native return')
-    if type(metrics.get('native_steps')) is not int or metrics['native_steps'] != final['steps']:
-        raise ValueError('inconsistent native action count')
+    # Two submissions (slot 0 + slot 1) advance one native turn, so native_steps is
+    # half the public step count, not equal to it.
+    if (type(metrics.get('native_steps')) is not int or metrics['native_steps'] < 0
+            or metrics['native_steps'] > final['steps']):
+        raise ValueError('invalid native action count')
