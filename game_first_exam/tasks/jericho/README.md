@@ -55,3 +55,19 @@ harbor run --game-suite jericho --standard -l 19 -c configs/harbor/oracle.json \
 ```
 
 The agent uses the shared host allowlist. For a model API outside it, explicitly add that API host with Harbor's `--allow-agent-host` (e.g. `api.deepseek.com`).
+
+## Live spectator data
+
+Enable the read-only exporter on the Docker host alongside the normal Harbor plugins.
+
+```bash
+harbor run --game-suite jericho --standard --family nine05 \
+  -c configs/harbor/oracle.json --plugin game_harbor:GameRecords \
+  --plugin game_spectator:GameSpectator --job-name jericho-live
+```
+
+The host copies the simulator's latest atomic snapshot to `jobs/jericho-live/live/<trial-name>.json` about twice per second. With `--jobs-dir`, use that directory in place of `jobs`. A website backend on the Docker host can read these files during the run. Fast action sequences can advance by several steps between samples.
+
+The `jericho-live/1.0` format contains `env_id`, Unix `updated_at` seconds, `done`, `reason`, `success`, `final_steps`, and `observation`. The observation includes the sim step, last `action`, its `reward`, cumulative `return`, native `score` and `max_score`, `feedback`, and `frame_png_base64`. Render the feedback as text and decode the frame as PNG. The initial action and reward are `null`. The frame can be `null` if rendering is unavailable. Construction faults may have a terminal snapshot with a null observation. A fault during an action can leave the last completed observation at a step earlier than `final_steps`.
+
+The observer reads the simulator file through Docker without calling the game client. Harbor also collects the terminal snapshot in `artifacts/data/spectator.json`, allowing the exporter to retain the terminal record after cleanup.

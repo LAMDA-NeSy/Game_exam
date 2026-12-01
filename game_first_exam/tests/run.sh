@@ -7,6 +7,7 @@ case "${1:-common}" in
   common)
     python3 -m unittest discover -s game_first_exam/tests -p 'test_layout.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_service.py'
+    python3 -m unittest discover -s game_first_exam/tests -p 'test_game_spectator.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_configuration.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_games_runner.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_runtime.py'

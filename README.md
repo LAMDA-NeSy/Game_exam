@@ -241,6 +241,8 @@ harbor view jobs
 
 录像编码帧率不一定等于真实游戏时钟；例如 Crafter 的 0.2 秒 tick 与录像播放速度不一定一致。预算分析应看计时字段和轨迹，不要用视频长度代替墙钟耗时。
 
+Jericho 可通过 `game_spectator:GameSpectator` 输出实时观战快照，包括画面、最近一条命令和文字反馈。见 [Jericho 观战说明](game_first_exam/tasks/jericho/README.md#live-spectator-data)。
+
 ## 评分、时间和可复现性
 
 | 游戏 | 主指标 | 同时保留的信息 |
