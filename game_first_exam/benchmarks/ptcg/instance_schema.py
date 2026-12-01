@@ -8,7 +8,7 @@ METRICS = {'win', 'completion_score', 'native_return', 'native_steps'}
 PROFILES = {'native-observation-v1'}
 REDUCERS = {('family_macro', '1.0.0')}
 DECKS = {'charizard_ex', 'gholdengo_ex', 'miraidon_ex', 'lugia_archeops', 'gardevori_ex'}
-OPPONENT_POLICIES = {'random', 'greedy', 'first'}
+OPPONENT_POLICIES = {'random', 'greedy', 'first', 'llm'}
 ENGINE_COMMIT = '92c3cc4fe85a26f102d7bb6b3e8be7678512d2e5'
 ENGINE_VERSIONS = {'ptcg-engine': '0.1.0'}
 

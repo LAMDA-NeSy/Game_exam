@@ -74,6 +74,8 @@ class Adapter:
             return actions[0]  # the engine's built-in "first-action" policy
         if self.instance.get("opponent_policy") == "greedy":
             return self._greedy_action(actions)
+        if self.instance.get("opponent_policy") == "llm":
+            return self._llm_action(actions)
         return self._opponent_rng.choice(list(actions))
 
     def _greedy_action(self, actions):
@@ -94,6 +96,75 @@ class Adapter:
                 if isinstance(a, cls):
                     return a
         return actions[0]
+
+    def _llm_action(self, actions):
+        # Build a natural-language prompt from PLAYER2's observation and ask DeepSeek
+        # to choose one legal action by its 1-based number. Invalid/blank answers fall
+        # back to a random legal action.
+        obs = self.env.observe(self.PlayerId.PLAYER2)
+        lines = [f"You are playing a Pokemon TCG match. It is turn {obs.get('turn_number')}."]
+        side = obs.get("self", {})
+        lines.append(
+            f"Your side: prize {side.get('prize_count')} · hand {side.get('hand_count')} · "
+            f"deck {side.get('deck_count')} · discard {len(side.get('discard') or [])}"
+        )
+        for card in (side.get("active") or []) + (side.get("bench") or []):
+            if isinstance(card, dict):
+                hp = card.get("hp")
+                hp_s = f" [HP {hp}]" if hp is not None else ""
+                energy = ",".join(card.get("energy") or [])
+                lines.append(f"  {card.get('name', '?')}{hp_s}" + (f" [E:{energy}]" if energy else ""))
+        hand = side.get("hand") or []
+        if hand:
+            lines.append("Your hand: " + ", ".join(c.get("name", "?") for c in hand if isinstance(c, dict)))
+        opp = obs.get("opponent", {})
+        lines.append(
+            f"Opponent: prize {opp.get('prize_count')} · hand {opp.get('hand_count')} · "
+            f"deck {opp.get('deck_count')}"
+        )
+        for card in (opp.get("active") or []) + (opp.get("bench") or []):
+            if isinstance(card, dict):
+                hp = card.get("hp")
+                hp_s = f" [HP {hp}]" if hp is not None else ""
+                lines.append(f"  {card.get('name', '?')}{hp_s}")
+        events = obs.get("auto_events") or []
+        if events:
+            lines.append("Recent events:")
+            lines += [f"  {e}" for e in events[-4:]]
+        lines.append("Available actions:")
+        lines += [f"  {i + 1}. {a.to_nl()}" for i, a in enumerate(actions)]
+        lines.append("Respond with only the number of your chosen action, no punctuation.")
+        response = self._llm_call("\n".join(lines))
+        try:
+            index = int(response.strip()) - 1
+            return actions[index]
+        except (ValueError, IndexError):
+            return self._opponent_rng.choice(list(actions))
+
+    def _llm_call(self, prompt):
+        import json
+        import urllib.request
+
+        key = os.environ.get("OPENAI_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "")
+        url = os.environ.get("LLM_API_URL", "https://api.deepseek.com/chat/completions")
+        model = os.environ.get("LLM_MODEL", "deepseek-chat")
+        payload = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": "You are a strong competitive Pokemon TCG player. Choose the best legal action."},
+                {"role": "user", "content": prompt},
+            ],
+            "temperature": 0.2,
+            "max_tokens": 8,
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+        )
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return data["choices"][0]["message"]["content"].strip()
 
     def _autoplay_opponent(self):
         # Auto-play PLAYER2 until it is PLAYER1's turn (or the game ends). Each
@@ -194,7 +265,7 @@ class Adapter:
         lines = [
             f"PTCG ENGINE  Turn {obs.get('turn_number')} · Decision {obs.get('timestep')} "
             f"· Seed {self.instance['seed']} · Opponent: {self.instance['opponent_policy']}",
-            f"Deck: {self.instance['deck1']} · Opponent deck: {self.instance['deck2']}",
+            f"Deck: {self._deck1} · Opponent deck: {self._deck2}",
         ]
         if obs.get("termination_reason"):
             lines.append(f"RESULT: {obs['termination_reason']}")

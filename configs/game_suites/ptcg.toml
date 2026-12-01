@@ -18,3 +18,7 @@ family = "vs-greedy"
 name = "ptcg-vs-first-i01-standard"
 benchmark = "ptcg"
 family = "vs-first"
+[[tasks]]
+name = "ptcg-vs-llm-i01-standard"
+benchmark = "ptcg"
+family = "vs-llm"

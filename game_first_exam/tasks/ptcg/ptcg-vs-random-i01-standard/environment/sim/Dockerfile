@@ -1,6 +1,6 @@
 FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
 ENV PYTHONUNBUFFERED=1 MPLBACKEND=Agg
-COPY --from=ghcr.io/mll-lab-nu/efe:ptcg-files-0.1.0@sha256:26e93c900783b17d5a095601bea719fa89f1e6a0c7964e1d3eea1082dccd1079 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:ptcg-files-0.1.0@sha256:5f0039fb64d3a096323938a03c3b63edc8bf383c299e130c347a92cb6841f286 /requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir -r /srv/requirements.txt
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /server.py /srv/server.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /srv/reducers.py
@@ -8,10 +8,10 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:ptcg-files-0.1.0@sha256:26e93c900783b17d5a095601bea719fa89f1e6a0c7964e1d3eea1082dccd1079 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:ptcg-files-0.1.0@sha256:26e93c900783b17d5a095601bea719fa89f1e6a0c7964e1d3eea1082dccd1079 /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:ptcg-files-0.1.0@sha256:26e93c900783b17d5a095601bea719fa89f1e6a0c7964e1d3eea1082dccd1079 /replay_renderer.py /srv/replay_renderer.py
-COPY --from=ghcr.io/mll-lab-nu/efe:ptcg-files-0.1.0@sha256:26e93c900783b17d5a095601bea719fa89f1e6a0c7964e1d3eea1082dccd1079 /card_images.json /srv/card_images.json
+COPY --from=ghcr.io/mll-lab-nu/efe:ptcg-files-0.1.0@sha256:5f0039fb64d3a096323938a03c3b63edc8bf383c299e130c347a92cb6841f286 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:ptcg-files-0.1.0@sha256:5f0039fb64d3a096323938a03c3b63edc8bf383c299e130c347a92cb6841f286 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:ptcg-files-0.1.0@sha256:5f0039fb64d3a096323938a03c3b63edc8bf383c299e130c347a92cb6841f286 /replay_renderer.py /srv/replay_renderer.py
+COPY --from=ghcr.io/mll-lab-nu/efe:ptcg-files-0.1.0@sha256:5f0039fb64d3a096323938a03c3b63edc8bf383c299e130c347a92cb6841f286 /card_images.json /srv/card_images.json
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 CMD ["python3", "/srv/server.py"]
