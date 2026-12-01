@@ -1,0 +1,32 @@
+{
+  "benchmark": "jericho",
+  "env_id": "Jericho-trinity-4.0.0",
+  "family": "trinity",
+  "seed": 0,
+  "max_steps": null,
+  "observation_profile": "parser-feedback-v1",
+  "engine_versions": {
+    "jericho": "4.0.0",
+    "numpy": "1.26.4"
+  },
+  "rom": "trinity.z4",
+  "rom_sha256": "367a95f056ac7ae00e0f73230c9c3e0e4ab24a06ff775b66cc42765d42491bc0",
+  "max_score": 100,
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "success_label": "game_won",
+    "reducer_version": "1.0.0"
+  },
+  "initial_state_sha256": "8fd54af9f64fdbe45600c7aead48ffe33faef5eacbcf9227d67a51459924f80d",
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "initial_score": 0
+}
