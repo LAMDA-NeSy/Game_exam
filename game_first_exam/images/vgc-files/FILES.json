@@ -1,0 +1,21 @@
+{
+ "image": "ghcr.io/mll-lab-nu/efe:vgc-files-0.1.0@sha256:450e60de8b924afec60f9210fc98f34832024dd55114c4f9e230814e7c99b0f4",
+ "source": "game_first_exam/benchmarks/vgc",
+ "files": {
+  "SOURCE.json": "0378cb3f2e8f2e571834ba15024700a9c3334abcce38dbdd05b9c5ebc0186839",
+  "adapter.py": "7753239c38f33f9ea2d131f8c05a98784fd3e23ab93722cdf20a276f66359c69",
+  "data/abilities.json": "c6110d7963365d44d5741b204df8a92aa543db1d2a20a6e96233815c96d09d68",
+  "data/items.json": "0bdc97131a61608de77cc1de8e4142d39561895d9cfc796d9f6a1fb576624c9b",
+  "data/moves.json": "f0cb56065ec93cdf028f4ca187df0b9943a25a75812cd8a89d2c90e2ce24373e",
+  "instance_schema.py": "0a1a6591f1d23827a116b2e48415804b2a97eab258b31bd70933edd58fbc1d1e",
+  "metric_rules.py": "fc15b284c62c4409270f40a1bc662246d9e1faad095286f999fc881236d5edc9",
+  "models/bc_100.zip": "57f5edcab415cf6ccc1b6231923c8b66d3b1b7249b6b2562b97531471e4ca60b",
+  "requirements.txt": "e2239e079d0efafd5bdce5a42bc4301ea194be8dd659452284865249bd723492",
+  "vgc_bench/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "vgc_bench/src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "vgc_bench/src/llm.py": "08f24f948a7f6cbfebf8b3bb1ee9aecea4acce6bd11b7273972c7a58f0bde9be",
+  "vgc_bench/src/policy.py": "88d47cacaeeed854932e68dd1a60d2d9c465351e68b7e3e02719b2bc77c86491",
+  "vgc_bench/src/policy_player.py": "62a66f788ef580f354457750d38937a7a527aab7809a29fb52b415519aa97fb5",
+  "vgc_bench/src/utils.py": "ccd6eeb72fe991d5988ca45908b8bd0be70bf230b3ca5e4db94fbfae02e278bb"
+ }
+}
