@@ -17,7 +17,7 @@ TASKS = ROOT / "game_first_exam/tasks/slimevolley"
 STANDARD = TASKS / "slimevolley-pixel-vs-baseline-i01-standard"
 EXAM = ROOT / "game_first_exam/benchmarks/slimevolley"
 PRACTICE_SEEDS = {"A": 2117382936, "B": 1056882141}
-POLICY_SECONDS = 120
+POLICY_SECONDS = 240
 MAX_POLICY_BYTES = 256 * 1024
 
 
@@ -62,10 +62,10 @@ def stage_task(output, smoke):
     metadata = metadata.replace("slimevolley-pixel-vs-baseline-i01-standard", "slimevolley-practice")
     metadata = metadata.replace("Win the native pixel match against the built-in SlimeVolley opponent.",
                                 "Practice native pixel matches and submit a standalone controller.")
-    metadata = metadata.replace('protocol = "game-standard/2.2"', 'protocol = "slimevolley-exam/2"')
+    metadata = metadata.replace('protocol = "game-standard/2.2"', 'protocol = "slimevolley-exam/3"')
     metadata = metadata.replace("instance_seed = 2117382936\n", "").replace("/data/final.json", "/data/practice.json")
     if smoke:
-        metadata = metadata.replace("timeout_sec = 600.0", "timeout_sec = 18.0")
+        metadata = metadata.replace("[agent]\ntimeout_sec = 1200.0", "[agent]\ntimeout_sec = 18.0")
     config.write_text(header.split("artifacts =", 1)[0] + """artifacts = [
   { source = "/var/rcb-monitor/", service = "rcb_monitor" },
   { source = "/data/practice.json", service = "sim" },
@@ -247,9 +247,11 @@ def main():
                        or steps["controller_steps"] != 1 or steps["idle_steps"] <= 0
                        or summary["A"]["episodes"] != 2 or summary["B"]["episodes"] != 1):
         raise RuntimeError("smoke trial did not exercise both slots, the saved practice controller and idle completion")
+    points = metrics["native_metrics"]
+    scoreline = f"{points['points_for']}:{points['points_against']}"
     report = {"practice": summary, "practice_end": "time_limit" if timed_out else "agent_finished",
               "submission_source": submission_source, "submission_sha256": sha, "controller": outcome,
-              "official": {**metrics, **steps}}
+              "official": {**metrics, **steps, "scoreline": scoreline}}
     write_json(output / "exam.json", report)
     print(json.dumps(report, indent=2))
 

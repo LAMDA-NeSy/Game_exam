@@ -42,7 +42,8 @@ class PracticeServer(HTTPServer):
         self.finish_episode()
         self.slot = slot
         self.episode_dir = tempfile.TemporaryDirectory(dir=self.scratch)
-        self.game = PracticeGame.open(Adapter, self.instances[slot], ASSETS, self.episode_dir.name)
+        self.game = PracticeGame.open(Adapter, self.instances[slot], ASSETS, self.episode_dir.name,
+                                      wall_clock=float(os.environ["RCB_WALL_CLOCK_S"]))
         self.summary[slot]["episodes"] += 1
         return {"slot": slot, **self.game.observe()}
 

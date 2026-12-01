@@ -38,6 +38,6 @@ Additional rules for this task (stricter than the above): Use only the live matc
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
-You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+You have 1200 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
 The wall-clock budget starts with your session and includes service startup, waiting and tool execution. At the cutoff, the episode is graded as it stands. Use `deadline_utc` and `time_left_s` in `/run/rcb-limits/usage.json` for the session deadline. The client's `time_left_s` starts on the first `observe()` or accepted action. `spec()` and `status()` do not start that clock.

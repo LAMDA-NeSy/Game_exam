@@ -51,6 +51,6 @@ Your practice container has **1 CPU**, **1 GiB of memory**, **256 processes and 
 The scored container has Python's standard library, NumPy, and Pillow. Each controller file can be up to 256 KiB. Include all helper code and parameters in the file. The script can reach the game service only.
 
 ## Time limit
-You have **600 seconds** of wall-clock time to learn in practice and save your controller. Save a working version before long experiments. Waiting and tool execution count. Check `time_left_s` and `deadline_utc` in `/run/rcb-limits/usage.json` for your session deadline.
+You have **1,200 seconds** of wall-clock time to learn in practice and save your controller. Save a working version before long experiments. Waiting and tool execution count. Check `time_left_s` and `deadline_utc` in `/run/rcb-limits/usage.json` for your session deadline.
 
-Your controller has **120 seconds** in the scored match. If there is no selected script, the selected script is invalid, or it stops early, the game uses `idle` for the remaining frames.
+Your controller has **240 seconds** in the scored match. If there is no selected script, the selected script is invalid, or it stops early, the game uses `idle` for the remaining frames.

@@ -47,6 +47,7 @@ jobs:
           episode, = summary["trials"]
           assert (episode["primary_score"], episode["success"], episode["steps"]) == (1, 1, 3000)
           assert episode["terminal_reason"] == "native_truncated"
+          assert episode["scoreline"] == "2:1"
           assert json.loads((job / "runtime-images.json").read_text())["complete"]
           PY
           docker run --rm --network none -v "$PWD/jobs:/jobs:ro" slimevolley-native sh -ec \
