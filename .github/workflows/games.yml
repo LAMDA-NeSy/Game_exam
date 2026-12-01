@@ -25,12 +25,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        benchmark: [common, minigrid, crafter, textworld, babaisai, minihack]
+        benchmark: [common, minigrid, crafter, textworld, babaisai, minihack, meltingpot]
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - run: docker build -f game_first_exam/tests/envs/${{ matrix.benchmark }}.Dockerfile -t game-tests:${{ matrix.benchmark }} .
-      - run: docker run --rm -v "$PWD:/repo:ro" game-tests:${{ matrix.benchmark }} bash game_first_exam/tests/run.sh ${{ matrix.benchmark }}
+      - if: matrix.benchmark != 'meltingpot'
+        run: docker build -f game_first_exam/tests/envs/${{ matrix.benchmark }}.Dockerfile -t game-tests:${{ matrix.benchmark }} .
+      - if: matrix.benchmark == 'meltingpot'
+        run: docker build --target sim -t game-tests:meltingpot -f game_first_exam/benchmarks/meltingpot/multifocal/Dockerfile game_first_exam/benchmarks/meltingpot
+      - if: matrix.benchmark != 'meltingpot'
+        run: docker run --rm -v "$PWD:/repo:ro" game-tests:${{ matrix.benchmark }} bash game_first_exam/tests/run.sh ${{ matrix.benchmark }}
+      - if: matrix.benchmark == 'meltingpot'
+        run: docker run --rm --network none --cpus 1 --memory 3g --pids-limit 192 -v "$PWD:/repo:ro" -w /repo --entrypoint bash game-tests:meltingpot game_first_exam/tests/run.sh meltingpot
   harbor:
     runs-on: ubuntu-latest
     timeout-minutes: 15

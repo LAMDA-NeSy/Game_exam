@@ -52,6 +52,8 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 每个游戏的原生版本、观测、冻结参数与已知差异，见对应 [benchmark README](game_first_exam/tasks/)；具体实例以任务的 `tests/instance.json`、`task.toml` 和 `instruction.md` 为准。
 
+Melting Pot 的 Clean Up 支持九个 v2.0.0 原生场景，通过独立入口运行。每个受评席位可分别绑定 Harbor agent 和模型，由一个可信模拟器同步推进并重放核分。见 [Clean Up 运行说明](game_first_exam/benchmarks/meltingpot/README.md)。
+
 ## 安装与第一次运行
 
 ### 1. 准备运行环境
@@ -239,6 +241,8 @@ harbor view jobs
 
 录像编码帧率不一定等于真实游戏时钟；例如 Crafter 的 0.2 秒 tick 与录像播放速度不一定一致。预算分析应看计时字段和轨迹，不要用视频长度代替墙钟耗时。
 
+Clean Up 可通过 `--spectator` 输出全局画面、各席位动作和回报。见 [观战数据格式](game_first_exam/benchmarks/meltingpot/README.md#观战与评分)。
+
 ## 评分、时间和可复现性
 
 | 游戏 | 主指标 | 同时保留的信息 |
@@ -247,6 +251,7 @@ harbor view jobs
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |
 | Crafter | 单局成就比例；跨局另计算成就成功率的 Crafter score | 22 个成就、原生 return、存活状态；木镐是辅助目标 |
+| Melting Pot Clean Up | 受评席位人均原生累计回报 | 各席位回报、场景、seed 和原生终局 |
 
 普通 reducer 按任务族汇总，Crafter 使用独立、带版本的成就 reducer。缺失局、重复局、环境故障和有效失败分开处理；模型未完成应计为有效失败，不能随意删掉。单局成就比例不是官方完整评测集的总分。
 
