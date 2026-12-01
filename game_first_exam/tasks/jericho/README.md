@@ -2,7 +2,7 @@
 
 The `jericho` suite contains nineteen frozen standard-mode episodes using Microsoft Jericho's native `FrotzEnv` directly, without TextWorld or a custom agent. It does not reproduce the full upstream game set or evaluation protocol.
 
-| Task family | Native story | Seed | Reference actions | Native score |
+| `--family` value | Native story | Seed | Reference actions | Native score |
 |---|---|---:|---:|---:|
 | `nine05` | [9:05](https://www.ifarchive.org/if-archive/games/zcode/905.z5) | 0 | 22 | 1/1 |
 | `lost-pig` | [Lost Pig](https://www.ifarchive.org/if-archive/games/zcode/LostPig.z8) | 0 | 146 | 6/7 |
@@ -40,12 +40,18 @@ All references reach native victory; Lost Pig, Balances and Murdac are partial-s
 - The first fourteen ROMs come from IF Archive and match the byte digests of the [upstream ROM collection](https://github.com/BYU-PCCL/z-machine-games/tree/bfd7544aa1f50549fc327bd4eb3bc8144bfd80ea/jericho-game-suite). The five additions fetch from that pinned collection directly. Its versions of Adventureland and Hunter, in Darkness match the engine bindings; the differently compiled IF Archive candidates are not used. Every build checks the frozen SHA-256; the adapter checks it again before loading. ROMs are not bundled in Git, the files-only image, or the agent/verifier images. Do not redistribute locally built simulator images without checking the game and engine terms.
 - Inclusion requires a supported ROM revision, a positive max score and reproducible native victory under the existing single-command grammar. The `.z4` filename is validated by the Jericho-specific schema, not the shared Game Exam configuration. Curses stays outside the suite because its reference uses comma-prefixed commands or blank input that do not fit this profile.
 
+## Running the suite
+
+`harbor run --game-suite jericho --standard` selects one task by default. With no task filters, that task is 9:05. To run any one of the 19 tasks, pass its `--family` value from the table above. Use `--list` to see the available tasks and `-l 19` to run the full suite.
+
 ```bash
 harbor run --game-suite jericho --standard --list
-harbor run --game-suite jericho --standard --family nine05 \
-  -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --job-name jericho-nine05-oracle
 harbor run --game-suite jericho --standard -c configs/harbor/oracle.json \
-  --plugin game_harbor:GameRecords --job-name jericho-oracle
+  --plugin game_harbor:GameRecords --job-name jericho-nine05-oracle
+harbor run --game-suite jericho --standard --family lost-pig \
+  -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --job-name jericho-lost-pig-oracle
+harbor run --game-suite jericho --standard -l 19 -c configs/harbor/oracle.json \
+  --plugin game_harbor:GameRecords --job-name jericho-all-oracle
 ```
 
 The agent uses the shared host allowlist. For a model API outside it, explicitly add that API host with Harbor's `--allow-agent-host` (e.g. `api.deepseek.com`).

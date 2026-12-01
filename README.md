@@ -44,7 +44,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | `minigrid` | 18 | MiniGrid 全部当前实例 |
 | `crafter` | 4 | standard 3 + realtime 1；运行时应选择模式 |
 | `textworld` | 9 | TextWorld 当前实例 |
-| `jericho` | 19 | Jericho 4.0.0 固定 seed 评测套件 |
+| `jericho` | 19 | 默认运行 9:05，按 `--family` 选择单局，`-l 19` 运行全套 |
 | `babaisai` | 2 | Baba Is AI smoke |
 | `minihack` | 3 | Room/River standard + Room privileged |
 | `minihack-balrog` | 8 | 参考 BALROG 选取的原生 MiniHack 任务 |

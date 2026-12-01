@@ -33,8 +33,7 @@ class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
                                 (["--all", "--standard", "--list"], 61),
-                                (["--game-suite", "jericho", "--standard", "--list"], 19),
-                                (["--game-suite", "jericho", "--standard", "--family", "nine05", "--list"], 1)):
+                                (["--game-suite", "jericho", "--standard", "--list"], 19)):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
@@ -44,10 +43,30 @@ class GameSelection(unittest.TestCase):
                                 for name in names))
             if "jericho" in flags:
                 self.assertTrue(all(name.startswith("jericho-") for name in names))
-            if "nine05" in flags:
-                self.assertEqual(names, ["jericho-nine05-i01-standard"])
             launch.assert_not_called()
             pull.assert_not_called()
+
+    def test_jericho_launch_defaults_to_one_and_accepts_each_family(self):
+        suite, plans = load_suite("jericho")
+        tasks = suite["tasks"]
+        self.assertEqual(tasks[0]["name"], "jericho-nine05-i01-standard")
+        cases = [
+            ([], tasks[:1]),
+            (["-l", "19"], tasks),
+            (["-i", "jericho-lost-pig-*"], [tasks[1]]),
+            *((["--family", row["family"]], [row]) for row in tasks),
+        ]
+        for flags, expected in cases:
+            with (
+                self.subTest(flags=flags),
+                patch("prepare_games.load_suite", return_value=(suite, plans)),
+                patch("prepare_games.prepare", return_value=Path("staged.json")) as stage,
+                patch("efe.prepull"),
+                patch("efe.harbor", return_value=0) as launch,
+            ):
+                self.assertEqual(efe.run(["--game-suite", "jericho", "--standard", *flags, "-a", "oracle"]), 0)
+                self.assertEqual(stage.call_args.args[2], expected)
+                launch.assert_called_once_with(["run", "-c", "staged.json", "-a", "oracle"], None)
 
     def test_checkout_discovery_works_without_upstream_task_tree(self):
         self.assertTrue(efe.is_tree(ROOT))
