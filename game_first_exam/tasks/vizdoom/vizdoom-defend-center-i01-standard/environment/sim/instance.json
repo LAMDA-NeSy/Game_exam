@@ -13,7 +13,7 @@
   "family": "defend-center",
   "seed": 2117382936,
   "max_steps": null,
-  "observation_profile": "rgb-first-person-v1",
+  "observation_profile": "rgb-native-player-v2",
   "metric_spec": {
     "primary": "native_return",
     "reducer": "family_macro",
@@ -39,5 +39,5 @@
     "TURN_RIGHT",
     "ATTACK"
   ],
-  "initial_state_sha256": "6ae09a57cbd55c8dea63702523a482ff4b11a6755c64cab5752e837bbc7f2414"
+  "initial_state_sha256": "d79c845771243368b4021ac7a56b0c5872c4e7c413211e054cc19048a66ae9fc"
 }

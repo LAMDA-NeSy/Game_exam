@@ -13,7 +13,7 @@
   "family": "predict-position",
   "seed": 2117382936,
   "max_steps": null,
-  "observation_profile": "rgb-first-person-v1",
+  "observation_profile": "rgb-native-player-v2",
   "metric_spec": {
     "primary": "objective_success",
     "reducer": "family_macro",
@@ -39,5 +39,5 @@
     "TURN_RIGHT",
     "ATTACK"
   ],
-  "initial_state_sha256": "a11b52d8ef050cc8e3353f224fe3923272277e7d28dc3cc5dedd1bb8166396d8"
+  "initial_state_sha256": "32e82cf30750b0447c35c3c1a963b5a64a5ca561eec22231bfc30756df65fc29"
 }

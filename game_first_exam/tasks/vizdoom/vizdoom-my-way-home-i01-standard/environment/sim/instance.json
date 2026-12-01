@@ -13,7 +13,7 @@
   "family": "my-way-home",
   "seed": 2117382936,
   "max_steps": null,
-  "observation_profile": "rgb-first-person-v1",
+  "observation_profile": "rgb-native-player-v2",
   "metric_spec": {
     "primary": "objective_success",
     "reducer": "family_macro",
@@ -41,5 +41,5 @@
     "MOVE_LEFT",
     "MOVE_RIGHT"
   ],
-  "initial_state_sha256": "25710e507c90f4f0c78ffb44de9d39b000bf53bdcf3c7eb268039c8f8ff81ecb"
+  "initial_state_sha256": "876f9d760b31a6c89d975554606c9b444bd7f840472b92b30a639acaa82e9d82"
 }

@@ -58,6 +58,70 @@ def summarize_trial(path):
     }
 
 
+def normalize_score(value, transform, scale):
+    if type(scale) not in (float, int) or not math.isfinite(scale) or scale <= 0:
+        raise ValueError("invalid normalization scale")
+    value = max(value, 0.0)
+    if transform == "bounded":
+        return min(1.0, value / scale)
+    if transform != "asymptotic":
+        raise ValueError("unsupported normalization transform")
+    if value == 0:
+        return 0.0
+    # Avoid overflow in value + scale and preserve the strict upper bound despite rounding.
+    return min(math.nextafter(1.0, 0.0), 1.0 / (1.0 + scale / value))
+
+
+def add_normalized_scores(group, benchmark_records, rows):
+    policies = [record.get("normalization") for record in benchmark_records]
+    if not any(policies):
+        return
+    if any(policy is None for policy in policies):
+        raise ValueError("cannot mix normalized and legacy tasks within a benchmark")
+    contracts = {(p["version"], p["suite_families"]) for p in policies}
+    if len(contracts) != 1:
+        raise ValueError("mixed normalization versions")
+    version, suite_families = contracts.pop()
+    planned = {}
+    for record, policy in zip(benchmark_records, policies, strict=True):
+        family = record["family"]
+        if planned.setdefault(family, policy) != policy:
+            raise ValueError("mixed normalization policies within a family")
+    calibrated = {family for family, policy in planned.items() if policy["scale"] is not None}
+    family_scores = {family: [] for family in calibrated}
+    for row in rows:
+        policy = planned[row["family"]]
+        scale = policy["scale"]
+        transform = policy["transform"]
+        row["normalization_scale"] = scale
+        row["normalization_transform"] = transform
+        row["normalized_score"] = None
+        if scale is not None:
+            if row["primary_metric"] != policy["metric"]:
+                raise ValueError("invalid normalization metric")
+            score = normalize_score(row["primary_score"], transform, scale)
+            row["normalized_score"] = score
+            family_scores[row["family"]].append(score)
+    complete_scores = {
+        family: mean(values) for family, values in family_scores.items()
+        if values and len(values) == group["families"][family]["expected"]
+    }
+    for family, result in group["families"].items():
+        result["normalized_score"] = complete_scores.get(family)
+    full_suite = len(planned) == suite_families
+    subset_score = (100 * mean(complete_scores.values())
+                    if full_suite and calibrated and complete_scores.keys() == calibrated else None)
+    group["normalization"] = {
+        "version": version,
+        "suite_families": suite_families,
+        "calibrated_families": len(calibrated),
+        "complete_calibrated_families": len(complete_scores),
+        "pending_families": sorted(planned.keys() - calibrated),
+        "calibrated_subset_mean_0_100": subset_score,
+        "benchmark_score_0_100": subset_score if group["complete"] and len(calibrated) == suite_families else None,
+    }
+
+
 def aggregate(trials, records):
     unexpected = {row["task"] for row in trials} - records.keys()
     if unexpected:
@@ -128,7 +192,7 @@ def aggregate(trials, records):
             group["successes"] += int(row["success"] == 1)
         group["rows"].append(row)
         family["rows"].append(row)
-    for group in groups.values():
+    for benchmark, group in groups.items():
         rows = group.pop("rows")
         group["complete"] = group["valid"] == group["expected"]
         scored_expected = group.pop("scored_expected")
@@ -164,6 +228,7 @@ def aggregate(trials, records):
             if extra.keys() & group.keys():
                 raise ValueError("reducer cannot overwrite common completeness/accounting fields")
             group.update(extra)
+        add_normalized_scores(group, [r for r in records.values() if r["benchmark"] == benchmark], rows)
     valid = sum(group["valid"] for group in groups.values())
     return {
         "benchmarks": groups,
@@ -196,6 +261,9 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
         "success",
         "primary_metric",
         "primary_score",
+        "normalized_score",
+        "normalization_scale",
+        "normalization_transform",
         "return",
         "steps",
         "terminal_reason",
@@ -232,6 +300,19 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
             + (f"{group['successes']}/{group.get('completion_valid', group['valid'])} |"
                if group.get('completion_expected', group['expected']) else "— |")
         )
+        if (normalization := group.get("normalization")) is not None:
+            score = normalization["benchmark_score_0_100"]
+            coverage = normalization["calibrated_families"]
+            total = normalization["suite_families"]
+            if score is None:
+                notes += [
+                    "",
+                    f"{benchmark} official score: pending. Normalized family coverage: {coverage}/{total}.",
+                    f"Calibrated subset mean (0–100): {fmt(normalization['calibrated_subset_mean_0_100'])}.",
+                    "",
+                ]
+            else:
+                notes += ["", f"{benchmark} official score: {fmt(score)} (0–100).", ""]
         if "crafter_score" in group:
             notes += [
                 "",
@@ -244,8 +325,8 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
             "",
             "## Per-scenario results",
             "",
-            "| Task | Status | Objective completed | Native return | Native tics | Native statistics |",
-            "| --- | --- | --- | ---: | ---: | --- |",
+            "| Task | Status | Objective completed | Native return | Normalized score | Native tics | Native statistics |",
+            "| --- | --- | --- | ---: | ---: | ---: | --- |",
         ]
         for row in trials:
             if "scored_expected" not in summary["benchmarks"][row["benchmark"]]:
@@ -255,7 +336,7 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
             stats = ", ".join(f"{key}: {metrics[key]}" for key in keys if key in metrics) or "—"
             objective = ("yes" if row["success"] else "no") if row["valid"] and row["success"] is not None else "—"
             lines.append(f"| {row['task']} | {row['status']} | {objective} | {fmt(row['return'])} | "
-                         f"{metrics.get('native_tics', '—')} | {stats} |")
+                         f"{fmt(row.get('normalized_score'))} | {metrics.get('native_tics', '—')} | {stats} |")
         lines += ["", "The success denominator covers objective tasks only. Native returns are reported by scenario."]
     lines += [
         "",
@@ -301,6 +382,8 @@ def write_harbor_report(job):
         validate_instance(instance)
         records[name] = {k: instance[k] for k in ("benchmark", "family", "seed", "metric_spec")}
         records[name]["digest"] = task["digest"]
+        if (score_spec := provenance.get("normalization_policies", {}).get(name)) is not None:
+            records[name]["normalization"] = score_spec
         agents.add((trial["agent"].get("name"), trial["agent"].get("model_name")))
     if not records or len(agents) != 1:
         raise ValueError("game summary requires a nonempty single-agent job")

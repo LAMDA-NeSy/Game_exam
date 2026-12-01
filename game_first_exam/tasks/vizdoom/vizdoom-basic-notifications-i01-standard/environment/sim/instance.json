@@ -13,7 +13,7 @@
   "family": "basic-notifications",
   "seed": 2117382936,
   "max_steps": null,
-  "observation_profile": "rgb-notifications-v1",
+  "observation_profile": "rgb-notifications-native-player-v2",
   "metric_spec": {
     "primary": "objective_success",
     "reducer": "family_macro",
@@ -39,5 +39,5 @@
     "MOVE_RIGHT",
     "ATTACK"
   ],
-  "initial_state_sha256": "620b74d41415159238315898273a4b6feb8bec280fcbb564a2e24b970243de14"
+  "initial_state_sha256": "ca9ce122a721db15de32e492cdce62f7c2c7880ffb44974fb9a5787eae3bc59d"
 }

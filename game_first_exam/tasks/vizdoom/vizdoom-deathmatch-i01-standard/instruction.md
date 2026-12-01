@@ -24,6 +24,7 @@ obs = game.observe()                       # current snapshot without advancing 
 print(obs["step"], obs["done"])
 data = obs["observation"]
 if data["frame_available"]:
+    print(data["game_variables"])         # values from the same snapshot
     game.save_image(obs, "/app/output/view.png")
 
 # Syntax example. Choose an action from the current observation.
@@ -35,6 +36,10 @@ if data["frame_available"]:
 
 ### Observations
 When `observation["frame_available"]` is true, `observation["image_png_base64"]` contains one 320×240 first-person RGB frame encoded as a PNG. Save it with `game.save_image()` to view the PNG with an image tool or analyze it in your program. Frames are returned to your program and do not appear in your context automatically. The engine may return no frame when the episode ends.
+
+The same snapshot's `game_variables` contains the native player variables listed in
+`spec()["game_variable_names"]`. A scene with no configured variables returns an empty
+dictionary. If the native episode ends without a new frame, there is no new variable snapshot.
 
 ### Actions and feedback
 Choose buttons from `spec["binary_buttons"]` and join them in the listed order with `+`. Use `"noop"` to press no binary buttons. The optional `deltas` dictionary maps names from `spec["delta_buttons"]` to finite numbers for look, turn and sideways movement. Omitted axes are zero. The engine applies those values on each tic.

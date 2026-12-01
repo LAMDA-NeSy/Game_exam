@@ -13,6 +13,8 @@ The floor damages you, and the level contains medkits and poison pickups.
 ## Scoring
 Your score is the native return, which adds 1 per survival tic and subtracts 100 on death.
 
+The suite report divides the native return by 2100 and clips it to the 0–1 range.
+
 ## Client (`/app/game_client.py`)
 ```python
 from game_client import GameClient
@@ -24,6 +26,7 @@ obs = game.observe()                       # current snapshot without advancing 
 print(obs["step"], obs["done"])
 data = obs["observation"]
 if data["frame_available"]:
+    print(data["game_variables"])         # values from the same snapshot
     game.save_image(obs, "/app/output/view.png")
 
 # Syntax example. Choose an action from the current observation.
@@ -34,6 +37,10 @@ if data["frame_available"]:
 
 ### Observations
 When `observation["frame_available"]` is true, `observation["image_png_base64"]` contains one 320×240 first-person RGB frame encoded as a PNG. Save it with `game.save_image()` to view the PNG with an image tool or analyze it in your program. Frames are returned to your program and do not appear in your context automatically. The engine may return no frame when the episode ends.
+
+The same snapshot's `game_variables` contains the native player variables listed in
+`spec()["game_variable_names"]`. A scene with no configured variables returns an empty
+dictionary. If the native episode ends without a new frame, there is no new variable snapshot.
 
 ### Actions and feedback
 Choose a command from `spec["actions"]`. A combination is written in the listed button order, with names joined by `+`. Use `"noop"` to advance without pressing any buttons.

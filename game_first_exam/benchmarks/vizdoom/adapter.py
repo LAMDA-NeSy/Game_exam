@@ -9,7 +9,7 @@ import vizdoom as vzd
 
 from contracts import Transition
 from encoding import png, state_hash
-from instance_schema import SCENARIOS
+from instance_schema import PLAYER_PROFILES, PUBLIC_GAME_VARIABLES, SCENARIOS
 from vizdoom_actions import DELTA_BUTTONS, DURATION, dense_pattern
 
 
@@ -44,7 +44,10 @@ class Adapter:
                               "green-vest": vzd.GameVariable.ARMOR}.get(self.goal)
         self.goal_value = 100 if self.goal in ("vest", "green-vest") else 1
         self.stats = scene.get("stats", ())
-        self.expose_notifications = instance["observation_profile"] == "rgb-notifications-v1"
+        profile = instance["observation_profile"]
+        self.expose_notifications = profile in ("rgb-notifications-v1", PLAYER_PROFILES["rgb-notifications-v1"])
+        self.game_variable_names = PUBLIC_GAME_VARIABLES[family] if profile in PLAYER_PROFILES.values() else None
+        self.game_variables = {}
         self.notifications = ""
         self.action_deadline_reached = lambda: False
         self.advanced_tics = 0
@@ -74,6 +77,10 @@ class Adapter:
             if not self.expose_notifications:
                 self.game.set_notifications_buffer_size(0)
             self.game.init()
+            if self.game_variable_names is not None:
+                native_names = tuple(var.name for var in self.game.get_available_game_variables())
+                if native_names != self.game_variable_names:
+                    raise ValueError("ViZDoom native player variables differ from the frozen profile")
             if ([button.name for button in self.game.get_available_buttons()] != self.buttons or
                     self.game.get_episode_start_time() != instance["start_tic"] or
                     self.game.get_episode_timeout() != instance["timeout_tics"] or
@@ -99,6 +106,8 @@ class Adapter:
         if frame.shape != (240, 320, 3) or str(frame.dtype) != "uint8":
             raise ValueError("ViZDoom must supply an RGB24 320x240 screen")
         self.image = frame.copy()
+        if self.game_variable_names:
+            self.game_variables = dict(zip(self.game_variable_names, map(int, state.game_variables), strict=True))
         if self.expose_notifications and state.notifications_buffer:
             self.notifications = state.notifications_buffer
 
@@ -106,6 +115,8 @@ class Adapter:
         spec = {"adapter_version": "1.0.0", "capabilities": self.instance["capabilities"],
                 "screen_width": 320, "screen_height": 240,
                 "episode_timeout_tics": self.instance["timeout_tics"]}
+        if self.game_variable_names is not None:
+            spec["game_variable_names"] = list(self.game_variable_names)
         if self.variable_tics:
             spec["default_tics"] = self.default_tics
             if self.delta_buttons:
@@ -126,6 +137,8 @@ class Adapter:
         if self.image is None:
             return {"frame_available": False}
         response = {"frame_available": True, "image_png_base64": png(self.image)}
+        if self.game_variable_names is not None:
+            response["game_variables"] = self.game_variables.copy()
         if self.expose_notifications:
             response["notifications"] = self.notifications
         return response
@@ -200,6 +213,8 @@ class Adapter:
         state = {"screen_sha256": frame, "seed": self.instance["seed"], "metrics": self._native_metrics()}
         if self.expose_notifications:
             state["notifications"] = self.notifications
+        if self.game_variable_names is not None and self.image is not None:
+            state["game_variables"] = self.game_variables
         return state_hash(state)
 
     def frame(self):

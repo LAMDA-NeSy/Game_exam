@@ -13,7 +13,7 @@
   "family": "health-gathering",
   "seed": 2117382936,
   "max_steps": null,
-  "observation_profile": "rgb-first-person-v1",
+  "observation_profile": "rgb-native-player-v2",
   "metric_spec": {
     "primary": "native_return",
     "reducer": "family_macro",
@@ -39,5 +39,5 @@
     "TURN_RIGHT",
     "MOVE_FORWARD"
   ],
-  "initial_state_sha256": "c9b9fc92b5184cd6622850116b19f488779032d693a76b30845bf055a1dc5620"
+  "initial_state_sha256": "93a037461da1c7ae85888390fe8999322ce223ebbbec8eed93a37d70165bfcd5"
 }

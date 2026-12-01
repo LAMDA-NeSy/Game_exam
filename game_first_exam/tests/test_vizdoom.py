@@ -108,7 +108,13 @@ class ViZDoomTests(unittest.TestCase):
                     self.assertIsNone(game.final)
                     snapshot = game.observe()
                     obs = snapshot["observation"]
-                    self.assertEqual(set(obs), {"frame_available", "image_png_base64"})
+                    self.assertEqual(set(obs), {"frame_available", "image_png_base64", "game_variables"})
+                    names = instance_schema.PUBLIC_GAME_VARIABLES[instance["family"]]
+                    self.assertEqual(game.spec()["game_variable_names"], list(names))
+                    self.assertEqual(obs["game_variables"], {
+                        name: int(game.adapter.game.get_game_variable(getattr(vzd.GameVariable, name)))
+                        for name in names
+                    })
                     image = Image.open(io.BytesIO(base64.b64decode(obs["image_png_base64"])))
                     self.assertEqual((image.mode, image.size), ("RGB", (320, 240)))
                     self.assertEqual(snapshot["observation"], game.observe()["observation"])
@@ -185,6 +191,11 @@ class ViZDoomTests(unittest.TestCase):
                     self.assertEqual(obs["done"], native.is_episode_finished())
                     if not obs["done"]:
                         self.assertTrue(np.array_equal(game.adapter.frame(), native.get_state().screen_buffer))
+                        names = instance_schema.PUBLIC_GAME_VARIABLES[family]
+                        self.assertEqual(game.spec()["game_variable_names"], list(names))
+                        self.assertEqual(obs["observation"]["game_variables"], {
+                            name: int(native.get_game_variable(getattr(vzd.GameVariable, name))) for name in names
+                        })
                 game.finalize("agent_finished")
                 verdict = grade(game.final, instance, validate_metrics)
                 self.assertTrue(verdict["result_valid"])
@@ -203,7 +214,7 @@ class ViZDoomTests(unittest.TestCase):
             game = ViZDoomSession.open(Adapter, instance, None, Path(directory))
             self.addCleanup(game.close)
             first = game.observe()
-            self.assertEqual(set(first["observation"]), {"frame_available", "image_png_base64", "notifications"})
+            self.assertEqual(set(first["observation"]), {"frame_available", "image_png_base64", "notifications", "game_variables"})
             action = game.submit({"action":"noop@100", "expected_step":0, "request_id":"read-notice"})
             self.assertTrue(action["observation"]["notifications"].strip().startswith("Shoot:"))
             final = game.submit({"action":"noop@999", "expected_step":1, "request_id":"wait"})

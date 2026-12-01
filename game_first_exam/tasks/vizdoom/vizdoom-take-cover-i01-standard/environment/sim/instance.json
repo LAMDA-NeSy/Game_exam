@@ -13,7 +13,7 @@
   "family": "take-cover",
   "seed": 2117382936,
   "max_steps": null,
-  "observation_profile": "rgb-first-person-v1",
+  "observation_profile": "rgb-native-player-v2",
   "metric_spec": {
     "primary": "native_return",
     "reducer": "family_macro",
@@ -38,5 +38,5 @@
     "MOVE_LEFT",
     "MOVE_RIGHT"
   ],
-  "initial_state_sha256": "3c229321680949e07e7db76a66d966a2bbd4ba35d8b561fdeecc334a465006a9"
+  "initial_state_sha256": "9e5b4be9d7ed4192d59bc3c902e0f331eab861f4cb81ca97ecf3188e5ac30aed"
 }

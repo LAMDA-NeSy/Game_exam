@@ -13,7 +13,7 @@
   "family": "deadly-corridor",
   "seed": 2117382936,
   "max_steps": null,
-  "observation_profile": "rgb-first-person-v1",
+  "observation_profile": "rgb-native-player-v2",
   "metric_spec": {
     "primary": "objective_success",
     "reducer": "family_macro",
@@ -43,5 +43,5 @@
     "TURN_LEFT",
     "TURN_RIGHT"
   ],
-  "initial_state_sha256": "5dcdec8023c6dbe3a05c81c8c0e03772b66fb06c65c53648784ed8f8d4c9e7de"
+  "initial_state_sha256": "bac19b0a091709302f111d7cf00f3d6a0cc87435edf6759ab16c240841495647"
 }

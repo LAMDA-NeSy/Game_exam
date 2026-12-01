@@ -8,7 +8,25 @@ FIELDS = {"engine_versions", "engine_commit", "scenario_hashes", "start_tic",
           "timeout_tics", "tics_per_decision", "buttons"}
 METRICS = {"objective_success", "native_return"}
 PER_SCENARIO_METRICS = {"native_return"}
-PROFILES = {"rgb-first-person-v1", "rgb-notifications-v1"}
+LEGACY_PROFILES = {"rgb-first-person-v1", "rgb-notifications-v1"}
+PLAYER_PROFILES = {
+    "rgb-first-person-v1": "rgb-native-player-v2",
+    "rgb-notifications-v1": "rgb-notifications-native-player-v2",
+}
+PROFILES = LEGACY_PROFILES | set(PLAYER_PROFILES.values())
+PUBLIC_GAME_VARIABLES = {
+    "basic": ("AMMO2",),
+    "basic-notifications": ("AMMO2",),
+    "deadly-corridor": ("HEALTH",),
+    "defend-center": ("AMMO2", "HEALTH"),
+    "defend-line": ("AMMO2", "HEALTH"),
+    "take-cover": ("HEALTH",),
+    "health-gathering": ("HEALTH",),
+    "health-gathering-supreme": ("HEALTH",),
+    "deathmatch": ("KILLCOUNT", "HEALTH", "ARMOR", "SELECTED_WEAPON", "SELECTED_WEAPON_AMMO"),
+    "my-way-home": (),
+    "predict-position": (),
+}
 REDUCERS = {("family_macro", "1.0.0")}
 ENGINE_COMMIT = "53d758a64f113ef3ef8f67bea5b4b717e51e1c0a"
 ENGINE_VERSIONS = {"vizdoom": "1.3.2", "numpy": "2.5.5"}
@@ -127,6 +145,34 @@ SCENARIOS = {
 }
 
 
+NATIVE_SCORE_CAPS = {
+    "health-gathering": 2100,
+    "health-gathering-supreme": 2100,
+}
+# Each positive reference mean corresponds to 0.5 on the asymptotic score scale.
+NATIVE_RETURN_BASELINES = {
+    "take-cover": 650.35,
+    "deathmatch": 6.4,
+    "defend-center": 4.9,
+    "defend-line": 17.6,
+}
+
+
+def normalized_score_spec(instance):
+    if instance["observation_profile"] in LEGACY_PROFILES:
+        return None
+    metric = instance["metric_spec"]["primary"]
+    family = instance["family"]
+    if metric == "objective_success":
+        transform, scale = "bounded", 1
+    elif family in NATIVE_SCORE_CAPS:
+        transform, scale = "bounded", NATIVE_SCORE_CAPS[family]
+    else:
+        transform, scale = "asymptotic", NATIVE_RETURN_BASELINES.get(family)
+    return {"version": "2.0.0", "metric": metric, "transform": transform,
+            "scale": scale, "suite_families": len(SCENARIOS)}
+
+
 def scenario_hashes(family):
     scene = SCENARIOS[family]
     return {**COMMON_ASSETS, **{f"scenarios/{scene['stem']}.{ext}": scene[ext] for ext in ("cfg", "wad")}}
@@ -150,8 +196,11 @@ def validate(instance):
         raise ValueError("unsupported ViZDoom buttons or native timing")
     if default_tics == 4 and family not in {"basic", "my-way-home"}:
         raise ValueError("only the two historical ViZDoom tasks support fixed tics")
-    if instance["observation_profile"] != scene.get("observation_profile", "rgb-first-person-v1"):
+    legacy_profile = scene.get("observation_profile", "rgb-first-person-v1")
+    if instance["observation_profile"] not in {legacy_profile, PLAYER_PROFILES[legacy_profile]}:
         raise ValueError("unsupported ViZDoom observation profile for this scenario")
+    if instance["observation_profile"] == PLAYER_PROFILES[legacy_profile] and default_tics != 1:
+        raise ValueError("native player variables require the variable-tic profile")
     expected_metric = "objective_success" if scene["goal"] else "native_return"
     if instance["metric_spec"]["primary"] != expected_metric:
         raise ValueError("unsupported ViZDoom metric for this scenario")

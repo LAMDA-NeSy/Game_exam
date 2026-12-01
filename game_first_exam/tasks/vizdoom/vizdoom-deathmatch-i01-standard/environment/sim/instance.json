@@ -13,7 +13,7 @@
   "family": "deathmatch",
   "seed": 2117382936,
   "max_steps": null,
-  "observation_profile": "rgb-first-person-v1",
+  "observation_profile": "rgb-native-player-v2",
   "metric_spec": {
     "primary": "native_return",
     "reducer": "family_macro",
@@ -56,5 +56,5 @@
     "TURN_LEFT_RIGHT_DELTA",
     "MOVE_LEFT_RIGHT_DELTA"
   ],
-  "initial_state_sha256": "96123e2d7c07cda55d22fa91b69ddb1c04e496f848b0a7b78b4fc50148218fa4"
+  "initial_state_sha256": "10ec309c11b5dc9e69043d149c76a066a49ab3abb0b8b7bcd9f149450bb8c23c"
 }

@@ -13,7 +13,7 @@
   "family": "basic",
   "seed": 2117382936,
   "max_steps": null,
-  "observation_profile": "rgb-first-person-v1",
+  "observation_profile": "rgb-native-player-v2",
   "metric_spec": {
     "primary": "objective_success",
     "reducer": "family_macro",
@@ -39,5 +39,5 @@
     "MOVE_RIGHT",
     "ATTACK"
   ],
-  "initial_state_sha256": "6a3526a25627571d73f5c8c152fd9edf2dfa9e8bd6106598c9191ae0966cc632"
+  "initial_state_sha256": "bdf1c39a408cab21de8fa7564b5fd127a4ec87e8096ae34527874fbbc81aa28f"
 }
