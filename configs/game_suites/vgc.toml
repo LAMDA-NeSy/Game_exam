@@ -23,3 +23,8 @@ family = "vs-simple-heuristics"
 name = "vgc-vs-bc-i01-standard"
 benchmark = "vgc"
 family = "vs-bc"
+
+[[tasks]]
+name = "vgc-vs-llm-i01-standard"
+benchmark = "vgc"
+family = "vs-llm"

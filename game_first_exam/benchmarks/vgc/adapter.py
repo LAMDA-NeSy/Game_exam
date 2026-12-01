@@ -59,6 +59,19 @@ def _make_opponent(policy, *, battle_format, team, server_configuration):
         checkpoint = os.path.join(_BENCH_DIR, "models", "bc_100.zip")
         opponent.policy = PPO.load(checkpoint, device=torch.device("cpu")).policy
         return opponent
+    if policy == "llm":
+        # Vendored vgc-bench LLMPlayer, swapped to a DeepSeek (OpenAI-compatible) API.
+        # The API key must be present in the sim environment (OPENAI_API_KEY); the
+        # sim container needs internet access to reach the endpoint.
+        sys.path.insert(0, _BENCH_DIR)
+        from vgc_bench.src.llm import LLMPlayer
+
+        return LLMPlayer(
+            "cpu",
+            **common,
+            accept_open_team_sheet=True,
+            open_timeout=None,
+        )
     raise ValueError(f"unknown opponent_policy: {policy}")
 
 
