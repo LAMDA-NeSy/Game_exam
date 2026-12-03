@@ -27,6 +27,16 @@ def validate_task(row, task_path=None):
         raise ValueError(f'{task.name}: suite and instance disagree')
     mode = tc.mode_of(task)
     expected_protocol = {'standard': PROTOCOL, 'realtime': 'game-realtime/1.0', 'privileged': None}[mode]
+    program = instance.get('program_protocol')
+    if program is not None:
+        if mode != 'standard' or program != 'llm-racing-program/1.0':
+            raise ValueError('unsupported program protocol')
+        expected_protocol = program
+        from racing_preflight import bindings
+        root = Path(load_schema(row['benchmark']).__file__).parent
+        program_paths = bindings(root, instance)
+        if config['agent']['timeout_sec'] != instance['development_s']:
+            raise ValueError('racing clock mismatch')
     if config['metadata'].get('protocol') != expected_protocol or config['metadata']['instance_seed'] != instance['seed']:
         raise ValueError(f'{task.name}: task metadata differs from instance')
     positive(config['agent']['timeout_sec'], 'agent timeout')
@@ -74,6 +84,13 @@ def validate_task(row, task_path=None):
             paths['environment/sim/Dockerfile']['/srv/mode_config.py'] = modes_root / 'mode_config.py'
     for file, expected in paths.items():
         copied, errors = files_image.copied_from(task / file)
+        if program:
+            expected = program_paths[file]
+        if program and file == 'environment/Dockerfile' and set(copied.values()) != set(expected.values()):
+            raise ValueError('unexpected racing agent assets')
+        if program and file == 'environment/sim/Dockerfile' and any(
+                p.parent == root / 'tracks' and p.stem not in instance['practice_tracks'] for p in copied.values()):
+            raise ValueError('unavailable circuit copied to practice')
         if errors or any(copied.get(target) != source for target, source in expected.items()):
             raise ValueError(f'{task.name}: missing/stale public service binding in {file}: {errors}')
     collectors = config['verifier']['collect']
