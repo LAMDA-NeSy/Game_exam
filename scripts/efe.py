@@ -368,6 +368,9 @@ def run(argv: list[str], app=None) -> int:
         prepull(engine_of(rest))
         output = find_root() / "jobs/prepared" / f"games-{uuid.uuid4().hex}.json"
         cfg = games.prepare(suite, plans, [row for row in selected if row["name"] in pick], output)
+        if any(plans[name][2].get("program_protocol") == "llm-racing-program/1.0" for name in pick):
+            from racing_clock import PLUGIN
+            rest += ["--plugin", PLUGIN]
         return harbor(["run", "-c", str(cfg), *rest], app)
 
 
