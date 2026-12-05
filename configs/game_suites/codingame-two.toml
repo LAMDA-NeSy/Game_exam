@@ -1,0 +1,35 @@
+schema_version = "codingame-suite/1.0"
+name = "codingame-two"
+version = "1.3.0"
+track = "two"
+scoring = "native-seat-credit/1.0"
+
+[[tasks]]
+name = "codingame-ants-practice"
+benchmark = "codingame"
+family = "ants"
+
+[[tasks]]
+name = "codingame-seabed-practice"
+benchmark = "codingame"
+family = "seabed"
+
+[[tasks]]
+name = "codingame-snakebyte-practice"
+benchmark = "codingame"
+family = "snakebyte"
+
+[[tasks]]
+name = "codingame-locm-practice"
+benchmark = "codingame"
+family = "locm"
+
+[[tasks]]
+name = "codingame-potions-practice"
+benchmark = "codingame"
+family = "potions"
+
+[[tasks]]
+name = "codingame-ocean-practice"
+benchmark = "codingame"
+family = "ocean"
