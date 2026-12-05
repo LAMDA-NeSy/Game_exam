@@ -72,6 +72,7 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
 # benchmark's game_first_exam/benchmarks/<folder>/; BENCHMARKS and BENCHMARK_DIRS below are views of this table, and
 # ci_checks/ci_scope.py --check holds its UNITS / FILES_IMAGE to it. A new benchmark adds one row here.
 BENCHMARK_TABLE = [
+    ("soccer-arena-", "Soccer Arena", "soccer-arena"),
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
@@ -205,7 +206,17 @@ CUTOFF_NOTE["realtime"] = CUTOFF_NOTE["standard"]
 assert set(CUTOFF_NOTE) == set(MODE_REGISTRY), "every mode of MODE_REGISTRY needs its CUTOFF_NOTE (PROTOCOL §5)"
 # A benchmark whose service counts the limit its own way has a note of its own (PROTOCOL §5).
 CUTOFF_NOTE_OWN = {}   # (benchmark label, mode) -> its note
+CUTOFF_NOTE_OWN[("Soccer Arena", "standard")] = (
+    "Your wall-clock budget includes writing, analysis and practice. Save your finished brain to "
+    "`/app/output/submission/brain.js` before you finish. The submitted file is sealed at session end or timeout. "
+    "Formal matches take place after development. Use `time_left_s` and `deadline_utc` in "
+    "`/run/rcb-limits/usage.json` to check how much development time remains."
+)
 CUTOFF_NOTE_TASK = {}
+CUTOFF_NOTE_TASK["soccer-arena-vs-baseline-i01-realtime"] = (
+    "The native match starts with your agent session and keeps running while you work. "
+    "Use `arena-live status` for the match clock. Submit your final live update before full time."
+)
 CUTOFF_NOTE_TASK["crafter-survival-i01-realtime"] = (
     "The wall-clock budget starts with your session and includes startup, planning and tool execution. "
     "At the cutoff the live episode is sealed and graded. The simulator starts advancing only after the first "

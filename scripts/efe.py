@@ -354,6 +354,13 @@ def run(argv: list[str], app=None) -> int:
             and (not benches or tc.bench_of(Path(t)) in benches)
             and (not inc or any(fnmatch.fnmatchcase(t, p) for p in inc))
             and not any(fnmatch.fnmatchcase(t, p) for p in exc)]
+    soccer = [name for name in pick if name.startswith("soccer-arena-")]
+    if soccer and not listing:
+        if len(soccer) == len(pick):
+            print("Soccer Arena uses scripts/run_soccer.py to seal entries and run formal matches.", file=sys.stderr)
+            return 2
+        pick = [name for name in pick if name not in soccer]
+        print("Soccer Arena tasks run separately through scripts/run_soccer.py.", file=sys.stderr)
     pick = pick[:n_tasks] if n_tasks is not None else pick
     if not pick:
         print("no task matches", file=sys.stderr); return 2
