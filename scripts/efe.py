@@ -4,10 +4,12 @@
   harbor run --game-suite minihack-balrog --standard --list
   harbor run --game-suite minihack --standard --family room -a oracle
   harbor run --game-suite crafter --realtime -c configs/harbor/codex-deepseek.json
+  harbor run --game-suite codingame-three --list
 
 --game-suite chooses frozen game tasks; --standard/--privileged/--realtime,
 --benchmark, --family, -i/-x, -p and -l filter the selection. --list validates
-without running. --core (default) selects the core game suite; --all selects
+without running. CodinGame submission suites use --codingame-native and
+--codingame-schedule to stage the operator-supplied assets. --core (default) selects the core game suite; --all selects
 all frozen game tasks. Explicit native -p/-c/-d without selection flags and
 all other Harbor commands pass through unchanged. Agent/model/options use
 Harbor's native configuration. No direct LLM or RL entry point is added.
@@ -218,7 +220,7 @@ def harbor(args: list[str], app=None) -> int:
 def bench_label(name: str) -> str | None:
     """A --benchmark value as its BENCHMARKS label: the label itself (any case) or its folder under tasks/."""
     by = {**{lab.lower(): lab for lab in tc.BENCHMARK_DIRS}, **{f: lab for lab, f in tc.BENCHMARK_DIRS.items()}}
-    return by.get(name) or by.get(name.lower())
+    return "codingame" if name.lower() == "codingame" else by.get(name) or by.get(name.lower())
 
 
 def under(paths: list[str]) -> set[str] | None:
@@ -348,10 +350,14 @@ def run(argv: list[str], app=None) -> int:
     pick = tasks if game_suite is not None or which == "all" else sorted(set(tc.core_tasks(modes, missing=missing)) & set(tasks))
     for m, ts in sorted(missing.items()):
         print(f"{len(ts)} core task(s) have no {m} mode: skipped", file=sys.stderr)
+    submission = games.is_submission_suite(suite)
+    if submission and (paths or modes):
+        print("CodinGame uses code-submission suites. Select exams with --family or -i.", file=sys.stderr)
+        return 2
     scope = under(paths)
     pick = [t for t in pick if (scope is None or t in scope)
             and (not modes or tc.mode_of(Path(t)) in modes)
-            and (not benches or tc.bench_of(Path(t)) in benches)
+            and (not benches or ("codingame" if submission else tc.bench_of(Path(t))) in benches)
             and (not inc or any(fnmatch.fnmatchcase(t, p) for p in inc))
             and not any(fnmatch.fnmatchcase(t, p) for p in exc)]
     pick = pick[:n_tasks] if n_tasks is not None else pick
@@ -365,9 +371,20 @@ def run(argv: list[str], app=None) -> int:
         # Only task preparation differs. Native Harbor still layers configs, resolves agents and runs the job.
         # Keep these copies: lock.json refers to their paths for later verification.
         import uuid
-        prepull(engine_of(rest))
         output = find_root() / "jobs/prepared" / f"games-{uuid.uuid4().hex}.json"
-        cfg = games.prepare(suite, plans, [row for row in selected if row["name"] in pick], output)
+        rows = [row for row in selected if row["name"] in pick]
+        if submission:
+            stage = _Scripts("prepare_codingame_suite")
+            try:
+                options, rest = stage.options_parser().parse_known_args(rest)
+                cfg = stage.prepare(suite, rows, options, output)
+                rest = [*rest, "--plugin", "codingame_harbor:SubmissionCutoff"]
+            except (ValueError, OSError, subprocess.CalledProcessError) as error:
+                print(str(error), file=sys.stderr)
+                return 2
+        else:
+            prepull(engine_of(rest))
+            cfg = games.prepare(suite, plans, rows, output)
         return harbor(["run", "-c", str(cfg), *rest], app)
 
 

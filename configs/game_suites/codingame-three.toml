@@ -1,0 +1,30 @@
+schema_version = "codingame-suite/1.0"
+name = "codingame-three"
+version = "1.3.0"
+track = "three"
+scoring = "native-seat-credit/1.0"
+
+[[tasks]]
+name = "codingame-olymbits-practice"
+benchmark = "codingame"
+family = "olymbits"
+
+[[tasks]]
+name = "codingame-knights-practice"
+benchmark = "codingame"
+family = "knights"
+
+[[tasks]]
+name = "codingame-poker-practice"
+benchmark = "codingame"
+family = "poker"
+
+[[tasks]]
+name = "codingame-kitchen-practice"
+benchmark = "codingame"
+family = "kitchen"
+
+[[tasks]]
+name = "codingame-meanmax-practice"
+benchmark = "codingame"
+family = "meanmax"

@@ -11,7 +11,7 @@ from pathlib import Path
 import files_image
 import stamp_mtimes
 import task_conventions as tc
-from game_preflight import preflight
+from game_preflight import is_submission_suite, preflight
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def load_suite(name):
     if name == "all":
         suites = [tomllib.loads(p.read_text()) for p in sorted((ROOT / "configs/game_suites").glob("*.toml"))]
+        suites = [suite for suite in suites if not is_submission_suite(suite)]
         rows = {row["name"]: row for suite in suites for row in suite["tasks"]}
         suite = {"schema_version": "game-suite/2.1", "version": "1.0.0", "tier": "development",
                  "name": "games-all-v1.0.0", "files_images": sorted({x for s in suites for x in s["files_images"]}),
@@ -82,6 +83,8 @@ def main():
     if args.validate_only:
         print(f"Validated {len(plans)} tasks; selected {len(selected)}; no evaluation launched")
         return 0
+    if is_submission_suite(suite):
+        parser.error("Stage CodinGame through efe run --game-suite with its native bundle and private schedule")
     if args.output is None:
         parser.error("--output is required unless --validate-only")
     path = prepare(suite, plans, selected, args.output)

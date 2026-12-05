@@ -1,0 +1,30 @@
+schema_version = "codingame-suite/1.0"
+name = "codingame-one"
+version = "1.4.0"
+track = "one"
+scoring = "native-seat-credit/1.0"
+
+[[tasks]]
+name = "codingame-selenia-practice"
+benchmark = "codingame"
+family = "selenia"
+
+[[tasks]]
+name = "codingame-bender-practice"
+benchmark = "codingame"
+family = "bender"
+
+[[tasks]]
+name = "codingame-ants-practice"
+benchmark = "codingame"
+family = "ants"
+
+[[tasks]]
+name = "codingame-blockout-practice"
+benchmark = "codingame"
+family = "blockout"
+
+[[tasks]]
+name = "codingame-minesweeper-practice"
+benchmark = "codingame"
+family = "minesweeper"
