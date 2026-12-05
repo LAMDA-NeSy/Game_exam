@@ -32,16 +32,28 @@ import run_games
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+                                (["--all", "--standard", "--list"], 43)):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
+            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-", "soccer-arena-"))
                                 for name in names))
             launch.assert_not_called()
             pull.assert_not_called()
+
+    def test_soccer_needs_its_coordinator_but_does_not_block_other_games(self):
+        with patch("efe.prepull"), patch("prepare_games.prepare") as stage, patch("efe.harbor") as launch:
+            self.assertEqual(efe.run(["--game-suite", "soccer-arena", "--realtime"]), 2)
+            stage.assert_not_called()
+            launch.assert_not_called()
+            stage.return_value = Path("unused.json")
+            launch.return_value = 0
+            self.assertEqual(efe.run(["--all", "--standard"]), 0)
+            rows = stage.call_args.args[2]
+            self.assertEqual(len(rows), 42)
+            self.assertTrue(all(row["benchmark"] != "soccer-arena" for row in rows))
 
     def test_checkout_discovery_works_without_upstream_task_tree(self):
         self.assertTrue(efe.is_tree(ROOT))
