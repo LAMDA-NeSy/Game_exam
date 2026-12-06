@@ -11,6 +11,7 @@ import files_image
 import task_conventions as tc
 from config_schema import PROTOCOL, positive, validate_instance, validate_suite
 from game_schemas import load_schema, register_schemas, schema_paths
+from set_agent_egress import model_api_only
 sys.path.insert(0, str(ROOT / 'game_first_exam/runtime/modes'))
 from mode_config import validate_mode
 
@@ -45,6 +46,13 @@ def validate_task(row, task_path=None):
             for name in ('grade', 'config_schema', 'reducers')},
     }
     paths['environment/sim/Dockerfile']['/srv/adapter.py'] = ROOT / f"game_first_exam/benchmarks/{row['benchmark']}/adapter.py"
+    if model_api_only(task.name):
+        if config['agent'].get('network_mode') != 'allowlist' or config['agent'].get('allowed_hosts') != []:
+            raise ValueError(f'{task.name}: model-only tasks require an empty frozen allowlist')
+    if row['benchmark'] in {'oware', 'dots-and-boxes', 'backgammon'}:
+        for name in ('spiel_adapter.py', 'spiel_server.py', 'opponent.py', 'requirements.txt'):
+            paths['environment/sim/Dockerfile']['/srv/' + name] = ROOT / 'game_first_exam/benchmarks/open_spiel' / name
+        paths['tests/Dockerfile']['/tests/spiel_metrics.py'] = ROOT / 'game_first_exam/benchmarks/open_spiel/spiel_metrics.py'
     paths['tests/Dockerfile']['/tests/metric_rules.py'] = ROOT / f"game_first_exam/benchmarks/{row['benchmark']}/metric_rules.py"
     for file, prefix in [('environment/sim/Dockerfile', '/srv'), ('tests/Dockerfile', '/tests')]:
         paths[file][prefix + '/instance_schema.py'] = schema_paths()[row['benchmark']]

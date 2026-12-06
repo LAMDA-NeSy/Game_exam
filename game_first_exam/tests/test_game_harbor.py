@@ -31,15 +31,21 @@ import run_games
 
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
+        spiel = ("oware", "dots-and-boxes", "backgammon")
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+                                (["--all", "--standard", "--list"], 51),
+                                (["--game-suite", "open-spiel", "--standard", "--list"], 9),
+                                *[(["--game-suite", name, "--standard", "--list"], 3) for name in spiel]):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
-                                for name in names))
+            if "--game-suite" in flags:
+                selected = flags[1]
+                for benchmark in spiel if selected == "open-spiel" else (selected,):
+                    self.assertEqual(sum(name.startswith(benchmark + "-") for name in names), 3)
+            self.assertTrue(all(name.endswith("-standard") for name in names))
             launch.assert_not_called()
             pull.assert_not_called()
 
@@ -173,6 +179,29 @@ class GameSelection(unittest.TestCase):
         self.assertNotIn("web_search", cfg.agents[0].kwargs)
         doubled = self.native_config(["-c", profile, "-c", str(ROOT / "configs/harbor/oracle.json")])
         self.assertEqual(len(doubled.agents), 2)
+
+    def test_open_spiel_model_host_is_chosen_for_each_run(self):
+        from harbor.models.task.task import Task
+        from harbor.trial.network_policy import resolve_trial_network_plan
+
+        task_dir = ROOT / "game_first_exam/tasks/oware/oware-compact-i07-standard"
+        task = Task(task_dir=task_dir).config
+        self.assertEqual(task.agent.allowed_hosts, [])
+        for args, hosts in (
+            (["-c", str(ROOT / "configs/harbor/oracle.json")], []),
+            (["-c", str(ROOT / "configs/harbor/codex-deepseek-high.json")], ["api.deepseek.com"]),
+            (["-a", "claude-code", "-m", "example-model", "--allow-agent-host", "api.anthropic.com"],
+             ["api.anthropic.com"]),
+        ):
+            with self.subTest(hosts=hosts):
+                job = self.native_config(["-p", str(task_dir), *args])
+                plan = resolve_trial_network_plan(
+                    task, job.agents[0], job.environment, None, verifier_mode=task.verifier.environment_mode
+                )
+                self.assertEqual(plan.agent_phase.network_mode, "allowlist")
+                self.assertEqual(plan.agent_phase.allowed_hosts, hosts)
+                self.assertEqual(plan.verifier_phase.network_mode, "no-network")
+                self.assertEqual(plan.verifier_phase.allowed_hosts, [])
 
     def test_plain_native_source_is_still_passed_through(self):
         argv = ["-c", "own-job.json", "--print-config"]
