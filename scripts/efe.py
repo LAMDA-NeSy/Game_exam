@@ -354,6 +354,8 @@ def run(argv: list[str], app=None) -> int:
             and (not benches or tc.bench_of(Path(t)) in benches)
             and (not inc or any(fnmatch.fnmatchcase(t, p) for p in inc))
             and not any(fnmatch.fnmatchcase(t, p) for p in exc)]
+    if game_suite == "jericho" and n_tasks is None and not families and not listing:
+        n_tasks = 1
     pick = pick[:n_tasks] if n_tasks is not None else pick
     if not pick:
         print("no task matches", file=sys.stderr); return 2

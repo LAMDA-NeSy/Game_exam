@@ -45,6 +45,8 @@ def validate_task(row, task_path=None):
             for name in ('grade', 'config_schema', 'reducers')},
     }
     paths['environment/sim/Dockerfile']['/srv/adapter.py'] = ROOT / f"game_first_exam/benchmarks/{row['benchmark']}/adapter.py"
+    if row['benchmark'] == 'jericho':
+        paths['environment/sim/Dockerfile']['/srv/live_server.py'] = ROOT / 'game_first_exam/benchmarks/jericho/live_server.py'
     paths['tests/Dockerfile']['/tests/metric_rules.py'] = ROOT / f"game_first_exam/benchmarks/{row['benchmark']}/metric_rules.py"
     for file, prefix in [('environment/sim/Dockerfile', '/srv'), ('tests/Dockerfile', '/tests')]:
         paths[file][prefix + '/instance_schema.py'] = schema_paths()[row['benchmark']]

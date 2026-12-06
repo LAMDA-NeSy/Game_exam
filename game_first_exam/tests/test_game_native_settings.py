@@ -12,7 +12,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/'game_first_exam/tests'), str(ROOT/'game_first_exam/runtime')]
-from test_game_adapters import module
+from test_game_adapters import module, native_assets
 
 BENCHMARK = os.environ['GAME_TEST_BENCHMARK']
 
@@ -24,7 +24,8 @@ class NativeSettings(unittest.TestCase):
         for task in tasks:
             cfg = json.loads((task/'tests/instance.json').read_text())
             with self.subTest(task=task.name):
-                a = m.Adapter(cfg, task/'environment/sim')
+                assets = native_assets(task)
+                a = m.Adapter(cfg, assets)
                 raw = None
                 try:
                     if BENCHMARK == 'minigrid':
@@ -70,6 +71,41 @@ class NativeSettings(unittest.TestCase):
                                         'ENABLE  PRINT   STATE OPTION', 'disable print state option',
                                         'restrict commands', 'look then north']:
                             self.assertIsNone(re.fullmatch(a.spec()['action_schema']['pattern'], command))
+                    elif BENCHMARK == 'jericho':
+                        with self.assertRaisesRegex(ValueError, 'ROM digest mismatch'):
+                            m.Adapter({**cfg, 'rom_sha256': '0' * 64}, assets)
+                        raw = m.jericho.FrotzEnv(str(assets / cfg['rom']), seed=cfg['seed'])
+                        feedback, info = raw.reset()
+                        self.assertEqual(info['seed'], cfg['seed'])
+                        self.assertEqual(info['score'], cfg['initial_score'])
+                        self.assertEqual(raw.get_max_score(), cfg['max_score'])
+                        self.assertEqual(a.observe(), {'feedback': feedback})
+                        for action in ['look', 'inventory', 'fictitiousverb']:
+                            feedback, reward, done, _ = raw.step(action)
+                            transition = a.step(action)
+                            self.assertEqual((transition.reward, transition.terminated), (reward, done))
+                            self.assertEqual(a.observe(), {'feedback': feedback})
+                        a.close()
+                        a = m.Adapter(cfg, assets)
+                        raw.reset()
+                        rewards = []
+                        actions = json.loads((task/'solution/actions.json').read_text())
+                        for action in actions:
+                            feedback, reward, done, info = raw.step(action)
+                            transition = a.step(action)
+                            self.assertEqual((transition.reward, transition.terminated, transition.truncated), (reward, done, False))
+                            self.assertEqual(a.observe(), {'feedback': feedback})
+                            metrics = a.metrics()
+                            self.assertEqual(metrics, {'score': info['score'], 'initial_score': cfg['initial_score'],
+                                'max_score': raw.get_max_score(),
+                                'normalized_score': info['score'] / raw.get_max_score(), 'won': int(raw.victory()),
+                                'game_over': int(raw.game_over()), 'native_moves': info['moves']})
+                            rewards.append(reward)
+                            if done:
+                                break
+                        self.assertTrue(done and raw.victory())
+                        self.assertEqual(len(rewards), len(actions))
+                        self.assertEqual(sum(rewards), cfg['max_score'] - cfg['initial_score'])
                     else:
                         raw = m.baba.make(cfg['env_id']); raw.reset(seed=cfg['seed'])
                         self.assertEqual((raw.max_steps, a.env.max_steps), (100, 100))

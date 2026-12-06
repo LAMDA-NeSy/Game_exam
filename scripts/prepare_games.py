@@ -26,7 +26,7 @@ def load_suite(name):
         return suite, preflight(suite)
     path = Path(name)
     if not path.is_file():
-        path = ROOT / "configs/game_suites" / f"{name}.toml"
+        path = ROOT / "configs/game_suites" / f"{'jericho' if name == 'jericho-eval' else name}.toml"
     suite = tomllib.loads(path.read_text())
     return suite, preflight(suite)
 
