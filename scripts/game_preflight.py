@@ -11,6 +11,7 @@ import files_image
 import task_conventions as tc
 from config_schema import PROTOCOL, positive, validate_instance, validate_suite
 from game_schemas import load_schema, register_schemas, schema_paths
+from set_agent_egress import model_api_only
 sys.path.insert(0, str(ROOT / 'game_first_exam/runtime/modes'))
 from mode_config import validate_mode
 
@@ -29,6 +30,9 @@ def validate_task(row, task_path=None):
     expected_protocol = {'standard': PROTOCOL, 'realtime': 'game-realtime/1.0', 'privileged': None}[mode]
     if config['metadata'].get('protocol') != expected_protocol or config['metadata']['instance_seed'] != instance['seed']:
         raise ValueError(f'{task.name}: task metadata differs from instance')
+    if model_api_only(task.name):
+        if config['agent'].get('network_mode') != 'allowlist' or config['agent'].get('allowed_hosts') != []:
+            raise ValueError(f'{task.name}: model-only tasks require an empty frozen allowlist')
     positive(config['agent']['timeout_sec'], 'agent timeout')
     for field in ('cpus', 'memory_mb', 'storage_mb'):
         positive(config['environment'][field], field)
