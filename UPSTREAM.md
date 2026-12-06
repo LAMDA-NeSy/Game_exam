@@ -10,9 +10,9 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI, MiniHack/NLE and FightingICE. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
-The FightingICE opponent callback adapts the MIT-licensed TeamFightingICE pyftg
-KickAI example; its notice is retained in `game_first_exam/benchmarks/fightingice/LICENSE-pyftg`.
-DareFightingICE game binaries and Dimps resources are downloaded separately and
-are not included in this checkout. Their redistribution scope has not been established.
+FightingICE Arena uses the MIT-licensed TeamFightingICE pyftg library. Its
+notice is retained in `game_first_exam/benchmarks/fightingice/LICENSE-pyftg`.
+DareFightingICE 7.1 binaries and Dimps resources are obtained separately from
+the upstream release and verified against the pinned SHA-256 digests.
 
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.

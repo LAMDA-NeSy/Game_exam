@@ -1,163 +1,147 @@
-"""Native FightingICE match behind the shared synchronous game contract."""
-import copy
-import importlib.metadata
+"""Run one native FightingICE Arena match and collect trusted evidence."""
+from concurrent.futures import ThreadPoolExecutor
+import json
 import os
 from pathlib import Path
-import shutil
 import socket
 import subprocess
-import tempfile
+import sys
 import time
+from contextlib import ExitStack
 
-from bridge import Session
-from contracts import Capabilities, Transition
-from encoding import state_hash
-from install_native import verify
-from pyftg import Key
-from pyftg.models.enums.int_action import IntAction
-from pyftg.models.enums.int_state import IntState
-
-KEYS = 'ABCDLRU'
-ACTIONS = ['noop'] + [''.join(key for bit, key in enumerate(KEYS) if mask & (1 << bit))
-                      for mask in range(1, 128)]
+from competition_results import CHARACTER, controller_sides, match_round_count, read_native_match
+from competition_wire import packet, public_state, receive, send
 
 
-class Adapter:
-    def __init__(self, instance, assets=None):
-        if importlib.metadata.version('pyftg') != instance['engine_versions']['pyftg']:
-            raise ValueError('pyftg version mismatch')
-        self.instance = copy.deepcopy(instance)
-        self.player = instance['player']
-        self.steps, self.rounds, self.done = 0, [], False
-        self.data, self.audit, self.is_control = None, None, False
-        self.session = self.process = None
-        self.workspace = tempfile.TemporaryDirectory(prefix='fightingice-')
-        self.log = None
+PORT = 31415
+
+
+def relay(native, player):
+    from google.protobuf.message import DecodeError
+    from pyftg.models.enums.flag import Flag
+    from pyftg.protoc.message_pb2 import GrpcKey
+    from pyftg.protoc.service_pb2 import PlayerGameState
+
+    callbacks = 0
+    round_results = []
+    while True:
+        tag = receive(native, 1)
+        if tag == b"\0":
+            if player is not None:
+                try:
+                    player.sendall(tag)
+                except OSError:
+                    player = None
+            return {"callbacks": callbacks, "controller_disconnected": player is None,
+                    "round_results": round_results}
+        if tag != b"\1":
+            raise ValueError("unexpected native player message")
+        flag, state = public_state(PlayerGameState.FromString(packet(native)))
+        if flag == Flag.INITIALIZE:
+            round_results = []
+        if flag in (Flag.ROUND_END, Flag.GAME_END):
+            result = state.round_result
+            round_results.append([result.current_round, *result.remaining_hps, result.elapsed_frame])
+        key = GrpcKey()
+        if player is not None:
+            try:
+                player.sendall(tag)
+                send(player, state.SerializeToString())
+                if flag == Flag.PROCESSING:
+                    key.ParseFromString(packet(player, 128))
+                    key.DiscardUnknownFields()
+            except (OSError, EOFError, ValueError, DecodeError):
+                # The engine clock keeps running. Seal this failure independently of the native outcome.
+                player = None
+        if flag == Flag.PROCESSING:
+            callbacks += 1
+            send(native, key.SerializeToString())
+
+
+def play(root, evidence, match, bridges):
+    from pyftg.protoc.service_pb2 import InitializeRequest, RunGameRequest, RunGameResponse
+
+    rounds = match_round_count(match)
+    names = [match["p1"], match["p2"]]
+    if set(bridges) != controller_sides(match):
+        raise ValueError("worker seats disagree with the Arena match")
+    with ExitStack() as stack:
+        listeners = {}
+        for side, path in bridges.items():
+            listener = stack.enter_context(socket.socket(socket.AF_UNIX))
+            listener.bind(path)
+            os.chmod(path, 0o666)
+            listener.listen(1)
+            listener.settimeout(60)
+            listeners[side] = listener
+        players = {side: stack.enter_context(listener.accept()[0]) for side, listener in listeners.items()}
+        for player in players.values():
+            player.settimeout(1)
+        log = stack.enter_context((evidence / "engine.log").open("wb"))
+        proc = subprocess.Popen(
+            ["java", "-cp", "FightingICE.jar:lib/*:lib/lwjgl/*:lib/lwjgl/natives/linux/amd64/*",
+             "Main", "--headless-mode", "--limithp", "400", "400", "--pyftg-mode", "-r", str(rounds)],
+            cwd=root, stdout=log, stderr=subprocess.STDOUT,
+            env={**os.environ, "SERVER_HOST": "127.0.0.1"})
         try:
-            native = Path(os.environ.get('FIGHTINGICE_HOME', '/opt/fightingice'))
-            verify(native)
-            shutil.copytree(native, self.workspace.name, dirs_exist_ok=True)
-            with socket.socket() as sock:
-                sock.bind(('127.0.0.1', 0))
-                port = sock.getsockname()[1]
-            self.log = open(Path(self.workspace.name) / 'engine.log', 'wb')
-            self.process = subprocess.Popen([
-                'java', '-Xmx512m', '-XX:ActiveProcessorCount=1', '-cp',
-                'FightingICE.jar:lib/*:lib/grpc/*:lib/lwjgl/*', 'Main',
-                '--lightweight-mode', '--input-sync', '--limithp', '400', '400',
-                '--pyftg-mode', '--port', str(port)], cwd=self.workspace.name,
-                env={**os.environ, 'SERVER_HOST': '127.0.0.1'}, stdout=self.log, stderr=subprocess.STDOUT)
-            deadline = time.monotonic() + 15
-            while True:
-                if self.process.poll() is not None:
-                    raise RuntimeError('FightingICE exited during startup')
-                # An empty TCP probe can kill the native accept thread. Wait for
-                # its own ready marker without sending a partial player packet.
-                if 'Waiting to launch a game' in (Path(self.workspace.name) / 'engine.log').read_text():
-                    break
-                if time.monotonic() >= deadline:
-                    raise RuntimeError('FightingICE socket did not become ready')
+            until = time.monotonic() + 30
+            while "Waiting to launch a game" not in (evidence / "engine.log").read_text(errors="replace"):
+                if proc.poll() is not None or time.monotonic() >= until:
+                    raise RuntimeError("native startup failed; inspect engine.log")
                 time.sleep(.05)
-            self.session = Session(port, self.player)
-            self._advance()
-        except Exception as exc:
-            detail = (Path(self.workspace.name) / 'engine.log').read_text() if self.log else ''
-            self.close()
-            raise RuntimeError(f'{exc}\n{detail[-4000:]}') from exc
-
-    def _advance(self):
-        while True:
-            event = self.session.next()
-            if event[0] == 'frame':
-                _, self.data, self.is_control, self.audit = event
-                return
-            if event[0] == 'round':
-                self.rounds.append(event[1])
-            elif event[0] == 'end':
-                self.done = True
-                return
-            else:
-                raise RuntimeError('unknown native callback')
-
-    def spec(self):
-        return {'adapter_version': '1.0.0',
-                'capabilities': Capabilities(images=False, action_mode='enum').to_dict(),
-                'action_schema': {'type': 'string', 'enum': ACTIONS},
-                'observation': 'native delayed FrameData; native is_control; zero-based player index',
-                'keys': {'A': 'attack A', 'B': 'attack B', 'C': 'attack C', 'D': 'down',
-                         'L': 'left', 'R': 'right', 'U': 'up', 'noop': 'release all keys'},
-                'frames_per_action': 1, 'native_fps': 60,
-                'native_action_ids': {name: int(value) for name, value in IntAction.__members__.items()},
-                'native_state_ids': {name: int(value) for name, value in IntState.__members__.items()},
-                'game_data': copy.deepcopy(self.session.game_data)}
-
-    def observe(self):
-        return {'player': self.player, 'frame_data': copy.deepcopy(self.data), 'is_control': self.is_control}
-
-    def step(self, action):
-        if action not in ACTIONS or self.done:
-            raise ValueError('invalid native key or closed match')
-        key = Key()
-        for name in (() if action == 'noop' else action):
-            setattr(key, name, True)
-        self.session.actions.put(key)
-        self._advance()
-        self.steps += 1
-        return Transition(0.0, terminated=self.done)
-
-    def metrics(self):
-        wins = sum(r['remaining_hps'][self.player] > r['remaining_hps'][1-self.player] for r in self.rounds)
-        losses = sum(r['remaining_hps'][self.player] < r['remaining_hps'][1-self.player] for r in self.rounds)
-        return {'rounds': copy.deepcopy(self.rounds), 'wins': wins, 'losses': losses,
-                'draws': len(self.rounds)-wins-losses, 'completed_rounds': len(self.rounds),
-                'round_win_score': 100*wins/3, 'native_steps': self.steps}
-
-    def success(self):
-        metrics = self.metrics()
-        return self.done and metrics['wins'] > metrics['losses']
-
-    def fingerprint(self):
-        identifiers = {}
-
-        def canonical(value):
-            if isinstance(value, dict):
-                result = {}
-                for key, item in value.items():
-                    if key == 'identifier' and item:
-                        item = identifiers.setdefault(item, len(identifiers))
-                    result[key] = canonical(item)
-                return result
-            if isinstance(value, list):
-                return [canonical(item) for item in value]
-            return value
-
-        # Native UUIDs identify attacks but have random bytes. Keep within-state
-        # identity relationships in the audit hash without changing observations.
-        return state_hash(canonical({'frame': self.audit, 'delayed_frame': self.data, 'rounds': self.rounds,
-                                     'steps': self.steps, 'done': self.done, 'player': self.player}))
-
-    def frame(self):
-        import numpy as np
-        from PIL import Image, ImageDraw
-        image = Image.new('RGB', (640, 200), '#202020')
-        draw = ImageDraw.Draw(image)
-        draw.text((12, 12), 'FightingICE native-state transcript (not game pixels)', fill='white')
-        draw.text((12, 32), f'Controlled P{self.player+1}; input {self.steps}; rounds {len(self.rounds)}/3', fill='white')
-        frame = self.audit or self.data or {}
-        for index, character in enumerate(frame.get('character_data', [])):
-            if character:
-                draw.text((12, 60+index*55), f'P{index+1}: HP {character["hp"]}; {character["action"]}', fill='white')
-        return np.asarray(image)
-
-    def close(self):
-        if self.process is not None:
-            if self.process.poll() is None:
-                self.process.kill()
-            self.process.wait(timeout=5)
-        try:
-            if self.session is not None:
-                self.session.close()
+            connections = {}
+            for side, player in players.items():
+                native = stack.enter_context(socket.create_connection(("127.0.0.1", PORT), timeout=20))
+                native.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                native.sendall(b"\1")
+                request = InitializeRequest(player_number=side == 1, player_name=names[side-1], is_blind=False)
+                send(native, request.SerializeToString())
+                connections[side] = (native, player)
+            control = stack.enter_context(socket.create_connection(("127.0.0.1", PORT), timeout=10))
+            control.sendall(b"\2")
+            request = RunGameRequest(character_1=CHARACTER, character_2=CHARACTER,
+                                     player_1=names[0], player_2=names[1], game_number=1)
+            send(control, request.SerializeToString())
+            reply = RunGameResponse.FromString(packet(control))
+            if reply.status_code != 0:
+                raise RuntimeError(f"native match rejected: {reply.response_message}")
+            with ThreadPoolExecutor() as threads:
+                futures = {side: threads.submit(relay, *pair) for side, pair in connections.items()}
+                try:
+                    control.settimeout(2)
+                    until = time.monotonic() + 280
+                    while True:
+                        try:
+                            if receive(control, 1) != b"\0":
+                                raise RuntimeError("unexpected completion message")
+                            break
+                        except TimeoutError:
+                            if (proc.poll() is not None or time.monotonic() >= until
+                                    or 'Exception in thread "main"' in
+                                    (evidence / "engine.log").read_text(errors="replace")):
+                                raise RuntimeError("native match failed or timed out; inspect engine.log")
+                    callbacks = {side: future.result(timeout=25) for side, future in futures.items()}
+                finally:
+                    # Release blocking relays before joining their threads on a broken game.
+                    for side, future in futures.items():
+                        if not future.done():
+                            connections[side][0].shutdown(socket.SHUT_RDWR)
         finally:
-            if self.log is not None:
-                self.log.close()
-            self.workspace.cleanup()
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+    native = read_native_match(root / "log", match)
+    (evidence / "match-result.json").write_text(json.dumps({**native, "callbacks": callbacks}, indent=2))
+
+
+if __name__ == "__main__":
+    spec = json.loads(sys.argv[1])
+    root = Path("/engine")
+    for name in ("FightingICE.jar", "lib", "data"):
+        (root / name).symlink_to(Path("/install") / name)
+    play(Path("/engine"), Path("/evidence"), spec["match"],
+         {int(side): path for side, path in spec["bridges"].items()})

@@ -18,8 +18,8 @@ Harbor 0.23.0 的 `no-network`/allowlist 能力还取决于 Docker 服务端内�
 会因 `network_mode='no-network' is not supported` 被拒绝。需要更新 WSL 并重启
 Docker Desktop，或使用支持该能力的 Linux Docker 服务端；不能将 verifier 改为
 public 来绕过。`docker version` 成功不等于 Harbor 网络隔离已可用。
-本机更新至 `6.18.58.1` 后，该配置为 `m`，Harbor 探针及 FightingICE 的独立
-verifier 已通过实际运行验证；其他主机仍需检查自己的服务端内核。
+本机更新至 `6.18.58.1` 后，该配置为 `m`，Harbor 探针及独立裁判容器已通过实际运行验证。
+其他主机仍需检查自己的服务端内核。
 
 ## 时间、网络与资源
 

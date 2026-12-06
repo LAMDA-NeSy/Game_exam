@@ -6,24 +6,22 @@ from pathlib import Path
 import re
 from struct import unpack_from
 import subprocess
-import sys
 import tempfile
 
-from competition import HERE, docker, dump, install, mount, outside_checkout, sha
+from arena import summarize
+from arena_runtime import docker, dump, install, mount, outside_checkout, sha
 
 
 REPLAY_IMAGE = "game-exam:fightingice-replay"
-CHARACTER_IDS = {"GARNET": 0, "NEZ": 3}
+GARNET_ID = 0
 
 
 def match_rounds(match):
-    if "entry" in match:
-        return match["rounds"]
     return [dict(round=n, p1_hp=hp1, p2_hp=hp2, elapsed_frames=frames)
             for n, hp1, hp2, frames in match["rounds"]]
 
 
-def check_recording(replay, character, rounds):
+def check_recording(replay, rounds):
     # The 7.1 HP-mode header has three int32s per player. Each frame then
     # contains two 20-byte player records. HP starts at byte 3 in each record.
     frames = sum(row["elapsed_frames"] for row in rounds)
@@ -31,7 +29,7 @@ def check_recording(replay, character, rounds):
     with replay.open("rb") as stream:
         data = stream.read(expected_size + 1)
     if (len(data) != expected_size
-            or unpack_from(">6i", data) != (-1, 400, CHARACTER_IDS[character]) * 2):
+            or unpack_from(">6i", data) != (-1, 400, GARNET_ID) * 2):
         raise ValueError("replay size or character header disagrees with the verified match")
     end = 24
     for row in rounds:
@@ -43,7 +41,7 @@ def check_recording(replay, character, rounds):
 
 def render(replay, engine, destination, image, character, rounds):
     expected = [row["elapsed_frames"] for row in rounds]
-    check_recording(replay, character, rounds)
+    check_recording(replay, rounds)
     digest = sha(replay)
     with tempfile.TemporaryDirectory(dir=destination, prefix=".render-") as temp:
         work = Path(temp)
@@ -78,7 +76,7 @@ def render(replay, engine, destination, image, character, rounds):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("run", type=Path, help="completed competition.py duel or speedrun output")
+    parser.add_argument("run", type=Path, help="completed Arena tournament output")
     parser.add_argument("--release", type=Path, required=True)
     parser.add_argument("--resources", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="new directory outside the checkout and run")
@@ -89,19 +87,15 @@ def main():
     output = outside_checkout(args.output)
     if output.is_relative_to(run):
         parser.error("place exports outside the scored run directory")
-    report = json.loads(subprocess.check_output([sys.executable, str(HERE / "competition.py"),
-                                                 "summarize", str(run)]))
-    matches = report.get("matches")
-    if not matches:
-        parser.error("replay export requires a completed 7.1 duel or speedrun")
+    report = summarize(run)
+    matches = report["matches"]
     selected = sorted(set(args.match or range(1, len(matches) + 1)))
     if any(i < 1 or i > len(matches) for i in selected):
         parser.error("match number is outside the verified schedule")
     image = docker("image", "inspect", "--format", "{{.Id}}", REPLAY_IMAGE,
                    capture_output=True, text=True, timeout=30).stdout.strip()
     output.mkdir(parents=True)
-    manifest = {key: report[key] for key in ("track", "league", "mode", "baseline", "controllers", "standings")
-                if key in report}
+    manifest = {key: report[key] for key in ("track", "league", "controllers", "standings")}
     manifest["models"] = {name: {field: model[field] for field in ("agent", "model_name", "reasoning_effort")
                                  if field in model}
                           for name, model in report.get("models", {}).items()}

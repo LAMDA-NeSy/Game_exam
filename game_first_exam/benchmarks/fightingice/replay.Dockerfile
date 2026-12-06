@@ -1,4 +1,4 @@
-FROM game-exam:fightingice-competition
+FROM game-exam:fightingice-arena
 RUN apt-get update && apt-get install -y --no-install-recommends \
     xvfb xauth xdotool ffmpeg libgl1 libgl1-mesa-dri libxrandr2 libxi6 \
     && rm -rf /var/lib/apt/lists/*

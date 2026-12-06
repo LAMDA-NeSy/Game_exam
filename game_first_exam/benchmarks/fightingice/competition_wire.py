@@ -25,13 +25,13 @@ def send(sock, payload):
     sock.sendall(len(payload).to_bytes(4, "little") + payload)
 
 
-def public_state(native, *, audio=True):
+def public_state(native):
     from pyftg.models.enums.flag import Flag
     from pyftg.protoc.service_pb2 import PlayerGameState
 
     allowed = {
         Flag.INITIALIZE: ("game_data",),
-        Flag.PROCESSING: ("frame_data", "audio_data") if audio else ("frame_data",),
+        Flag.PROCESSING: ("frame_data",),
         Flag.ROUND_END: ("round_result",),
         Flag.GAME_END: ("round_result",),
     }
@@ -48,13 +48,11 @@ def public_state(native, *, audio=True):
 
 
 def controller(path, side):
-    from controller import AI
-    from pyftg import AudioData, FrameData, GameData, Key, RoundResult
+    from pyftg import FrameData, GameData, Key, RoundResult
     from pyftg.models.enums.flag import Flag
     from pyftg.protoc.service_pb2 import PlayerGameState
     from pyftg.utils.protobuf import convert_key_to_proto
 
-    ai = AI()
     with socket.socket(socket.AF_UNIX) as sock:
         until = time.monotonic() + 45
         while True:
@@ -65,6 +63,10 @@ def controller(path, side):
                 if time.monotonic() >= until:
                     raise
                 time.sleep(.05)
+        # A submission that fails to import closes an established connection.
+        # The trusted runner can then attribute the failure to this seat.
+        from controller import AI
+        ai = AI()
         try:
             while True:
                 tag = receive(sock, 1)
@@ -78,8 +80,6 @@ def controller(path, side):
                     ai.initialize(GameData.from_proto(state.game_data), side == 1)
                 elif flag == Flag.PROCESSING:
                     ai.get_information(FrameData.from_proto(state.frame_data), state.is_control)
-                    if state.HasField("audio_data"):
-                        ai.get_audio_data(AudioData.from_proto(state.audio_data))
                     ai.processing()
                     key = ai.input()
                     if not isinstance(key, Key):

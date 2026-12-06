@@ -20,6 +20,9 @@ Robot implementations/assets, old MiniGrid prototype, website source, editor set
 
 ## FightingICE container checks - 2026-11-17
 
+The FightingICE entries below record validation of earlier revisions. Run
+current evaluations with the [FightingICE Arena workflow](../game_first_exam/benchmarks/fightingice/arena.md).
+
 These checks were performed on branch `feat/fightingice-standard`, separately
 from the publication validation above. No paid model calls were made.
 
