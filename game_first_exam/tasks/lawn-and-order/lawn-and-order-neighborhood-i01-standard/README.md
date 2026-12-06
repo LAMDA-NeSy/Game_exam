@@ -8,7 +8,7 @@
 | Simulator / robot | `lawn-and-order` / `game-agent` |
 | Family / instance | `neighborhood` / seed 41 |
 | Oracle | `full` |
-| Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 1800 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/maven:3.9.6-eclipse-temurin-21@sha256:8d63d4c1902cb12d9e79a70671b18ebe26358cb592561af33ca1808f00d935cb` |
 
 ## Task

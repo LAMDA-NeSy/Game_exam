@@ -6,7 +6,7 @@
 | `colt-express` | `duel` · `heist` · `crowded-train` | 2 / 4 / 6 | 96 / 768 / 512 |
 | `lawn-and-order` | `duel` · `neighborhood` · `full-committee` | 2 / 4 / 6 | 128 / 384 / 768 |
 
-三个 benchmark 独立注册。`tabletopgames` 选择全部九项，`GameRecords` 分游戏报告。难度条件包括玩家人数、原生开局与对手搜索量。所有任务使用相同的 600 秒 agent 墙钟预算。
+三个 benchmark 独立注册。`tabletopgames` 选择全部九项，`GameRecords` 分游戏报告。难度条件包括玩家人数、原生开局与对手搜索量。从 `tabletopgames` 套件 v0.3.0 起，Lawn and Order 三档的墙钟预算为 1,800 秒，Sushi Go! 和 Colt Express 各档为 600 秒。
 
 ```bash
 harbor run --game-suite tabletopgames --standard --list
@@ -35,4 +35,4 @@ Agent 接收原生席位可见状态的结构化投影。序列化时逐字段�
 
 Harbor oracle 在九个任务均达到原生胜利，九段 MP4 通过完整解码。三个 `duel` 的 `nop` 对照均得到有效 0 分。固定 Java 环境的回归还检查了初始指纹、非法动作、回报、终局、图像尺寸和未完成局评分。
 
-`deepseek-flash` high 使用 600 秒预算，每个当前任务试跑一局，共 0 胜。Sushi Go! 和 Colt Express 的六局均在原生终局落败。Lawn and Order 三局分别在提交 51、54、70 步后触发 Harbor 截止时间。Colt Express 的旧 `heist-i01` 配置四局全胜，`heist-i02` 将每位对手的搜索次数由 256 提高至 768，试跑一局落败。每档一局的样本量有限，无法稳定估计胜率。
+接入试跑中，`deepseek-flash` high 使用 600 秒预算，每档各跑一局，共 0 胜。Sushi Go! 和 Colt Express 的六局均在原生终局落败。Lawn and Order 三局分别在提交 51、54、70 步后触发 Harbor 截止时间。Colt Express 的旧 `heist-i01` 配置四局全胜，`heist-i02` 将每位对手的搜索次数由 256 提高至 768，试跑一局落败。每档一局的样本量有限，无法稳定估计胜率。

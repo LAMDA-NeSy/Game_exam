@@ -45,7 +45,7 @@ command = "i=0; while [ ! -s /data/server.pid ] && [ $i -lt 15 ]; do sleep 1; i=
 timeout_sec = 55
 
 [agent]
-timeout_sec = 600.0
+timeout_sec = 1800.0
 network_mode = "allowlist"
 allowed_hosts = []
 
