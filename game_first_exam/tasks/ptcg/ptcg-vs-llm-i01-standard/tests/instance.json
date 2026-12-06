@@ -25,5 +25,7 @@
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "native_victory"
-  }
+  },
+  "llm_harness": "basic",
+  "llm_warmup_games": 0
 }

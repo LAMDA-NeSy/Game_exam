@@ -51,7 +51,10 @@ class Adapter:
             deck1=self._deck1,
             deck2=self._deck2,
             record_game=False,
+            expose_full_state=True,  # the ReAct harness reads the full native State
         )
+        self._react_opponent = None
+        self._llm_warmed = False
         self.obs, reward, self.done, self.info = self.env.reset()
         self.return_ = float(reward)
         self.steps = 0
@@ -97,11 +100,104 @@ class Adapter:
                     return a
         return actions[0]
 
+    # ------------------------------------------------------------- LLM opponent
+    _LLM_SYSTEM = "You are a strong competitive Pokemon TCG player. Choose the best legal action."
+
     def _llm_action(self, actions):
-        # Build a natural-language prompt from PLAYER2's observation and ask DeepSeek
-        # to choose one legal action by its 1-based number. Invalid/blank answers fall
-        # back to a random legal action.
+        harness = self.instance.get("llm_harness", "basic")
         obs = self.env.observe(self.PlayerId.PLAYER2)
+        if harness in ("react", "reflexion", "expel"):
+            return self._react_action(actions)
+        if harness == "reasoning":
+            return self._llm_action_reasoning(actions, obs)
+        return self._llm_action_basic(actions, obs)
+
+    def _react_action(self, actions):
+        # Full PTCG-Bench ReAct harness: the vendored ReActOpponent keeps a
+        # conversation history and drives the game through function-calling tools.
+        if self._react_opponent is None:
+            import react_agent
+
+            provider, model = self._llm_provider_model()
+            self._react_opponent = react_agent.ReActOpponent(
+                provider=provider,
+                model=model,
+                cache_path=os.path.join(_BENCH_DIR, "card_images.json"),
+                harness=self.instance.get("llm_harness", "react"),
+            )
+            self._llm_warmup(self._react_opponent)
+        state = self.info.get("full_state")
+        if state is None:
+            return self._greedy_action(actions)
+        try:
+            return self._react_opponent.predict(state, self.info)
+        except Exception:
+            return self._greedy_action(actions)
+
+    def _llm_warmup(self, opponent):
+        # Learn-then-test ablation (reflexion/expel): play llm_warmup_games games
+        # (the ReAct opponent vs the basic LLM harness) and reflect after each, so
+        # the skills freeze before the scored episode; the scored game does not
+        # reflect. Facing a real LLM (not the "first" policy) keeps the extracted
+        # lessons grounded in realistic pressure.
+        warmup = self.instance.get("llm_warmup_games", 0)
+        if warmup <= 0 or self.instance.get("llm_harness") not in ("reflexion", "expel"):
+            self._llm_warmed = True
+            return
+        from ptcg import PokemonTCG
+
+        for i in range(warmup):
+            env = PokemonTCG(
+                seed=1000 + i, deck1=self._deck1, deck2=self._deck2,
+                expose_full_state=True,
+            )
+            obs, reward, done, info = env.reset()
+            opponent.reset()
+            trace = []
+            steps = 0
+            while not done and steps < 300:
+                acts = info.get("raw_available_actions") or []
+                if not acts:
+                    break
+                if info.get("turn") == self.PlayerId.PLAYER1:
+                    # warmup opponent: the basic LLM harness from PLAYER1's view
+                    try:
+                        obs1 = env.observe(self.PlayerId.PLAYER1)
+                        action = self._llm_action_basic(acts, obs1)
+                    except Exception:
+                        action = acts[0]
+                else:
+                    try:
+                        action = opponent.predict(info["full_state"], info)
+                    except Exception:
+                        action = acts[0]
+                obs, reward, done, info = env.step(action)
+                trace.append(self._warmup_trace_line(info["full_state"], action))
+                steps += 1
+            opponent.reflect("\n".join(trace[-100:]))
+        self._llm_warmed = True
+
+    @staticmethod
+    def _warmup_trace_line(state, action):
+        # One line per step with both players' board snapshot plus the action, so
+        # the reflection has the HP/energy/prize context to judge a move.
+
+        def side(player):
+            cards = []
+            for c in (player.active or []) + (player.bench or []):
+                hp = getattr(c, "hp", None)
+                hp_s = f" [HP {hp}]" if hp is not None else ""
+                energy = ",".join(e.name for e in (c.energy or []))
+                cards.append(f"{c.name}{hp_s}" + (f" [E:{energy}]" if energy else ""))
+            return (
+                f"prize {len(player.prize or [])} deck {len(player.left or [])} "
+                f"hand {len(player.hand or [])} | " + (", ".join(cards) if cards else "no Pokemon")
+            )
+
+        return (f"turn {state.turn_number}: P1[{side(state.player1)}] "
+                f"P2[{side(state.player2)}] action: {action.to_nl()}")
+
+    def _llm_board_prompt(self, obs):
         lines = [f"You are playing a Pokemon TCG match. It is turn {obs.get('turn_number')}."]
         side = obs.get("self", {})
         lines.append(
@@ -131,31 +227,80 @@ class Adapter:
         if events:
             lines.append("Recent events:")
             lines += [f"  {e}" for e in events[-4:]]
-        lines.append("Available actions:")
-        lines += [f"  {i + 1}. {a.to_nl()}" for i, a in enumerate(actions)]
+        return lines
+
+    def _llm_actions_prompt(self, actions):
+        return ["Available actions:"] + [f"  {i + 1}. {a.to_nl()}" for i, a in enumerate(actions)]
+
+    def _llm_action_basic(self, actions, obs):
+        # Basic harness: the board as text, the answer is a bare 1-based number.
+        lines = self._llm_board_prompt(obs) + self._llm_actions_prompt(actions)
+        lines.append("Prefer attacking with your highest-damage attack when you can deal damage.")
         lines.append("Respond with only the number of your chosen action, no punctuation.")
-        response = self._llm_call("\n".join(lines))
+        response = self._llm_call("\n".join(lines), max_tokens=8)
         try:
             index = int(response.strip()) - 1
             return actions[index]
         except (ValueError, IndexError):
-            return self._opponent_rng.choice(list(actions))
+            return self._greedy_action(actions)
 
-    def _llm_call(self, prompt):
+    def _llm_action_reasoning(self, actions, obs):
+        # Reasoning harness: ask for step-by-step thought plus a JSON answer; parse
+        # the "action" field. Unparsable answers fall back to the highest-damage attack.
+        lines = self._llm_board_prompt(obs) + self._llm_actions_prompt(actions)
+        lines.append("Prefer attacking with your highest-damage attack when you can deal damage.")
+        lines.append("Think step by step about the best action.")
+        lines.append('Respond with JSON only: {"action": <1-based action number>, "reason": "<short>"}')
+        response = self._llm_call("\n".join(lines), max_tokens=300)
+        m = re.search(r'"action"\s*:\s*(\d+)', response)
+        if m:
+            try:
+                return actions[int(m.group(1)) - 1]
+            except IndexError:
+                pass
+        return self._greedy_action(actions)
+
+    def _llm_call(self, prompt, max_tokens=8):
+        provider, model = self._llm_provider_model()
+        if provider in ("deepseek", "openai"):
+            return self._chat_openai_compat(prompt, model, max_tokens)
+        if provider == "gemini":
+            return self._chat_gemini(prompt, model, max_tokens)
+        if provider == "claude":
+            return self._chat_claude(prompt, model, max_tokens)
+        raise ValueError(f"unknown llm_provider: {provider}")
+
+    @staticmethod
+    def _llm_provider_model():
+        # The LLM provider/model are runtime configuration (env vars), not frozen
+        # instance fields: LLM_PROVIDER / LLM_MODEL, with the provider auto-detected
+        # from the model name when LLM_PROVIDER is unset.
+        model = os.environ.get("LLM_MODEL", "deepseek-chat")
+        provider = os.environ.get("LLM_PROVIDER", "").strip()
+        if not provider:
+            lower = model.lower()
+            if "gemini" in lower:
+                provider = "gemini"
+            elif "claude" in lower:
+                provider = "claude"
+            else:
+                provider = "deepseek"
+        return provider, model
+
+    def _chat_openai_compat(self, prompt, model, max_tokens):
         import json
         import urllib.request
 
         key = os.environ.get("OPENAI_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "")
         url = os.environ.get("LLM_API_URL", "https://api.deepseek.com/chat/completions")
-        model = os.environ.get("LLM_MODEL", "deepseek-chat")
         payload = {
             "model": model,
             "messages": [
-                {"role": "system", "content": "You are a strong competitive Pokemon TCG player. Choose the best legal action."},
+                {"role": "system", "content": self._LLM_SYSTEM},
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.2,
-            "max_tokens": 8,
+            "max_tokens": max_tokens,
         }
         req = urllib.request.Request(
             url,
@@ -165,6 +310,44 @@ class Adapter:
         with urllib.request.urlopen(req, timeout=120) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         return data["choices"][0]["message"]["content"].strip()
+
+    def _chat_gemini(self, prompt, model, max_tokens):
+        import json
+        import urllib.request
+
+        key = os.environ.get("GEMINI_API_KEY", "")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+        payload = {
+            "contents": [{"role": "user", "parts": [{"text": f"{self._LLM_SYSTEM}\n\n{prompt}"}]}],
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": max_tokens},
+        }
+        req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+
+    def _chat_claude(self, prompt, model, max_tokens):
+        import json
+        import urllib.request
+
+        key = os.environ.get("ANTHROPIC_API_KEY", "")
+        url = "https://api.anthropic.com/v1/messages"
+        payload = {
+            "model": model,
+            "max_tokens": max_tokens,
+            "system": self._LLM_SYSTEM,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.2,
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"x-api-key": key, "anthropic-version": "2023-06-01", "Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return data["content"][0]["text"].strip()
 
     def _autoplay_opponent(self):
         # Auto-play PLAYER2 until it is PLAYER1's turn (or the game ends). Each
@@ -228,6 +411,7 @@ class Adapter:
         # Called from finalize(), before Harbor collects artifacts: write the HTML
         # spectator board so it is captured even though close() runs after collection.
         self._write_replay_html()
+        self._reflect_post_game()
         win = int(self.success())
         return {
             "win": win,
@@ -235,6 +419,23 @@ class Adapter:
             "native_return": self.return_,
             "native_steps": self.steps,
         }
+
+    def _reflect_post_game(self):
+        # ExpeL/Reflexion ablation: after the game, hand the LLM opponent the trace
+        # and store the extracted lessons/heuristics (they affect the next game).
+        # With a warmup (llm_warmup_games > 0) the learning phase already ran and
+        # the scored game stays frozen: learn then test.
+        if self._react_opponent is None or self.instance.get("llm_harness") not in ("reflexion", "expel"):
+            return
+        if getattr(self, "_llm_warmed", False):
+            return
+        trace_lines = []
+        for obs in self._observations[-40:]:
+            trace_lines.append(
+                f"turn {obs.get('turn_number')} step {obs.get('timestep')}: "
+                + "; ".join(str(e) for e in (obs.get('auto_events') or [])[-2:])
+            )
+        self._react_opponent.reflect("\n".join(trace_lines))
 
     def _write_replay_html(self):
         try:

@@ -18,7 +18,28 @@ family = "vs-greedy"
 name = "ptcg-vs-first-i01-standard"
 benchmark = "ptcg"
 family = "vs-first"
+
 [[tasks]]
 name = "ptcg-vs-llm-i01-standard"
+benchmark = "ptcg"
+family = "vs-llm"
+
+[[tasks]]
+name = "ptcg-vs-llm-reasoning-i01-standard"
+benchmark = "ptcg"
+family = "vs-llm"
+
+[[tasks]]
+name = "ptcg-vs-llm-react-i01-standard"
+benchmark = "ptcg"
+family = "vs-llm"
+
+[[tasks]]
+name = "ptcg-vs-llm-reflexion-i01-standard"
+benchmark = "ptcg"
+family = "vs-llm"
+
+[[tasks]]
+name = "ptcg-vs-llm-expel-i01-standard"
 benchmark = "ptcg"
 family = "vs-llm"
