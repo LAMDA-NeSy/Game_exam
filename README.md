@@ -24,7 +24,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 ## 已接入的游戏
 
-当前共有 **5 个 benchmark、42 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 44 个任务目录**。同一原生任务的不同模式单独计数。
+当前共有 **8 个 benchmark、51 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 53 个任务目录**。同一原生任务的不同模式单独计数。
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
@@ -33,6 +33,9 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | TextWorld | 9 | — | 文字探索、寻宝、烹饪 | 冻结 `.z8` 游戏，通过原生引擎执行 |
 | Baba Is AI | 2 | — | 移动文字、改变规则、解谜 | 基础关卡与复合关卡的最小 smoke 验证 |
 | MiniHack | 10 | 1 privileged | Room、River、导航、战斗、Quest、Boxoban | 原生 MiniHack/NLE 环境；Room 另有 privileged 版本 |
+| [Sushi Go!](game_first_exam/benchmarks/sushi-go/README.md) | 3 | — | 卡牌轮抽、组合计分与多数派竞争 | TAG 原生 2、3、5 人桌 |
+| [Colt Express](game_first_exam/benchmarks/colt-express/README.md) | 3 | — | 动作编排、车厢移动与战利品争夺 | TAG 原生 2、4、6 人桌 |
+| [Lawn and Order](game_first_exam/benchmarks/lawn-and-order/README.md) | 3 | — | 隐藏规则、组合计分与停手决策 | TAG 原生 2、4、6 人桌 |
 
 套件由 [configs/game_suites/](configs/game_suites/) 定义，可以重叠，数量不能直接相加：
 
@@ -46,7 +49,9 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | `babaisai` | 2 | Baba Is AI smoke |
 | `minihack` | 3 | Room/River standard + Room privileged |
 | `minihack-balrog` | 8 | 参考 BALROG 选取的原生 MiniHack 任务 |
-| `all` | 44 | 所有套件去重后的任务；汇总时应选择一种模式 |
+| `sushi-go` / `colt-express` / `lawn-and-order` | 各 3 | 独立 TAG 桌游套件 |
+| `tabletopgames` | 9 | 三个 TAG 游戏的合集，报告按 benchmark 分组 |
+| `all` | 53 | 所有套件去重后的任务；汇总时应选择一种模式 |
 
 `minihack-balrog` 包含 MazeWalk 9×9、MazeWalk 15×15、Corridor R3、CorridorBattle Dark、Quest Easy、Quest Medium、Boxoban Medium、Boxoban Hard。**使用相同原生环境名称不意味着与 BALROG 的 LLM 输入、prompt、agent、seed 和预算完全相同**，成绩不能直接当作 BALROG 排行榜成绩。
 
@@ -145,6 +150,8 @@ harbor run --game-suite minihack --standard --family room \
 
 这只是参数用法，不宣称任意 agent 与任意模型可以组合。认证、API 兼容性和工具能力由相应原生 agent 决定。查看 [原生配置说明](configs/harbor/README.md)。
 
+TabletopGames 的冻结任务使用空白名单。接入校准用 `configs/harbor/codex-deepseek-high.json` 放行 DeepSeek API。其他模型可用 `--allow-agent-host <api-host>` 或 agent 配置的 `extra_allowed_hosts` 放行模型 API。
+
 **配置合并注意：**使用一个 agent profile 即可。在 Harbor 0.23.0 中重复 `-c` 会追加 agent/task 列表；`-a` 会替换配置里的整个 agent，包括其工具设置，`-m` 单独出现也不是该版本的 profile 模型覆盖方式。需要修改模型时，复制并编辑 profile，或明确使用完整的 `-a/-m/--ak` 参数。
 
 ## 选择套件、模式、agent 和模型
@@ -153,7 +160,7 @@ harbor run --game-suite minihack --standard --family room \
 
 | 模式 | 执行方式 | 当前覆盖 |
 |---|---|---|
-| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 5 个游戏、42 个配置 |
+| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 8 个游戏、51 个配置 |
 | `privileged` | agent 可本地探索和规划；最终动作序列由独立 verifier 重新执行 | MiniHack Room |
 | `realtime` | 首次有效动作计划启动固定 tick；程序与模型思考期间游戏继续推进 | Crafter survival i01 |
 
@@ -239,6 +246,8 @@ harbor view jobs
 
 录像编码帧率不一定等于真实游戏时钟；例如 Crafter 的 0.2 秒 tick 与录像播放速度不一定一致。预算分析应看计时字段和轨迹，不要用视频长度代替墙钟耗时。
 
+Sushi Go!、Colt Express 和 Lawn and Order 使用 TAG 自带界面生成录像。`GameSpectator` 支持导出最新画面。[TabletopGames 运行说明](game_first_exam/benchmarks/tabletopgames/README.md)
+
 ## 评分、时间和可复现性
 
 | 游戏 | 主指标 | 同时保留的信息 |
@@ -247,6 +256,7 @@ harbor view jobs
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |
 | Crafter | 单局成就比例；跨局另计算成就成功率的 Crafter score | 22 个成就、原生 return、存活状态；木镐是辅助目标 |
+| Sushi Go! / Colt Express / Lawn and Order | TAG 原生胜利为 1，其他结果为 0 | 各席位原生分数与结果、TAG 原生界面录像 |
 
 普通 reducer 按任务族汇总，Crafter 使用独立、带版本的成就 reducer。缺失局、重复局、环境故障和有效失败分开处理；模型未完成应计为有效失败，不能随意删掉。单局成就比例不是官方完整评测集的总分。
 

@@ -32,14 +32,19 @@ import run_games
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+                                (["--all", "--standard", "--list"], 51),
+                                (["--game-suite", "tabletopgames", "--standard", "--list"], 9),
+                                *[(["--game-suite", name, "--standard", "--list"], 3)
+                                  for name in ("sushi-go", "colt-express", "lawn-and-order")]):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
-                                for name in names))
+            self.assertTrue(all(name.endswith("-standard") for name in names))
+            if "tabletopgames" in flags:
+                for prefix in ("sushi-go-", "colt-express-", "lawn-and-order-"):
+                    self.assertEqual(sum(name.startswith(prefix) for name in names), 3)
             launch.assert_not_called()
             pull.assert_not_called()
 
