@@ -1,88 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "0.3.1"
+version = "0.5.0"
 tier = "evaluation"
-name = "games-jericho-v0.3.1"
+name = "games-jericho-v0.5.0"
 files_images = ["connection-files", "game-files", "jericho-files"]
-
-[[tasks]]
-name = "jericho-nine05-i01-standard"
-benchmark = "jericho"
-family = "nine05"
-
-[[tasks]]
-name = "jericho-lost-pig-i01-standard"
-benchmark = "jericho"
-family = "lost-pig"
-
-[[tasks]]
-name = "jericho-acorn-court-i01-standard"
-benchmark = "jericho"
-family = "acorn-court"
-
-[[tasks]]
-name = "jericho-awakening-i01-standard"
-benchmark = "jericho"
-family = "awakening"
-
-[[tasks]]
-name = "jericho-balances-i01-standard"
-benchmark = "jericho"
-family = "balances"
-
-[[tasks]]
-name = "jericho-enterprise-incidents-i01-standard"
-benchmark = "jericho"
-family = "enterprise-incidents"
-
-[[tasks]]
-name = "jericho-mother-loose-i01-standard"
-benchmark = "jericho"
-family = "mother-loose"
-
-[[tasks]]
-name = "jericho-murdac-i01-standard"
-benchmark = "jericho"
-family = "murdac"
-
-[[tasks]]
-name = "jericho-night-computer-center-i01-standard"
-benchmark = "jericho"
-family = "night-computer-center"
-
-[[tasks]]
-name = "jericho-omniquest-i01-standard"
-benchmark = "jericho"
-family = "omniquest"
-
-[[tasks]]
-name = "jericho-pentari-i01-standard"
-benchmark = "jericho"
-family = "pentari"
-
-[[tasks]]
-name = "jericho-spiritwrak-i01-standard"
-benchmark = "jericho"
-family = "spiritwrak"
-
-[[tasks]]
-name = "jericho-temple-i01-standard"
-benchmark = "jericho"
-family = "temple"
-
-[[tasks]]
-name = "jericho-starship-zenon-i01-standard"
-benchmark = "jericho"
-family = "starship-zenon"
-
-[[tasks]]
-name = "jericho-adventure-i01-standard"
-benchmark = "jericho"
-family = "adventure"
-
-[[tasks]]
-name = "jericho-adventureland-i01-standard"
-benchmark = "jericho"
-family = "adventureland"
 
 [[tasks]]
 name = "jericho-detective-i01-standard"
@@ -90,11 +10,11 @@ benchmark = "jericho"
 family = "detective"
 
 [[tasks]]
-name = "jericho-huntdark-i01-standard"
+name = "jericho-temple-i01-standard"
 benchmark = "jericho"
-family = "huntdark"
+family = "temple"
 
 [[tasks]]
-name = "jericho-trinity-i01-standard"
+name = "jericho-spiritwrak-i01-standard"
 benchmark = "jericho"
-family = "trinity"
+family = "spiritwrak"

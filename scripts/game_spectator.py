@@ -10,6 +10,10 @@ from game_runtime import command
 
 
 SNAPSHOT_SCHEMAS = {"jericho": "jericho-live/1.0"}
+EVENT_READ = (
+    "import sys; f=open('/data/spectator.jsonl','rb'); "
+    "f.seek(int(sys.argv[1])); sys.stdout.buffer.write(f.read(262144))"
+)
 
 
 class GameSpectator:
@@ -62,7 +66,23 @@ class GameSpectator:
                 raw = command(["docker", "exec", container, "cat", "/data/spectator.json"])
                 self._save(trials[project], raw)
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-                continue  # The snapshot may not exist yet or Harbor may have removed the container.
+                pass  # The snapshot may not exist yet or Harbor may have removed the container.
+            self._sample_events(container, trials[project])
+
+    def _sample_events(self, container, trial):
+        target = self.directory / f"{trial}.jsonl"
+        offset = target.stat().st_size if target.exists() else 0
+        try:
+            chunk = subprocess.check_output(
+                ["docker", "exec", container, "python3", "-c", EVENT_READ, str(offset)],
+                stderr=subprocess.DEVNULL, timeout=10,
+            )
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            return
+        lines, newline, _ = chunk.rpartition(b"\n")
+        if newline:
+            with target.open("ab") as stream:
+                stream.write(lines + newline)
 
     async def _run(self):
         while not self.stop.is_set():
@@ -80,6 +100,15 @@ class GameSpectator:
         self.stop.set()
         await self.worker
         for trial in self._trials():
+            artifact = trial / "artifacts/data/spectator.jsonl"
+            if artifact.is_file():
+                target = self.directory / f"{trial.name}.jsonl"
+                temporary = target.with_suffix(".events.tmp")
+                try:
+                    temporary.write_bytes(artifact.read_bytes())
+                    temporary.replace(target)
+                except OSError:
+                    logging.getLogger(__name__).warning("Could not collect final Jericho spectator events")
             try:
                 self._save(trial.name, (trial / "artifacts/data/spectator.json").read_text(encoding="utf-8"))
             except FileNotFoundError:

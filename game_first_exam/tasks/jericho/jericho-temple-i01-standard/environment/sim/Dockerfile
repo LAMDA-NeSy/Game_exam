@@ -1,6 +1,6 @@
 FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
 ENV PYTHONUNBUFFERED=1
-COPY --from=ghcr.io/mll-lab-nu/efe:jericho-files-0.3.1@sha256:fef6cb58123b40dced9bab4151574dda7ebdb104983520be7d69246d08d9da4d /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:jericho-files-0.4.0@sha256:46e699ecde307146004c830f73b2bc34d80f07a95cb175b4c8c301ec42dd9c89 /requirements.txt /srv/requirements.txt
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir --no-deps setuptools==84.2.1 \
     && pip install --no-cache-dir --no-build-isolation --no-deps -r /srv/requirements.txt \
@@ -11,9 +11,9 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:jericho-files-0.3.1@sha256:fef6cb58123b40dced9bab4151574dda7ebdb104983520be7d69246d08d9da4d /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:jericho-files-0.3.1@sha256:fef6cb58123b40dced9bab4151574dda7ebdb104983520be7d69246d08d9da4d /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:jericho-files-0.3.1@sha256:fef6cb58123b40dced9bab4151574dda7ebdb104983520be7d69246d08d9da4d /live_server.py /srv/live_server.py
+COPY --from=ghcr.io/mll-lab-nu/efe:jericho-files-0.4.0@sha256:46e699ecde307146004c830f73b2bc34d80f07a95cb175b4c8c301ec42dd9c89 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:jericho-files-0.4.0@sha256:46e699ecde307146004c830f73b2bc34d80f07a95cb175b4c8c301ec42dd9c89 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:jericho-files-0.4.0@sha256:46e699ecde307146004c830f73b2bc34d80f07a95cb175b4c8c301ec42dd9c89 /live_server.py /srv/live_server.py
 COPY instance.json /srv/instance.json
 ADD --checksum=sha256:7378f6ce08153beb2f75b05054b70c4c4589a34c4f6f6295349115359dfb326f https://www.ifarchive.org/if-archive/games/zcode/temple.z5 /srv/temple.z5
 WORKDIR /srv

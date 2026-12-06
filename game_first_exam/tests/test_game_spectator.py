@@ -65,6 +65,11 @@ class SpectatorTest(unittest.TestCase):
         self.assertEqual(terminal["reason"], "native_terminated")
         self.assertEqual(terminal["final_steps"], 2)
         self.assertEqual(terminal["observation"]["step"], 2)
+        events = [json.loads(line) for line in path.with_suffix(".jsonl").read_text().splitlines()]
+        self.assertEqual([(e["seq"], e["kind"], e["step"]) for e in events],
+                         [(0, "step", 0), (1, "step", 1), (2, "step", 2), (3, "end", 2)])
+        self.assertEqual(events[2]["feedback"], "step 2")
+        self.assertNotIn("frame_png_base64", events[2])
 
     def test_plugin_reads_only_job_sim_and_copies_terminal_artifact(self):
         async def check(job, benchmark):
@@ -77,15 +82,23 @@ class SpectatorTest(unittest.TestCase):
             container = "a" * 64
             other = "b" * 64
             project = trial.name.lower() + "__env"
-            with patch.object(game_spectator, "command", side_effect=[
+            chunk = b'{"seq":0}\n'
+            with patch.object(game_spectator, "subprocess", wraps=game_spectator.subprocess) as process, \
+                 patch.object(game_spectator, "command", side_effect=[
                 f"{other}\tother__env\n{container}\t{project}",
                 json.dumps(live),
             ]) as command:
+                process.check_output.side_effect = [chunk + b'{"seq":', b'{"seq":1}\n']
                 plugin = game_spectator.GameSpectator()
                 await plugin.on_job_start(SimpleNamespace(job_dir=job))
                 plugin._sample()
                 command.assert_called_with(["docker", "exec", container, "cat", "/data/spectator.json"])
                 target = job / "live" / f"{trial.name}.json"
+                events = target.with_suffix(".jsonl")
+                self.assertEqual(events.read_bytes(), chunk)
+                plugin._sample_events(container, trial.name)
+                self.assertEqual(process.check_output.call_args.args[0][-1], str(len(chunk)))
+                self.assertEqual(events.read_bytes(), chunk + b'{"seq":1}\n')
                 self.assertEqual(json.loads(target.read_bytes()), live)
                 plugin._save(trial.name, json.dumps({"schema": "other-live/1.0", "done": True}))
                 self.assertEqual(json.loads(target.read_bytes()), live)
@@ -93,8 +106,10 @@ class SpectatorTest(unittest.TestCase):
                 stored.parent.mkdir(parents=True)
                 final = {**live, "done": True}
                 stored.write_text(json.dumps(final))
+                stored.with_suffix(".jsonl").write_bytes(chunk + b'{"seq":1}\n{"seq":2}\n')
                 await plugin.on_job_end(None)
                 self.assertEqual(json.loads(target.read_bytes()), final)
+                self.assertEqual(events.read_bytes(), stored.with_suffix(".jsonl").read_bytes())
 
         with tempfile.TemporaryDirectory() as job:
             asyncio.run(check(Path(job), "jericho"))
