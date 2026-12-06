@@ -14,3 +14,12 @@ schema = "game_first_exam/benchmarks/babaisai/instance_schema.py"
 
 [benchmarks.minihack]
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
+
+[benchmarks.oware]
+schema = "game_first_exam/benchmarks/oware/instance_schema.py"
+
+[benchmarks.dots-and-boxes]
+schema = "game_first_exam/benchmarks/dots-and-boxes/instance_schema.py"
+
+[benchmarks.backgammon]
+schema = "game_first_exam/benchmarks/backgammon/instance_schema.py"
