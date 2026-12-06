@@ -14,3 +14,12 @@ schema = "game_first_exam/benchmarks/babaisai/instance_schema.py"
 
 [benchmarks.minihack]
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
+
+[benchmarks.sushi-go]
+schema = "game_first_exam/benchmarks/sushi-go/instance_schema.py"
+
+[benchmarks.colt-express]
+schema = "game_first_exam/benchmarks/colt-express/instance_schema.py"
+
+[benchmarks.lawn-and-order]
+schema = "game_first_exam/benchmarks/lawn-and-order/instance_schema.py"
