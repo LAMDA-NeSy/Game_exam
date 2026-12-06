@@ -52,6 +52,8 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 每个游戏的原生版本、观测、冻结参数与已知差异，见对应 [benchmark README](game_first_exam/tasks/)；具体实例以任务的 `tests/instance.json`、`task.toml` 和 `instruction.md` 为准。
 
+FightingICE 使用 7.1 Arena。模型在 30 分钟内编写控制器并反复与三档教练练习，封存后由原生引擎离线运行换边锦标赛，按正式对局生成榜单。[Arena 训练与比赛说明](game_first_exam/benchmarks/fightingice/arena.md)
+
 ## 安装与第一次运行
 
 ### 1. 准备运行环境
