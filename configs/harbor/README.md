@@ -92,10 +92,7 @@ configuration when changing endpoints. No model gateway or custom agent is added
 Claude Code uses `ANTHROPIC_API_KEY` (the DeepSeek key) and
 `ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`.
 Set these for the selected process/provider; do not overwrite credentials for a different account.
-The generic Claude profile pins CLI 2.1.325, limits turns to 12, and sets a native $1 budget flag.
-For a Clean Up seat, use [`claude-deepseek-cleanup.json`](claude-deepseek-cleanup.json).
-Its explicit `max_turns: null` opts out of Harbor's `CLAUDE_CODE_MAX_TURNS` fallback.
-The deployment profile uses the Clean Up match and decision deadlines as its evaluation budget.
+The Claude profile pins CLI 2.1.325, limits turns to 12, and sets a native $1 budget flag.
 Client-reported cost can use a different pricing table from the actual provider; retain tokens and
 estimate provider list-price cost separately. A successful DeepSeek call through Claude Code does
 not validate Anthropic-hosted Claude models. GPT/Gemini examples also require their own credentials

@@ -4,9 +4,8 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 case "${1:-common}" in
-  meltingpot)
-    python3 game_first_exam/tests/test_meltingpot_multifocal.py
-    python3 game_first_exam/tests/test_meltingpot_multifocal.py --native
+  coop-mining)
+    python3 game_first_exam/tests/test_coop_mining.py
     ;;
   common)
     python3 -m unittest discover -s game_first_exam/tests -p 'test_layout.py'

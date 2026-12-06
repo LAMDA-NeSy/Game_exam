@@ -32,14 +32,17 @@ import run_games
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+                                (["--all", "--standard", "--list"], 46),
+                                (["--game-suite", "coop-mining", "--standard", "--list"], 4)):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
+            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-", "coop-mining-"))
                                 for name in names))
+            if "coop-mining" in flags:
+                self.assertTrue(all(name.startswith("coop-mining-") for name in names))
             launch.assert_not_called()
             pull.assert_not_called()
 
@@ -49,68 +52,6 @@ class GameSelection(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertFalse(efe.is_tree(Path(tmp)))
 
-
-    def test_clean_up_deployment_profile_uses_match_budget(self):
-        from harbor.agents.installed.claude_code import ClaudeCode
-        from harbor.agents.options import compile_cli_from_options
-
-        folder = ROOT / "game_first_exam/benchmarks/meltingpot/multifocal"
-        with patch.object(sys, "path", [str(folder), *sys.path]):
-            from seat_harbor import seat_profiles
-
-        path = ROOT / "configs/harbor/claude-deepseek-cleanup.json"
-        profile = seat_profiles({0: path}, 1)[0]
-        native = JobConfig.model_validate({"agents": [profile]})
-        options = ClaudeCode.parse_options(native.agents[0].kwargs, {"CLAUDE_CODE_MAX_TURNS": "12"})
-        self.assertIsNone(options.max_turns)
-        self.assertIsNone(options.max_budget_usd)
-        flags = compile_cli_from_options(options)
-        self.assertFalse(any(flag.startswith(("--max-turns", "--max-budget-usd")) for flag in flags))
-
-    def test_clean_up_authoring_requires_verified_matching_artifact(self):
-        import hashlib
-        from harbor.models.task.task import Task
-
-        folder = ROOT / "game_first_exam/benchmarks/meltingpot/multifocal"
-        with patch.object(sys, "path", [str(folder), *sys.path]):
-            from author import TASK_ID, load_profile, stage_task, verified_submission
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            task_dir = root / "authoring"
-            stage_task(task_dir)
-            task = Task(task_dir=task_dir)
-            self.assertEqual(task.name, TASK_ID)
-            self.assertEqual(task.config.agent.timeout_sec, 600)
-            self.assertEqual(task.config.verifier.environment_mode, "separate")
-            self.assertEqual(task.config.verifier.network_mode, "no-network")
-            self.assertEqual(load_profile(ROOT / "configs/harbor/oracle.json"), {"name": "oracle"})
-            profile = root / "bad-profile.json"
-            profile.write_text('{"agents":[{"name":"oracle"}],"tasks":[]}')
-            with self.assertRaises(ValueError):
-                load_profile(profile)
-
-            job = root / "job"
-            trial = job / "trial"
-            artifact = trial / "artifacts/app/output/controller.py"
-            artifact.parent.mkdir(parents=True)
-            (trial / "verifier").mkdir()
-            data = b"def act(view):\n    return 0\n"
-            artifact.write_bytes(data)
-            digest = hashlib.sha256(data).hexdigest()
-            (trial / "verifier/controller.sha256").write_text(digest + "\n")
-            record = trial / "result.json"
-            result = {"task_name": TASK_ID, "finished_at": "finished", "exception_info": None,
-                      "agent_info": {"name": "oracle"}, "verifier_environment_mode": "separate",
-                      "verifier_result": {"rewards": {"reward": 0}}}
-            record.write_text(json.dumps(result))
-            with self.assertRaisesRegex(ValueError, "did not produce a verified controller"):
-                verified_submission(job, "oracle")
-            result["verifier_result"]["rewards"]["reward"] = 1
-            record.write_text(json.dumps(result))
-            self.assertEqual(verified_submission(job, "oracle"), (artifact, digest, record))
-            artifact.write_bytes(b"def act(view):\n    return 1\n")
-            with self.assertRaisesRegex(ValueError, "verifier digest"):
-                verified_submission(job, "oracle")
 
     def test_legacy_entry_passes_other_native_agents_without_codex_policy(self):
         with tempfile.TemporaryDirectory() as tmp:

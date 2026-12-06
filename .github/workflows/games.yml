@@ -25,18 +25,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        benchmark: [common, minigrid, crafter, textworld, babaisai, minihack, meltingpot]
+        benchmark: [common, minigrid, crafter, textworld, babaisai, minihack, coop-mining]
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - if: matrix.benchmark != 'meltingpot'
+      - if: matrix.benchmark != 'coop-mining'
         run: docker build -f game_first_exam/tests/envs/${{ matrix.benchmark }}.Dockerfile -t game-tests:${{ matrix.benchmark }} .
-      - if: matrix.benchmark == 'meltingpot'
-        run: docker build --target sim -t game-tests:meltingpot -f game_first_exam/benchmarks/meltingpot/multifocal/Dockerfile game_first_exam/benchmarks/meltingpot
-      - if: matrix.benchmark != 'meltingpot'
+      - if: matrix.benchmark != 'coop-mining'
         run: docker run --rm -v "$PWD:/repo:ro" game-tests:${{ matrix.benchmark }} bash game_first_exam/tests/run.sh ${{ matrix.benchmark }}
-      - if: matrix.benchmark == 'meltingpot'
-        run: docker run --rm --network none --cpus 1 --memory 3g --pids-limit 192 -v "$PWD:/repo:ro" -w /repo --entrypoint bash game-tests:meltingpot game_first_exam/tests/run.sh meltingpot
+      - if: matrix.benchmark == 'coop-mining'
+        uses: docker/setup-docker-action@v5
+        with:
+          version: v29.5.2
+          set-host: true
+          daemon-config: '{"features":{"containerd-snapshotter":true}}'
+      - if: matrix.benchmark == 'coop-mining'
+        run: |
+          python3 scripts/files_image.py build game-files
+          python3 scripts/files_image.py build coop-mining-files
+          docker build -t game-tests:coop-mining-standard game_first_exam/tasks/coop-mining/coop-mining-mixed-residents-i01-standard/environment/sim
+          docker run --rm --network none --cpus 1 --memory 3g --pids-limit 192 \
+            -v "$PWD:/repo:ro" -w /repo game-tests:coop-mining-standard bash game_first_exam/tests/run.sh coop-mining
   harbor:
     runs-on: ubuntu-latest
     timeout-minutes: 15
