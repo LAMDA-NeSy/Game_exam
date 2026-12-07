@@ -11,7 +11,7 @@ from pathlib import Path
 import files_image
 import stamp_mtimes
 import task_conventions as tc
-from game_preflight import preflight
+from game_preflight import ATTEMPT_EVALUATION, preflight
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -53,7 +53,8 @@ def prepare(suite, plans, selected, output, *, tamper=False):
     for name in suite["files_images"]:
         files_image.build(name)
     output.parent.mkdir(parents=True, exist_ok=True)
-    task_root.mkdir()
+    task_root.mkdir(mode=0o700)
+    (task_root / ".prepared-games").touch()
     tasks = []
     for row in selected:
         task = Path(stamp_mtimes.stage(str(plans[row["name"]][0]), str(task_root)))
@@ -86,7 +87,10 @@ def main():
         parser.error("--output is required unless --validate-only")
     path = prepare(suite, plans, selected, args.output)
     print(f"Prepared {len(selected)} tasks: {path}")
-    print("Run with harbor run -c <config> -c configs/harbor/oracle.json --plugin game_harbor:GameRecords")
+    plugins = "--plugin game_harbor:GameRecords"
+    if any(plans[row["name"]][1]["metadata"].get("evaluation") == ATTEMPT_EVALUATION for row in selected):
+        plugins += " --plugin ale_attempts:ALEAttempts"
+    print(f"Run with harbor run -c <config> -c configs/harbor/oracle.json {plugins}")
     return 0
 
 

@@ -1,0 +1,50 @@
+# Q*bert · Board clear
+
+Control Q*bert on a pyramid of cubes. Hop on cubes to change their color, avoid enemies and stay on the pyramid. Changing cubes, clearing boards and certain encounters earn points.
+
+**Task.** Earn at least **4000 new points from the playable start** in one episode. Handle the new board colors and enemies in an episode that has already advanced past the opening board. The game starts from a fixed active position. The score displayed by the game includes points from before your turn. Those points do not count toward your task.
+
+## Rules
+
+- Write a self-contained Python controller. Run `python /app/submit.py controller.py` to submit one version. Wait for the episode result and controller log tail before revising or submitting again.
+- Up to three submissions share the wall-clock budget below. Each submitted version runs in isolation from the authoring process, starting from the same frozen position.
+- Each episode allows at most 3,000 actions, with no resets. Stop submitting actions when `done` is true. A script that exits ends its attempt, and a script that fails to start still uses an attempt.
+- Each episode's score is cumulative native reward divided by 4000, clipped to [0, 1]. The session score is the highest verified episode score.
+
+## Client used inside the submitted controller
+
+```python
+from game_client import GameClient
+
+game = GameClient()
+spec = game.spec()                          # Read legal actions and limits
+obs = game.observe()                        # Read the current snapshot without an action
+game.save_image(obs, "/tmp/view.png")  # Save a frame inside the controller container
+print(obs["step"], obs["observation"]["native_return"])
+if not obs["done"]:
+    # Syntax example. Choose the action based on your observations.
+    obs = game.step("NOOP", expected_step=obs["step"])
+```
+
+### Observations
+
+`observation["image_png_base64"]` contains one 160×210 RGB PNG from the emulator. Your program can decode it or save it with `game.save_image()`. NumPy and Pillow are available. Use `/tmp` for scratch files. `lives` is the native lives count, `reward` is the latest action's native point change and `native_return` is the cumulative reward from your actions. Both score fields start at zero.
+
+### Actions and feedback
+
+`NOOP`, `FIRE`, `UP`, `RIGHT`, `LEFT`, `DOWN`. Direction names are joystick inputs. Hops are diagonal on the screen.
+
+Each accepted action advances up to four emulator frames and returns the latest snapshot. The emulator may repeat the previous input with 25% probability per frame. Waiting and observing do not advance the game.
+
+`step` counts accepted actions. `steps_remaining` counts the actions left and `time_left_s` gives the service's remaining wall-clock seconds from the first observation or action. `done` indicates a native ending or an exhausted budget. You can finish an attempt at the target by exiting your program. If an action response is lost or the step number is stale, call `observe()` before choosing the next action.
+
+## External material
+Use only the materials already available in your container. Do not search for or download solutions, demonstrations, or policies. External network access is limited to the model API.
+
+## Resources
+Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
+
+## Time limit
+You have 1200 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+
+Harbor starts this wall-clock budget with your session. Writing code, revising it, waiting and running all attempts share the budget. Your program's `time_left_s` describes the individual simulator clock. Use `/run/rcb-limits/usage.json` to check the deadline for the full session.

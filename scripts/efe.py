@@ -277,6 +277,16 @@ def run(argv: list[str], app=None) -> int:
     if argv is None:
         return 2
     load_env()
+    if not any(a in ("--core", "--all", "--game-suite") or a.startswith("--game-suite=") for a in argv):
+        paths = [Path(a.split("=", 1)[1] if "=" in a else argv[i + 1]).resolve()
+                 for i, a in enumerate(argv)
+                 if a.startswith("--path=") or a in ("-p", "--path") and i + 1 < len(argv)]
+        root = find_root(clone=False)
+        if paths and root is not None and all(
+            any(path.is_relative_to(root / "game_first_exam/tasks" / game) for game in ("breakout", "qbert", "seaquest"))
+            for path in paths
+        ):
+            argv = ["--game-suite", "ale", *argv]
     ours = ("--core", "--all", "--benchmark", "--list", "--game-suite", "--family")
     if any(a in SOURCES or a.startswith(tuple(s + "=" for s in SOURCES if s.startswith("--"))) for a in argv):
         if not any(a in MODES or a in ours or a.startswith(("--benchmark=", "--game-suite=", "--family=")) for a in argv):
@@ -367,7 +377,12 @@ def run(argv: list[str], app=None) -> int:
         import uuid
         prepull(engine_of(rest))
         output = find_root() / "jobs/prepared" / f"games-{uuid.uuid4().hex}.json"
-        cfg = games.prepare(suite, plans, [row for row in selected if row["name"] in pick], output)
+        selection = [row for row in selected if row["name"] in pick]
+        cfg = games.prepare(suite, plans, selection, output)
+        if any(plans[row["name"]][1]["metadata"].get("evaluation") == "best-of-three/1.0" for row in selection):
+            plugin = "ale_attempts:ALEAttempts"
+            if plugin not in rest and "--plugin=" + plugin not in rest:
+                rest += ["--plugin", plugin]
         return harbor(["run", "-c", str(cfg), *rest], app)
 
 

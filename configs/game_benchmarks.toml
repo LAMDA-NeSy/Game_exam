@@ -14,3 +14,12 @@ schema = "game_first_exam/benchmarks/babaisai/instance_schema.py"
 
 [benchmarks.minihack]
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
+
+[benchmarks.breakout]
+schema = "game_first_exam/benchmarks/breakout/instance_schema.py"
+
+[benchmarks.qbert]
+schema = "game_first_exam/benchmarks/qbert/instance_schema.py"
+
+[benchmarks.seaquest]
+schema = "game_first_exam/benchmarks/seaquest/instance_schema.py"

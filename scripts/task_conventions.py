@@ -54,6 +54,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "images/monitor"))   # the monitor image's source (rcb_monitor/)
 from rcb_monitor import inject as rcb_monitor_inject  # noqa: E402
+from set_agent_egress import model_api_only
 
 CLEAR_LOGS = "rm -rf /logs/verifier/*"
 TEXT_SUFFIXES = {".md", ".toml", ".py", ".sh", ".yaml", ".yml", ".txt", ""}
@@ -77,6 +78,9 @@ BENCHMARK_TABLE = [
     ("crafter-", "Crafter", "crafter"),
     ("textworld-", "TextWorld", "textworld"),
     ("minigrid-", "MiniGrid", "minigrid"),
+    ("breakout-", "Breakout", "breakout"),
+    ("qbert-", "Q*bert", "qbert"),
+    ("seaquest-", "Seaquest", "seaquest"),
 ]
 BENCHMARKS = [(p, label) for p, label, _ in BENCHMARK_TABLE]   # (directory prefix, label): the first matching prefix wins
 # Modes (PROTOCOL §3): a benchmark ships any subset of the modes. A standard or realtime
@@ -151,6 +155,9 @@ EXTERNAL_TEXT = (
     "for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, "
     "or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and "
     "the package registries (PyPI, Debian / Ubuntu archives) only.")
+EXTERNAL_TEXT_API_ONLY = (
+    "Use only the materials already available in your container. Do not search for or download solutions, "
+    "demonstrations, or policies. External network access is limited to the model API.")
 # Open network (PROTOCOL §2, Appendix H.6): the task author's choice, declared as
 # `[agent] network_mode = "public"` in task.toml (network_of). Such a task carries its own `## External material` paragraph (the author
 # says what may be used); normalize keeps it, and writes EXTERNAL_TEXT_OPEN where it has none.
@@ -818,6 +825,8 @@ def render_external(task: "Path | str" = "") -> str:
     text = EXTERNAL_TEXT
     if isinstance(task, Path) and network_of(task) == "open":
         text = external_paragraph(read_text(task / "instruction.md") or "") or EXTERNAL_TEXT_OPEN
+    elif isinstance(task, Path) and model_api_only(task.name):
+        text = EXTERNAL_TEXT_API_ONLY
     # the words above are the baseline every task carries; a task may add STRICTER requirements of
     # its own on top (never looser), as `[metadata.honour] stricter = "..."` in its task.toml, rendered after them
     stricter = ((metadata_of(task).get("honour") or {}).get("stricter", "")) if isinstance(task, Path) else ""
@@ -876,11 +885,17 @@ def render_agent_end(task: Path) -> str | None:
     return None
 
 
-def render_cutoff(sec: int, mode: str, bench: str = "", name: str = "") -> str:
-    """instruction.md's last section (PROTOCOL §5): the heading, the cutoff sentence, then what the cutoff means in
-    the mode (`bench`, a BENCHMARKS label: a benchmark whose service counts on a clock of its own has its own note;
-    `name`, the task directory's name: a task exported with its own service, CUTOFF_NOTE_TASK)."""
-    note = CUTOFF_NOTE_TASK.get(name) or CUTOFF_NOTE_OWN.get((bench, mode), CUTOFF_NOTE[mode])
+def render_cutoff(sec: int, mode: str, bench: str = "", name: str = "", evaluation: str = "") -> str:
+    """Render the time limit and the applicable task or mode note."""
+    if evaluation == "best-of-three/1.0":
+        note = ("Harbor starts this wall-clock budget with your session. Writing code, revising it, "
+                "waiting and running all attempts share the budget. Your program's `time_left_s` "
+                "describes the individual simulator clock. Use `/run/rcb-limits/usage.json` "
+                "to check the deadline for the full session.")
+    else:
+        note = CUTOFF_NOTE_TASK.get(name) or CUTOFF_NOTE_OWN.get((bench, mode), CUTOFF_NOTE[mode])
+    if model_api_only(name):
+        note = note.removesuffix(_CUTOFF_CLOSE)
     return CUTOFF_HEADING + "\n" + CUTOFF_SENTENCE.format(sec=sec) + "\n\n" + note + "\n"
 
 
@@ -958,7 +973,7 @@ def normalize_instruction(task: Path) -> None:
     ae = render_agent_end(task)
     s = s.rstrip() + "\n\n" + (ae + "\n" if ae else "") + render_external(task) + "\n" + render_resources(task)
     if sec is not None:
-        s += "\n" + render_cutoff(sec, mode_of(task), bench_of(task), task.name)
+        s += "\n" + render_cutoff(sec, mode_of(task), bench_of(task), task.name, metadata_of(task).get("evaluation", ""))
     write_if_changed(p, s)
 
 

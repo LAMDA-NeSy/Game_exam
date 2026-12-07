@@ -4,6 +4,10 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 case "${1:-common}" in
+  ale)
+    python3 game_first_exam/tests/test_ale.py
+    python3 game_first_exam/tests/test_ale_attempts.py
+    ;;
   common)
     python3 -m unittest discover -s game_first_exam/tests -p 'test_layout.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_service.py'

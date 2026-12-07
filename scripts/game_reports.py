@@ -48,7 +48,7 @@ def summarize_trial(path):
         "return": rewards.get("return"),
         "native_metrics": metrics.get("native_metrics", final.get("metrics")) or {},
         "invalid_actions": final.get("invalid_actions"),
-        "terminal_reason": final.get("reason"),
+        "terminal_reason": final.get("reason") or metrics.get("reason"),
         "elapsed_seconds": final.get("elapsed_seconds"),
         "resource_monitor_missing": rewards.get("resource_monitor_missing"),
         "resource_enforced": rewards.get("resource_enforced"),
