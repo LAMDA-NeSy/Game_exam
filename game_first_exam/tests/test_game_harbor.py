@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import importlib.util
 import io
 import json
 import shutil
@@ -30,15 +31,39 @@ import run_games
 
 
 class GameSelection(unittest.TestCase):
+    def test_blackbox_authoring_does_not_expose_the_puzzle(self):
+        from harbor.models.task.task import Task
+
+        path = ROOT / "game_first_exam/benchmarks/blackbox/frozen.py"
+        spec = importlib.util.spec_from_file_location("blackbox_frozen", path)
+        frozen = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(frozen)
+        suite, plans = load_suite("blackbox")
+        prompts = set()
+        with tempfile.TemporaryDirectory() as tmp:
+            for number, row in enumerate(suite["tasks"], 1):
+                source, config, _ = plans[row["name"]]
+                target = Path(tmp) / f"blackbox-author-1-{number}"
+                frozen.author_task(target, source, config["agent"]["timeout_sec"], reference=False)
+                task = Task(task_dir=target).config
+                prompts.add((target / "instruction.md").read_text())
+                self.assertEqual(task.agent.allowed_hosts, [])
+                self.assertEqual(list((target / "solution").iterdir()), [])
+                self.assertEqual(list((target / "environment").iterdir()), [target / "environment/Dockerfile"])
+        self.assertEqual(len(prompts), 1)
+        prompt, = prompts
+        self.assertNotRegex(prompt, r"\b\d+×\d+ board\b|instance_seed|initial_state_sha256")
+
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+                                (["--all", "--standard", "--list"], 45),
+                                (["--game-suite", "blackbox", "--standard", "--list"], 3)):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
+            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-", "blackbox-"))
                                 for name in names))
             launch.assert_not_called()
             pull.assert_not_called()

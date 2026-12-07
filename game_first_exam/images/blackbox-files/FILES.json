@@ -1,0 +1,9 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:blackbox-files-1.1.0@sha256:18c7f2066424ca4ce54876e21361c524697329d2efe683d17274ddd3c2b9a2d1",
+  "source": "game_first_exam/benchmarks/blackbox",
+  "files": {
+    "adapter.py": "49c487083540fb1c7a30df27cf5b7de7c86df8ec807e34b39132d0cfca93b4e4",
+    "instance_schema.py": "0699efbcaa5c2c0a91c461bd754152fbc5f660449dbd56dcc1e3093c04d1f82b",
+    "metric_rules.py": "8882f3d56201f8ba336af3f4b0b7d98c2c026353ded1346a0a60902dc4129ea9"
+  }
+}
