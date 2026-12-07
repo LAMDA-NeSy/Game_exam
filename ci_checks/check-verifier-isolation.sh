@@ -4,7 +4,7 @@
 # turn a rule here off. The verifier must run in its own sandbox, never in the container the agent controlled.
 # task.toml: [verifier].environment_mode = "separate"; tests/Dockerfile exists and ships /tests/test.sh (image pins:
 # ci_checks/check-dockerfile.sh, advisory). Agent egress (H.6): a task is on the allowlist, whose hosts are those of
-# scripts/set_agent_egress.py (one list for every task; an empty one breaks the agent's model API), unless its author
+# scripts/set_agent_egress.py (model-only tasks add API hosts at launch), unless its author
 # declares open egress, `[agent] network_mode = "public"` (and no allowed_hosts).
 # Appendix H.1 adds two rules, because Harbor mounts /logs/verifier read-write into the agent's container and some
 # simulators keep a cache of generated code:
@@ -42,26 +42,25 @@ def fail(m):
 d = tomllib.load(open(t / "task.toml", "rb"))
 if (d.get("verifier") or {}).get("environment_mode") != "separate": fail('[verifier].environment_mode must be "separate"')
 ag = d.get("agent") or {}
+sys.path.insert(0, str(root / "scripts"))
+from set_agent_egress import frozen_hosts, model_api_only
 # Appendix H.6: the default is the allowlist; open egress is the task author's own declaration in Harbor's own field,
 # `[agent] network_mode = "public"` (task_conventions.network_of), never a list kept here
 md = d.get("metadata") or {}
 if "network" in md:
     fail(f'[metadata] network = {md["network"]!r}: the egress is declared by [agent] network_mode alone ("allowlist", or "public" for open egress; scripts/task_conventions.py normalize moves it)')
-if ag.get("network_mode") == "public":
+if model_api_only(t.name) and ag.get("network_mode") != "allowlist":
+    fail('[agent].network_mode must be "allowlist" for model-only tasks')
+elif ag.get("network_mode") == "public":
     if "allowed_hosts" in ag:
         fail('[agent] network_mode = "public" (open egress) with allowed_hosts: drop the list, or put the task on the allowlist')
 elif ag.get("network_mode") != "allowlist":
     fail('[agent].network_mode must be "allowlist" (PROTOCOL Appendix H.6: the model APIs and the package registries; the generator writes it, scripts/set_agent_egress.py allowlist), or "public" where the task\'s author chose open egress')
-elif not ag.get("allowed_hosts"):
-    fail('[agent] allowlist without allowed_hosts (the agent could not reach its model API)')
 else:
-    # one allowlist for every task: scripts/set_agent_egress.py HOSTS (a task that lacks a model API's host ends as a 0
-    # without having acted; one that adds a host opens what the others close)
-    m = re.search(r"(?s)^HOSTS = \[(.*?)\]", (root / "scripts/set_agent_egress.py").read_text(), re.M)
-    hosts = re.findall(r'"([^"]+)"', m.group(1)) if m else []
-    if not hosts: fail("cannot read HOSTS from scripts/set_agent_egress.py (the allowlist every task must have)")
-    elif sorted(ag["allowed_hosts"]) != sorted(hosts):
-        fail(f"[agent].allowed_hosts differs from scripts/set_agent_egress.py HOSTS (missing {sorted(set(hosts) - set(ag['allowed_hosts']))}, extra {sorted(set(ag['allowed_hosts']) - set(hosts))})")
+    hosts = frozen_hosts(t.name)
+    actual = ag.get("allowed_hosts")
+    if not isinstance(actual, list) or any(not isinstance(host, str) for host in actual) or sorted(actual) != sorted(hosts):
+        fail(f"[agent].allowed_hosts must match the frozen allowlist {hosts!r}")
 # Appendix H.6, the verifier: "the verifier has no network". Harbor 0.23 applies [verifier] network_mode to the separate
 # verifier environment while tests/test.sh runs (trial/network_policy.py resolve_verifier_phase_policy: the egress sidecar's
 # deny-all on every service of tests/docker-compose.yaml without a network setting of its own); without the key the
