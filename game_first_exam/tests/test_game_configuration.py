@@ -1,5 +1,6 @@
 """Fail-closed configuration and fault-policy regressions; no native game packages required."""
 import copy
+import json
 import os
 import shutil
 import subprocess
@@ -19,7 +20,8 @@ from config_schema import (
 )
 from contracts import Transition
 from encoding import state_hash
-from game_preflight import preflight
+from files_image import copied_from
+from game_preflight import preflight, validate_task
 from game_schemas import schema_paths
 from grade import grade
 from run_games import aggregate
@@ -30,13 +32,15 @@ from test_games_runner import record, trial
 
 class ConfigTests(unittest.TestCase):
     def test_each_bundled_schema_works_without_repo_or_engine_packages(self):
-        for benchmark, schema in schema_paths().items():
+        for benchmark in schema_paths():
             task = next(p for p in sorted((ROOT / 'game_first_exam/tasks' / benchmark).glob('*-standard')) if '-i00-' not in p.name)
             with self.subTest(benchmark=benchmark), tempfile.TemporaryDirectory() as tmp:
                 out = Path(tmp)
-                for name in ('config_schema.py', 'reducers.py'):
-                    shutil.copyfile(ROOT / 'game_first_exam/runtime' / name, out / name)
-                shutil.copyfile(schema, out / 'instance_schema.py')
+                bindings, errors = copied_from(task / 'tests/Dockerfile')
+                self.assertEqual(errors, [])
+                for destination, source in bindings.items():
+                    if destination.startswith('/tests/') and destination.endswith('.py'):
+                        shutil.copyfile(source, out / Path(destination).name)
                 shutil.copyfile(task / 'tests/instance.json', out / 'instance.json')
                 program = '''import json, sys
 sys.path.insert(0, '.')
@@ -50,6 +54,18 @@ for bad in ({**x, 'benchmark': 'unregistered'}, {**x, 'schema_path': 'evil.py'},
     else: raise AssertionError('untrusted configuration accepted')
 '''
                 subprocess.run([sys.executable, '-S', '-c', program], cwd=out, check=True, capture_output=True, text=True)
+
+    def test_model_only_preflight_rejects_expanded_egress(self):
+        for benchmark in ("santorini", "hive"):
+            with self.subTest(benchmark=benchmark), tempfile.TemporaryDirectory() as tmp:
+                source = next((ROOT / "game_first_exam/tasks" / benchmark).glob("*-standard"))
+                instance = json.loads((source / "tests/instance.json").read_text())
+                row = {"name": source.name, "benchmark": benchmark, "family": instance["family"]}
+                task = shutil.copytree(source, Path(tmp) / source.name)
+                path = task / "task.toml"
+                path.write_text(path.read_text().replace('allowed_hosts = []', 'allowed_hosts = ["pypi.org"]'))
+                with self.assertRaisesRegex(ValueError, "empty frozen allowlist"):
+                    validate_task(row, task)
 
     def test_set_state_hash_is_order_independent_across_processes(self):
         script = "from encoding import state_hash; print(state_hash({'colors': set(['blue', 'red', 'green'])}))"

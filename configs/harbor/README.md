@@ -39,6 +39,10 @@ retries. The latter preserves the previously used `deepseek-flash` model and Cod
 version, not a model snapshot. `deepseek-flash` is an alias and does not pin the provider's weights.
 Use a provider-supported immutable ID in a copied profile when available.
 
+The GameBench calibration profile `codex-deepseek-high.json` uses high reasoning effort and adds
+`api.deepseek.com` to the otherwise empty allowlists of Santorini and Hive. Other model profiles
+can add their API hosts with `extra_allowed_hosts`.
+
 The Codex profile disables web search, apps, account connectors, plugins and image generation,
 while retaining shell/Python execution and game client calls. These are agent tool settings,
 not a replacement for task/container network isolation. The Harbor `GameRecords` job plugin is
