@@ -1,0 +1,26 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:gamebench-files-0.5.0@sha256:c5f3955353d85d340b6b8bab23c62f840d89c6c7c04370b6cf2cc8043099884a",
+  "source": "game_first_exam/benchmarks",
+  "files": {
+    "gamebench/match_adapter.py": "f5418921ca4a948e0af9eecfcbcb160a3a1ebfe6e9145e8d73ccd6b71a1e5a43",
+    "gamebench/match_metrics.py": "62226c35b2861af02a7b032dee20558954d89fca19f46b0520bcb87efb0e0c65",
+    "gamebench/match_schema.py": "345bf77b24b9d7f4097f3d3a40676d8d618a4201ade125957eb9fb7325054ec9",
+    "gamebench/match_server.py": "8ad1cfa3ff324ef4d73176c3243e5a6a315c1f7c61cf3d4532df0f87daed1d98",
+    "gamebench/native/LICENSE.txt": "f4cac7c6f9a424403d152e451dd922f16f62b55d9dbf13751cd157c06761d86f",
+    "gamebench/native/api/classes.py": "e511aeaf8d1454314215546eb2ac7798fe800d9e840db7362a8ff760fee6775e",
+    "gamebench/native/games/hive/board.py": "e950e08bf61b2a0a25918c7131dfd8a9489fc305e81f8d80a16fb5fa478a0791",
+    "gamebench/native/games/hive/config.py": "9f2acce3f064d9579bb16c033c7f14c14f64384b7e123ecd324b4d762599b536",
+    "gamebench/native/games/hive/game.py": "3c30166e1e471610ce64737fc61aac4aa51921f439b9af954c291aa72a86b6b8",
+    "gamebench/native/games/hive/pieces.py": "a93fdac2e0588e5a79e21be7654925e4fc2bef25602fbf970aa11ec468d6f253",
+    "gamebench/native/games/santorini/santorini.py": "1ac5c1104bd034016a589eba9f6eea3e765fde2558c8d3f9b07721a78b707c6c",
+    "gamebench/requirements.txt": "9f4546e38f35674762271cbfe43e33063ff652a9030348303eb9a322ce2f3ee6",
+    "gamebench/search.py": "8a70a4cea42b2f45dcb942b1d3738e32692e9401a6b49e638b668cf271fef01b",
+    "hive/adapter.py": "ebcd2afb84e7120ba4f9a9304198662834f5676f2996860713241c9f7f24b9bc",
+    "hive/instance_schema.py": "0b3cef8ac1a898531d9ae4e489323c75caee459c552480473204c6949dccec9a",
+    "hive/metric_rules.py": "59ce7852e3d040d2970db53293a401b23b6e805c08fa0ff34d76e63bdeeb8154",
+    "santorini/adapter.py": "2790ddc971893fc2174b154d6b829eeb4f5c6556ca110bd51998b8a5ed2e3c58",
+    "santorini/instance_schema.py": "e32cf6c257f513ebfaf661c7d0105e052e9ecfafd295a21284034c1c59ec2bcb",
+    "santorini/metric_rules.py": "f7bdc1cb82c79f9513075cf484ef2277a57f68dbef7101b1b31ca46e47ab2823",
+    "santorini/santorini_search.py": "7028476caa1c38b0e514ae29813fc74fbaace9ff26613a9d69cbc14a1f2d7575"
+  }
+}

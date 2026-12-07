@@ -11,6 +11,7 @@ import files_image
 import task_conventions as tc
 from config_schema import PROTOCOL, positive, validate_instance, validate_suite
 from game_schemas import load_schema, register_schemas, schema_paths
+from set_agent_egress import model_api_only
 sys.path.insert(0, str(ROOT / 'game_first_exam/runtime/modes'))
 from mode_config import validate_mode
 
@@ -45,6 +46,21 @@ def validate_task(row, task_path=None):
             for name in ('grade', 'config_schema', 'reducers')},
     }
     paths['environment/sim/Dockerfile']['/srv/adapter.py'] = ROOT / f"game_first_exam/benchmarks/{row['benchmark']}/adapter.py"
+    if model_api_only(task.name):
+        if config['agent'].get('network_mode') != 'allowlist' or config['agent'].get('allowed_hosts') != []:
+            raise ValueError(f'{task.name}: model-only tasks require an empty frozen allowlist')
+    if row['benchmark'] in {'santorini', 'hive'}:
+        gamebench = ROOT / 'game_first_exam/benchmarks/gamebench'
+        paths['environment/sim/Dockerfile'].update({
+            **{'/srv/' + name: gamebench / name for name in
+               ('match_adapter.py', 'match_server.py', 'match_schema.py', 'search.py', 'requirements.txt')},
+            **{'/srv/native/' + str(path.relative_to(gamebench / 'native')): path
+               for path in (gamebench / 'native').rglob('*') if path.suffix == '.py' or path.name == 'LICENSE.txt'},
+        })
+        paths['tests/Dockerfile'].update({
+            '/tests/' + name: gamebench / name for name in ('match_metrics.py', 'match_schema.py')})
+        if row['benchmark'] == 'santorini':
+            paths['environment/sim/Dockerfile']['/srv/santorini_search.py'] = gamebench.parent / 'santorini/santorini_search.py'
     paths['tests/Dockerfile']['/tests/metric_rules.py'] = ROOT / f"game_first_exam/benchmarks/{row['benchmark']}/metric_rules.py"
     for file, prefix in [('environment/sim/Dockerfile', '/srv'), ('tests/Dockerfile', '/tests')]:
         paths[file][prefix + '/instance_schema.py'] = schema_paths()[row['benchmark']]
