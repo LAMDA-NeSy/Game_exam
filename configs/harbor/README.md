@@ -39,6 +39,11 @@ retries. The latter preserves the previously used `deepseek-flash` model and Cod
 version, not a model snapshot. `deepseek-flash` is an alias and does not pin the provider's weights.
 Use a provider-supported immutable ID in a copied profile when available.
 
+ALE tasks freeze an empty external allowlist. For intake calibration,
+`codex-deepseek-high.json` supplies `api.deepseek.com` through the native agent
+profile. For other evaluations, use the chosen provider profile and
+`--allow-agent-host <api-host>` or that profile's `extra_allowed_hosts`.
+
 The Codex profile disables web search, apps, account connectors, plugins and image generation,
 while retaining shell/Python execution and game client calls. These are agent tool settings,
 not a replacement for task/container network isolation. The Harbor `GameRecords` job plugin is

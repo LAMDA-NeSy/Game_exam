@@ -30,15 +30,34 @@ import run_games
 
 
 class GameSelection(unittest.TestCase):
+    def test_ale_uses_native_harbor_with_the_attempt_plugin(self):
+        for game in ("breakout", "qbert", "seaquest"):
+            with self.subTest(game=game), patch("efe.prepull"), \
+                    patch("prepare_games.prepare", return_value=Path("/tmp/ale-job.json")) as stage, \
+                    patch("efe.harbor", return_value=0) as launch:
+                self.assertEqual(efe.run(["--game-suite", game, "--standard", "-a", "oracle"]), 0)
+            self.assertEqual(len(stage.call_args.args[2]), 3)
+            self.assertEqual(launch.call_args.args[0][-2:], ["--plugin", "ale_attempts:ALEAttempts"])
+        task = ROOT / "game_first_exam/tasks/seaquest/seaquest-rescue-i01-standard"
+        with patch("efe.prepull"), patch("prepare_games.prepare", return_value=Path("/tmp/ale-job.json")) as stage, \
+                patch("efe.harbor", return_value=0) as launch:
+            self.assertEqual(efe.run(["-p", str(task), "-a", "oracle"]), 0)
+        self.assertEqual([row["name"] for row in stage.call_args.args[2]], [task.name])
+        self.assertEqual(launch.call_args.args[0][-2:], ["--plugin", "ale_attempts:ALEAttempts"])
+
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+                                (["--all", "--standard", "--list"], 51),
+                                (["--game-suite", "ale", "--standard", "--list"], 9),
+                                *[(["--game-suite", game, "--standard", "--list"], 3)
+                                  for game in ("breakout", "qbert", "seaquest")]):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
+            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-",
+                                                 "breakout-", "qbert-", "seaquest-"))
                                 for name in names))
             launch.assert_not_called()
             pull.assert_not_called()

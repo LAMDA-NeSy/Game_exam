@@ -19,6 +19,7 @@ from config_schema import (
 )
 from contracts import Transition
 from encoding import state_hash
+from files_image import copied_from
 from game_preflight import preflight
 from game_schemas import schema_paths
 from grade import grade
@@ -30,13 +31,15 @@ from test_games_runner import record, trial
 
 class ConfigTests(unittest.TestCase):
     def test_each_bundled_schema_works_without_repo_or_engine_packages(self):
-        for benchmark, schema in schema_paths().items():
+        for benchmark in schema_paths():
             task = next(p for p in sorted((ROOT / 'game_first_exam/tasks' / benchmark).glob('*-standard')) if '-i00-' not in p.name)
             with self.subTest(benchmark=benchmark), tempfile.TemporaryDirectory() as tmp:
                 out = Path(tmp)
-                for name in ('config_schema.py', 'reducers.py'):
-                    shutil.copyfile(ROOT / 'game_first_exam/runtime' / name, out / name)
-                shutil.copyfile(schema, out / 'instance_schema.py')
+                bindings, errors = copied_from(task / 'tests/Dockerfile')
+                self.assertEqual(errors, [])
+                for destination, source in bindings.items():
+                    if destination.startswith('/tests/') and destination.endswith('.py'):
+                        shutil.copyfile(source, out / Path(destination).name)
                 shutil.copyfile(task / 'tests/instance.json', out / 'instance.json')
                 program = '''import json, sys
 sys.path.insert(0, '.')

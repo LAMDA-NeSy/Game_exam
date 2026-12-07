@@ -11,8 +11,13 @@ import files_image
 import task_conventions as tc
 from config_schema import PROTOCOL, positive, validate_instance, validate_suite
 from game_schemas import load_schema, register_schemas, schema_paths
+from set_agent_egress import model_api_only
 sys.path.insert(0, str(ROOT / 'game_first_exam/runtime/modes'))
 from mode_config import validate_mode
+
+
+ATTEMPT_GAMES = {"breakout", "qbert", "seaquest"}
+ATTEMPT_EVALUATION = "best-of-three/1.0"
 
 
 def validate_task(row, task_path=None):
@@ -30,6 +35,16 @@ def validate_task(row, task_path=None):
     if config['metadata'].get('protocol') != expected_protocol or config['metadata']['instance_seed'] != instance['seed']:
         raise ValueError(f'{task.name}: task metadata differs from instance')
     positive(config['agent']['timeout_sec'], 'agent timeout')
+    evaluation = config['metadata'].get('evaluation')
+    if row['benchmark'] in ATTEMPT_GAMES:
+        if evaluation != ATTEMPT_EVALUATION or mode != 'standard' or config['agent']['timeout_sec'] != 1200:
+            raise ValueError(f'{task.name}: ALE requires best of three with a 1200-second deadline')
+        compose = (task / 'environment/docker-compose.yaml').read_text()
+        if (f'source: ../../{task.name}.attempts\n        target: /data\n        read_only: true\n' not in compose
+                or 'command: python3 /srv/attempt_relay.py\n' not in compose):
+            raise ValueError(f'{task.name}: missing isolated ALE attempt relay binding')
+    elif evaluation is not None:
+        raise ValueError(f'{task.name}: unknown evaluation protocol')
     for field in ('cpus', 'memory_mb', 'storage_mb'):
         positive(config['environment'][field], field)
     for name, expected in instance.get('asset_sha256', {}).items():
@@ -45,6 +60,18 @@ def validate_task(row, task_path=None):
             for name in ('grade', 'config_schema', 'reducers')},
     }
     paths['environment/sim/Dockerfile']['/srv/adapter.py'] = ROOT / f"game_first_exam/benchmarks/{row['benchmark']}/adapter.py"
+    if model_api_only(task.name):
+        if config['agent'].get('network_mode') != 'allowlist' or config['agent'].get('allowed_hosts') != []:
+            raise ValueError(f'{task.name}: model-only tasks require an empty frozen allowlist')
+    if evaluation == ATTEMPT_EVALUATION:
+        ale = ROOT / 'game_first_exam/benchmarks/ale'
+        paths['environment/Dockerfile']['/app/submit.py'] = ale / 'submit.py'
+        paths['environment/sim/Dockerfile'].update({
+            '/srv/' + name: ale / name for name in
+            ('ale_adapter.py', 'ale_schema.py', 'requirements.txt', 'attempt_relay.py', 'submit.py')})
+        paths['tests/Dockerfile'].update({
+            '/tests/' + name: ale / name for name in
+            ('ale_schema.py', 'ale_metrics.py', 'attempt_grade.py', 'submit.py')})
     paths['tests/Dockerfile']['/tests/metric_rules.py'] = ROOT / f"game_first_exam/benchmarks/{row['benchmark']}/metric_rules.py"
     for file, prefix in [('environment/sim/Dockerfile', '/srv'), ('tests/Dockerfile', '/tests')]:
         paths[file][prefix + '/instance_schema.py'] = schema_paths()[row['benchmark']]
@@ -80,7 +107,8 @@ def validate_task(row, task_path=None):
     services = [item['service'] for item in collectors]
     expected_services = {'privileged': ['rcb_monitor', 'main'], 'realtime': ['sim', 'rcb_monitor', 'main'], 'standard': ['rcb_monitor', 'main', 'sim']}[mode]
     sim_hook = next((item for item in collectors if item['service'] == 'sim'), None)
-    if services != expected_services or (mode != 'privileged' and ('-USR1' not in sim_hook['command'] or 'collection.ready' not in sim_hook['command'])):
+    expected_hook = ('best-of-three.json',) if evaluation == ATTEMPT_EVALUATION else ('-USR1', 'collection.ready')
+    if services != expected_services or (mode != 'privileged' and any(part not in sim_hook['command'] for part in expected_hook)):
         raise ValueError(f'{task.name}: invalid collection order for {mode}')
     if config['verifier']['environment_mode'] != 'separate' or config['verifier']['network_mode'] != 'no-network':
         raise ValueError(f'{task.name}: verifier isolation is required')

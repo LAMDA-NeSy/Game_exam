@@ -1,6 +1,7 @@
 """Explicit trusted host registry; runtime tasks instead contain one frozen sibling schema."""
 import hashlib
 import importlib.util
+import sys
 import tomllib
 from functools import cache
 from pathlib import Path
@@ -9,6 +10,7 @@ from config_schema import register_instance_schema
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / 'configs/game_benchmarks.toml'
+sys.path.insert(0, str(ROOT / 'game_first_exam/benchmarks/ale'))
 
 
 def schema_paths():
