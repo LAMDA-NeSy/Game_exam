@@ -22,7 +22,7 @@
     "reducer_version": "1.0.0",
     "success_label": "win"
   },
-  "initial_state_sha256": "9a7d8b9192f2bfccefd2c626f7863bd367d687ffc562f2515cb3697adf6361ee",
+  "initial_state_sha256": "7e5c234a35a509c0d058a961f4bd73689e5ff96b016c3836b5f362d24a655188",
   "schema_version": "game-instance/2.2",
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
@@ -32,5 +32,6 @@
     "timing": "action-stepped",
     "native_truncation": true
   },
-  "native_max_steps": 10800
+  "native_max_steps": 10800,
+  "action_mode": "compact"
 }

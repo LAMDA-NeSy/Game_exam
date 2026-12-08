@@ -3,7 +3,7 @@ from config_schema import validate_engine_versions
 
 SCHEMA_VERSION = '1.0.0'
 BENCHMARK = 'gamedojo'
-FIELDS = {'engine_versions', 'engine_patch', 'case_id', 'difficulty', 'time_mode', 'obs_mode', 'native_max_steps'}
+FIELDS = {'engine_versions', 'engine_patch', 'case_id', 'difficulty', 'time_mode', 'obs_mode', 'action_mode', 'native_max_steps'}
 METRICS = {'win', 'boss_damage', 'outcome', 'seconds', 'player_hp'}
 PROFILES = {'rgb-854x480-v1'}
 REDUCERS = {('family_macro', '1.0.0')}
@@ -18,9 +18,14 @@ CASES = {
     'kirby/kracko': 'kirby',
     'kirby/king_dedede': 'kirby',
     '2d/lumen_moth': 'hollowknight',
+    'terraria/king_slime': 'terraria',
+    'terraria/eye_of_cthulhu': 'terraria',
+    'terraria/skeletron': 'terraria',
+    'terraria/eater_of_worlds': 'terraria',
 }
 
 TIME_MODES = ('paused', 'virtual_rt', 'wallclock_rt')
+ACTION_MODES = ('compact', 'keymouse')
 
 
 def validate(value):
@@ -35,6 +40,8 @@ def validate(value):
         raise ValueError('unsupported observation mode')
     if value['time_mode'] not in TIME_MODES:
         raise ValueError('unsupported time mode')
+    if value['action_mode'] not in ACTION_MODES:
+        raise ValueError('unsupported action mode')
     if not 0 <= value['difficulty'] <= 1:
         raise ValueError('difficulty must be in [0, 1]')
     if type(value['native_max_steps']) is not int or value['native_max_steps'] <= 0:

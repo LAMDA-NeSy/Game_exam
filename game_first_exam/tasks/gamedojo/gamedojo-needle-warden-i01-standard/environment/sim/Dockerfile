@@ -6,7 +6,7 @@ RUN if [ -n "$APT_MIRROR" ]; then sed -i "s|deb.debian.org|$APT_MIRROR|g" /etc/a
     && apt-get update && apt-get install -y --no-install-recommends nodejs npm git ca-certificates libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:6ee37aceb67e21625da02e3c1e274282b86f20ddbf28e4e6c4ebe643311fd5b8 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:0784892bb52c3a1b0bb0befe05e9c22c7e29f1495464a5dc17fabc5cd634f426 /requirements.txt /srv/requirements.txt
 ARG PIP_INDEX_URL="https://pypi.tuna.tsinghua.edu.cn/simple"
 RUN pip install --no-cache-dir --no-deps -r /srv/requirements.txt ${PIP_INDEX_URL:+-i ${PIP_INDEX_URL}} \
     && pip install --no-cache-dir ${PIP_INDEX_URL:+-i ${PIP_INDEX_URL}} huggingface_hub==1.30.0
@@ -19,7 +19,7 @@ ARG GAMEDOJO_BUNDLE_REVISION=f6e5d7408cd9352fcf8bd43afc2a638b58212e16
 ARG HF_ENDPOINT="https://hf-mirror.com"
 RUN git clone --filter=blob:none https://github.com/THUSI-Lab/GameDojo.git /opt/gamedojo \
     && cd /opt/gamedojo && git checkout $GAMEDOJO_COMMIT \
-    && HF_ENDPOINT="${HF_ENDPOINT}" HF_HUB_DOWNLOAD_TIMEOUT=60 python3 -c "from huggingface_hub import snapshot_download; snapshot_download('THUSI-Lab/GameDojo', repo_type='dataset', revision='$GAMEDOJO_BUNDLE_REVISION', allow_patterns=['environments/games/web/games/hollowknight_remake/**', 'environments/games/web/engine/**', 'environments/games/web/tools/**', 'environments/games/web/index.html', 'environments/games/prototype/bossbench/*.py'], local_dir='/opt/gamedojo')"
+    && HF_ENDPOINT="${HF_ENDPOINT}" HF_HUB_DOWNLOAD_TIMEOUT=60 python3 -c "from huggingface_hub import snapshot_download; snapshot_download('THUSI-Lab/GameDojo', repo_type='dataset', revision='$GAMEDOJO_BUNDLE_REVISION', allow_patterns=['environments/games/web/games/hollowknight_remake/**', 'environments/games/web/games/kirby_remake/**', 'environments/games/web/games/terraria_remake/**', 'environments/games/web/engine/**', 'environments/games/web/tools/**', 'environments/games/web/index.html', 'environments/games/prototype/bossbench/*.py'], local_dir='/opt/gamedojo')"
 ENV PYTHONPATH=/opt/gamedojo/environments/games/prototype
 
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /server.py /srv/server.py
@@ -28,8 +28,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:6ee37aceb67e21625da02e3c1e274282b86f20ddbf28e4e6c4ebe643311fd5b8 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:6ee37aceb67e21625da02e3c1e274282b86f20ddbf28e4e6c4ebe643311fd5b8 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:0784892bb52c3a1b0bb0befe05e9c22c7e29f1495464a5dc17fabc5cd634f426 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:0784892bb52c3a1b0bb0befe05e9c22c7e29f1495464a5dc17fabc5cd634f426 /instance_schema.py /srv/instance_schema.py
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 CMD ["python3", "/srv/server.py"]

@@ -33,3 +33,38 @@ family = "hollowknight"
 name = "gamedojo-lumen-moth-i01-standard"
 benchmark = "gamedojo"
 family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-whispy-woods-i01-standard"
+benchmark = "gamedojo"
+family = "kirby"
+
+[[tasks]]
+name = "gamedojo-kracko-i01-standard"
+benchmark = "gamedojo"
+family = "kirby"
+
+[[tasks]]
+name = "gamedojo-king-dedede-i01-standard"
+benchmark = "gamedojo"
+family = "kirby"
+
+[[tasks]]
+name = "gamedojo-king-slime-i01-standard"
+benchmark = "gamedojo"
+family = "terraria"
+
+[[tasks]]
+name = "gamedojo-eye-of-cthulhu-i01-standard"
+benchmark = "gamedojo"
+family = "terraria"
+
+[[tasks]]
+name = "gamedojo-skeletron-i01-standard"
+benchmark = "gamedojo"
+family = "terraria"
+
+[[tasks]]
+name = "gamedojo-eater-of-worlds-i01-standard"
+benchmark = "gamedojo"
+family = "terraria"

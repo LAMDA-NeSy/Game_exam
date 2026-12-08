@@ -32,5 +32,6 @@
     "timing": "action-stepped",
     "native_truncation": true
   },
-  "native_max_steps": 10800
+  "native_max_steps": 10800,
+  "action_mode": "compact"
 }
