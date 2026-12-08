@@ -13,7 +13,8 @@ Monsters fire projectiles across the room. You can only move sideways.
 ## Scoring
 Your score is the native return, which adds 1 per survival tic.
 
-The suite report maps positive native return `r` to `r / (r + 650.35)`. A return of 650.35 corresponds to 0.5.
+The suite report maps positive native return `r` to `r / (r + (7/3) * 650.35)`.
+A return of 650.35 corresponds to 0.3.
 
 ## Client (`/app/game_client.py`)
 ```python

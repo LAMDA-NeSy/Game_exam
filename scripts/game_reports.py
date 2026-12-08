@@ -58,7 +58,7 @@ def summarize_trial(path):
     }
 
 
-def normalize_score(value, transform, scale):
+def normalize_score(value, transform, scale, *, anchor_score=0.5):
     if type(scale) not in (float, int) or not math.isfinite(scale) or scale <= 0:
         raise ValueError("invalid normalization scale")
     value = max(value, 0.0)
@@ -66,10 +66,13 @@ def normalize_score(value, transform, scale):
         return min(1.0, value / scale)
     if transform != "asymptotic":
         raise ValueError("unsupported normalization transform")
+    if type(anchor_score) not in (float, int) or not 0 < anchor_score < 1:
+        raise ValueError("invalid normalization anchor score")
     if value == 0:
         return 0.0
+    weight = (1.0 - anchor_score) / anchor_score
     # Avoid overflow in value + scale and preserve the strict upper bound despite rounding.
-    return min(math.nextafter(1.0, 0.0), 1.0 / (1.0 + scale / value))
+    return min(math.nextafter(1.0, 0.0), 1.0 / (1.0 + weight * (scale / value)))
 
 
 def add_normalized_scores(group, benchmark_records, rows):
@@ -99,7 +102,9 @@ def add_normalized_scores(group, benchmark_records, rows):
         if scale is not None:
             if row["primary_metric"] != policy["metric"]:
                 raise ValueError("invalid normalization metric")
-            score = normalize_score(row["primary_score"], transform, scale)
+            score = normalize_score(
+                row["primary_score"], transform, scale, anchor_score=policy.get("anchor_score", 0.5)
+            )
             row["normalized_score"] = score
             family_scores[row["family"]].append(score)
     complete_scores = {

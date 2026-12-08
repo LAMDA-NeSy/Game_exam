@@ -66,12 +66,16 @@ class GameSelection(unittest.TestCase):
 
     def test_vizdoom_asymptotic_score_uses_reference_mean(self):
         scale = 12
-        self.assertEqual(normalize_score(-1, "asymptotic", scale), 0)
-        self.assertEqual(normalize_score(0, "asymptotic", scale), 0)
+        args = ("asymptotic", scale)
+        self.assertEqual(normalize_score(-1, *args, anchor_score=0.3), 0)
+        self.assertEqual(normalize_score(0, *args, anchor_score=0.3), 0)
+        self.assertAlmostEqual(normalize_score(scale, *args, anchor_score=0.3), 0.3)
+        self.assertAlmostEqual(normalize_score(2 * scale, *args, anchor_score=0.3), 6 / 13)
+        self.assertLess(normalize_score(1e300, *args, anchor_score=0.3), 1)
         self.assertEqual(normalize_score(scale, "asymptotic", scale), 0.5)
-        self.assertAlmostEqual(normalize_score(2 * scale, "asymptotic", scale), 2 / 3, places=15)
-        self.assertLess(normalize_score(1e300, "asymptotic", scale), 1)
         self.assertEqual(normalize_score(2200, "bounded", 2100), 1)
+        with self.assertRaisesRegex(ValueError, "invalid normalization anchor score"):
+            normalize_score(scale, *args, anchor_score=1)
         with self.assertRaisesRegex(ValueError, "invalid normalization scale"):
             normalize_score(2, "asymptotic", 0)
 
@@ -85,9 +89,7 @@ class GameSelection(unittest.TestCase):
         for name, (_, _, instance) in plans.items():
             family = instance["family"]
             spec = instance["metric_spec"]
-            policy = {**schema.normalized_score_spec(instance)}
-            if policy["transform"] == "asymptotic":
-                policy["scale"] = 12
+            policy = schema.normalized_score_spec(instance)
             records[name] = {
                 "benchmark": "vizdoom", "family": family, "seed": instance["seed"],
                 "metric_spec": spec, "digest": "sha256:fixture", "normalization": policy,
@@ -98,7 +100,7 @@ class GameSelection(unittest.TestCase):
                 "native_metrics": {spec["primary"]: policy["scale"]}, "steps": 1,
             })
         group = aggregate(trials, records)["benchmarks"]["vizdoom"]["normalization"]
-        self.assertAlmostEqual(group["benchmark_score_0_100"], 100 * 9 / 11)
+        self.assertAlmostEqual(group["benchmark_score_0_100"], 100 * (7 + 4 * 0.3) / 11)
         self.assertEqual(group["complete_calibrated_families"], 11)
         partial = aggregate(trials[1:], records)["benchmarks"]["vizdoom"]["normalization"]
         self.assertIsNone(partial["benchmark_score_0_100"])

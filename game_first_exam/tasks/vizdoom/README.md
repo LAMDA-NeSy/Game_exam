@@ -32,9 +32,10 @@ The verifier checks native game evidence against the frozen scene. The report av
 the eleven scenario scores with equal weight and presents the result on a 0–100 scale.
 Objective tasks contribute 0 or 1. The two Health Gathering scenarios divide the native
 return by the native 2100-tic cap and clip to [0, 1]. For Take Cover, Defend the Center,
-Defend the Line and Deathmatch, the report uses `max(r, 0) / (max(r, 0) + b)`, where
+Defend the Line and Deathmatch, the report uses `max(r, 0) / (max(r, 0) + (7/3) * b)`, where
 `r` is the native return and `b` is that scenario's fixed positive reference mean.
-A return equal to the mean contributes 0.5. Scores approach 1 as return increases.
+A return equal to the mean contributes 0.3, or 30 points on the 0–100 scale.
+Scores approach 1 as return increases.
 The report retains each native return and the objective completion rate.
 
 Take Cover's reference mean is 650.35 across seeds 74301–74320. The reference policy

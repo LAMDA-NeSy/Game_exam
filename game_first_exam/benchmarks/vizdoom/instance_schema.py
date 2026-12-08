@@ -149,7 +149,7 @@ NATIVE_SCORE_CAPS = {
     "health-gathering": 2100,
     "health-gathering-supreme": 2100,
 }
-# Each positive reference mean corresponds to 0.5 on the asymptotic score scale.
+ASYMPTOTIC_ANCHOR_SCORE = 0.3
 NATIVE_RETURN_BASELINES = {
     "take-cover": 650.35,
     "deathmatch": 6.4,
@@ -169,8 +169,11 @@ def normalized_score_spec(instance):
         transform, scale = "bounded", NATIVE_SCORE_CAPS[family]
     else:
         transform, scale = "asymptotic", NATIVE_RETURN_BASELINES.get(family)
-    return {"version": "2.0.0", "metric": metric, "transform": transform,
-            "scale": scale, "suite_families": len(SCENARIOS)}
+    policy = {"version": "2.1.0", "metric": metric, "transform": transform,
+              "scale": scale, "suite_families": len(SCENARIOS)}
+    if transform == "asymptotic":
+        policy["anchor_score"] = ASYMPTOTIC_ANCHOR_SCORE
+    return policy
 
 
 def scenario_hashes(family):
