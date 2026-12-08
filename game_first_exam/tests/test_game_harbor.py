@@ -22,7 +22,7 @@ from typer.testing import CliRunner
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from game_harbor import GameRecords
-from game_reports import write_harbor_report
+from game_reports import aggregate, normalize_score, write_harbor_report
 from game_runtime import report_code_metadata
 from prepare_games import load_suite, prepare, select_tasks
 import efe
@@ -32,16 +32,80 @@ import run_games
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+                                (["--all", "--standard", "--list"], 53)):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
+            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-", "vizdoom-"))
                                 for name in names))
             launch.assert_not_called()
             pull.assert_not_called()
+
+    def test_vizdoom_mixed_objective_and_native_score_reporting(self):
+        _, plans = load_suite("vizdoom")
+        self.assertEqual(len(plans), 11)
+        records = {}
+        trials = []
+        for name, (_, _, instance) in plans.items():
+            records[name] = {key: instance[key] for key in ("benchmark", "family", "seed", "metric_spec")}
+            records[name]["digest"] = "sha256:fixture"
+            primary = instance["metric_spec"]["primary"]
+            value = 1 if primary == "objective_success" else 1000
+            trials.append({"task": name, "valid": True, "success": int(primary == "objective_success"),
+                           "status": "success" if primary == "objective_success" else "fail",
+                           "native_metrics": {primary: value}, "steps": 1})
+        output = aggregate(trials, records)["benchmarks"]["vizdoom"]
+        self.assertEqual((output["valid"], output["completion_valid"], output["scored_valid"]), (11, 5, 6))
+        self.assertEqual(output["success_rate"], 1)
+        self.assertEqual(output["macro_primary_score"], 1)
+        self.assertEqual(output["families"]["deathmatch"]["mean_primary_score"], 1000)
+        self.assertEqual(sum(row["status"] == "scored" and row["success"] is None for row in trials), 6)
+        self.assertEqual(aggregate([], records)["benchmarks"]["vizdoom"]["missing"], 11)
+
+    def test_vizdoom_asymptotic_score_uses_reference_mean(self):
+        scale = 12
+        args = ("asymptotic", scale)
+        self.assertEqual(normalize_score(-1, *args, anchor_score=0.3), 0)
+        self.assertEqual(normalize_score(0, *args, anchor_score=0.3), 0)
+        self.assertAlmostEqual(normalize_score(scale, *args, anchor_score=0.3), 0.3)
+        self.assertAlmostEqual(normalize_score(2 * scale, *args, anchor_score=0.3), 6 / 13)
+        self.assertLess(normalize_score(1e300, *args, anchor_score=0.3), 1)
+        self.assertEqual(normalize_score(scale, "asymptotic", scale), 0.5)
+        self.assertEqual(normalize_score(2200, "bounded", 2100), 1)
+        with self.assertRaisesRegex(ValueError, "invalid normalization anchor score"):
+            normalize_score(scale, *args, anchor_score=1)
+        with self.assertRaisesRegex(ValueError, "invalid normalization scale"):
+            normalize_score(2, "asymptotic", 0)
+
+    def test_vizdoom_complete_normalization_requires_every_family(self):
+        from game_schemas import load_schema
+
+        _, plans = load_suite("vizdoom")
+        schema = load_schema("vizdoom")
+        records = {}
+        trials = []
+        for name, (_, _, instance) in plans.items():
+            family = instance["family"]
+            spec = instance["metric_spec"]
+            policy = schema.normalized_score_spec(instance)
+            records[name] = {
+                "benchmark": "vizdoom", "family": family, "seed": instance["seed"],
+                "metric_spec": spec, "digest": "sha256:fixture", "normalization": policy,
+            }
+            objective = spec["primary"] == "objective_success"
+            trials.append({
+                "task": name, "valid": True, "success": int(objective), "status": "success",
+                "native_metrics": {spec["primary"]: policy["scale"]}, "steps": 1,
+            })
+        group = aggregate(trials, records)["benchmarks"]["vizdoom"]["normalization"]
+        self.assertAlmostEqual(group["benchmark_score_0_100"], 100 * (7 + 4 * 0.3) / 11)
+        self.assertEqual(group["complete_calibrated_families"], 11)
+        partial = aggregate(trials[1:], records)["benchmarks"]["vizdoom"]["normalization"]
+        self.assertIsNone(partial["benchmark_score_0_100"])
+        self.assertIsNone(aggregate(trials[1:], {row["task"]: records[row["task"]] for row in trials[1:]})
+                          ["benchmarks"]["vizdoom"]["normalization"]["benchmark_score_0_100"])
 
     def test_checkout_discovery_works_without_upstream_task_tree(self):
         self.assertTrue(efe.is_tree(ROOT))
