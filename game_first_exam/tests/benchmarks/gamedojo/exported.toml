@@ -5,3 +5,28 @@ standard = ["game-standard/2.2"]
 name = "gamedojo-needle-warden-i01-standard"
 source_task = "2d/needle_warden"
 protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-iron-bulwark-i01-standard"
+source_task = "2d/iron_bulwark"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-hollow-vessel-i01-standard"
+source_task = "2d/hollow_vessel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-sickle-sisters-i01-standard"
+source_task = "2d/sickle_sisters"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-pale-vessel-i01-standard"
+source_task = "2d/pale_vessel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-lumen-moth-i01-standard"
+source_task = "2d/lumen_moth"
+protocol = "game-standard/2.2"

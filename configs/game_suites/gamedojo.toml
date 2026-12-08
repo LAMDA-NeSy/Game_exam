@@ -8,3 +8,28 @@ files_images = ["connection-files", "game-files", "gamedojo-files"]
 name = "gamedojo-needle-warden-i01-standard"
 benchmark = "gamedojo"
 family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-iron-bulwark-i01-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-hollow-vessel-i01-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-sickle-sisters-i01-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-pale-vessel-i01-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-lumen-moth-i01-standard"
+benchmark = "gamedojo"
+family = "hollowknight"

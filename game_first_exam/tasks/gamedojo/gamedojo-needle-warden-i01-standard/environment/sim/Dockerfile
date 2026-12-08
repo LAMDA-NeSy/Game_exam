@@ -6,7 +6,7 @@ RUN if [ -n "$APT_MIRROR" ]; then sed -i "s|deb.debian.org|$APT_MIRROR|g" /etc/a
     && apt-get update && apt-get install -y --no-install-recommends nodejs npm git ca-certificates libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:170cbe413705d1098d1edbae76f369b076b3b18b059b76c8a89ed5a5082b217f /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:6ee37aceb67e21625da02e3c1e274282b86f20ddbf28e4e6c4ebe643311fd5b8 /requirements.txt /srv/requirements.txt
 ARG PIP_INDEX_URL="https://pypi.tuna.tsinghua.edu.cn/simple"
 RUN pip install --no-cache-dir --no-deps -r /srv/requirements.txt ${PIP_INDEX_URL:+-i ${PIP_INDEX_URL}} \
     && pip install --no-cache-dir ${PIP_INDEX_URL:+-i ${PIP_INDEX_URL}} huggingface_hub==1.30.0
@@ -28,8 +28,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:170cbe413705d1098d1edbae76f369b076b3b18b059b76c8a89ed5a5082b217f /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:170cbe413705d1098d1edbae76f369b076b3b18b059b76c8a89ed5a5082b217f /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:6ee37aceb67e21625da02e3c1e274282b86f20ddbf28e4e6c4ebe643311fd5b8 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.1.0@sha256:6ee37aceb67e21625da02e3c1e274282b86f20ddbf28e4e6c4ebe643311fd5b8 /instance_schema.py /srv/instance_schema.py
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 CMD ["python3", "/srv/server.py"]

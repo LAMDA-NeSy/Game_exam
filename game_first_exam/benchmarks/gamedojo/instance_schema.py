@@ -17,6 +17,7 @@ CASES = {
     'kirby/whispy_woods': 'kirby',
     'kirby/kracko': 'kirby',
     'kirby/king_dedede': 'kirby',
+    '2d/lumen_moth': 'hollowknight',
 }
 
 TIME_MODES = ('paused', 'virtual_rt', 'wallclock_rt')
