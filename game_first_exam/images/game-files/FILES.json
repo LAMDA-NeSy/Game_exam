@@ -1,9 +1,9 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc",
+  "image": "ghcr.io/mll-lab-nu/efe:game-files-0.6.1@sha256:8b46066c0a360d346721edd6d920754ca1bdb6b9812c53736f32bcecc46cf4e0",
   "source": "game_first_exam/runtime",
   "files": {
     "server.py": "0a842faa1da5438183810762cc0e4c5201711ea902f4ba440d6f32ffda4ee05d",
-    "game_client.py": "b8e64a7e356940ecfce629fb845707e5ba427fbff2ebd84709af80572f225500",
+    "game_client.py": "ea8ffa352c0618ae862dfd67a1b80b67decca69256019ed3c9a1f5dbd8fdbde2",
     "grade.py": "d39cbc89b772ab3804b50fbdc67ee1a01136aad6604217cb9d5a374670d57d96",
     "contracts.py": "66593e5864bf5d9727dee86839d38ec1e025cb9814a240b4b7433d25e6edc749",
     "encoding.py": "52c88938a8284647a6271f865fa6dac35fd502b57a55e5e5f0ea599c1af52b2c",

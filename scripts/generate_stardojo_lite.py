@@ -19,7 +19,7 @@ GAME = ROOT / "game_first_exam/benchmarks/stardojo"
 TASKS = ROOT / "game_first_exam/tasks"
 EXAMPLE = TASKS / "babaisai/babaisai-goto-win-i01-standard"
 IMAGE_DIR = ROOT / "game_first_exam/images/stardojo-files"
-IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.2"
+IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.3"
 OLD_IMAGE = files_image.image("babaisai-files")
 AMD64_BASE = "sha256:97983fa8cc88343512862c62307159a82261c3528dc025f79e5a3f7af43e50b4"
 BASE_INDEX = "sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db"
@@ -63,7 +63,7 @@ def image():
     oci, _ = files_image.oci("stardojo-files")
     data["image"] += "@sha256:" + hashlib.sha256(oci).hexdigest()
     manifest.write_text(json.dumps(data, indent=2) + "\n")
-    (IMAGE_DIR / "VERSION").write_text("0.2.2\n")
+    (IMAGE_DIR / "VERSION").write_text("0.2.3\n")
     return data["image"]
 
 
@@ -262,6 +262,8 @@ def build_task(name, env_id, row, reference):
     for file in ("environment/sim/instance.json", "tests/instance.json"):
         put(folder, file, payload)
     agent = (EXAMPLE / "environment/Dockerfile").read_text().replace(BASE_INDEX, AMD64_BASE)
+    agent = agent.replace("ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app",
+                          "ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app GAME_REQUEST_TIMEOUT_S=45")
     base = agent.splitlines()[0].split(maxsplit=1)[1]
     put(folder, "environment/Dockerfile", agent)
     compose = (EXAMPLE / "environment/docker-compose.yaml").read_text()
@@ -329,8 +331,8 @@ def main():
         build_task(name, env_id, row, reference)
         rows.append(f'[[tasks]]\nname = "{name}"\nbenchmark = "stardojo"\nfamily = "{row["family"]}"\n')
     path = ROOT / "configs/game_suites/stardojo-lite.toml"
-    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.2.2"\n'
-                    'version = "1.2.2"\ntier = "development"\n'
+    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.2.3"\n'
+                    'version = "1.2.3"\ntier = "development"\n'
                     'files_images = ["connection-files", "game-files", "stardojo-files"]\n\n' + "\n".join(rows))
     exported = ROOT / "game_first_exam/tests/benchmarks/stardojo/exported.toml"
     exported.parent.mkdir(parents=True, exist_ok=True)

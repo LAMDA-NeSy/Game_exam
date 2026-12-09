@@ -66,38 +66,17 @@ namespace ActionSpace.actions
             return success;
         }
 
-        public static async Task<bool> move_relative(string x, string y, Mod mod)
+        public static Task<string> move_relative(string x, string y, Mod mod)
         {
             if (Game1.activeClickableMenu is not null)
-                return false;
+                return Task.FromResult("False");
 
-            var taskCompletionSource = new TaskCompletionSource<bool>();
-            int xRelative = int.Parse(x);
-            int yRelative = int.Parse(y);
-            int xOrigin = Game1.player.TilePoint.X;
-            int yOrigin = Game1.player.TilePoint.Y;
-            int xI = xOrigin + xRelative;
-            int yI = yOrigin + yRelative;
-            void OnWarped(object? sender, WarpedEventArgs e)
-            {
-                if (!taskCompletionSource.Task.IsCompleted)
-                {
-                    taskCompletionSource.SetResult(true);
-                }
-                mod.Helper.Events.Player.Warped -= OnWarped;
-            }
-            mod.Helper.Events.Player.Warped += OnWarped;
-            Action<bool> onComplete = (success) => {
-                mod.Helper.Events.Player.Warped -= OnWarped;
-                if (!taskCompletionSource.Task.IsCompleted)
-                {
-                    taskCompletionSource.SetResult(success);
-                }
-            };
-            Actions.StartAutoPathing(new Vector2(xI, yI), onComplete, mod);
-
-            bool success = await taskCompletionSource.Task;
-            return success;
+            var player = Game1.player;
+            var target = new Vector2(player.TilePoint.X + int.Parse(x), player.TilePoint.Y + int.Parse(y));
+            var result = new TaskCompletionSource<string>();
+            Actions.StartAutoPathing(target, success => result.TrySetResult(success ? "True" : "False"), mod,
+                () => result.TrySetResult("PathInterrupted"));
+            return result.Task;
         }
 
         public static async Task<bool> move_step(string direction, Mod mod)

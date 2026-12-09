@@ -253,14 +253,15 @@ namespace observeSpaceTest
             }
         }
 
-        private async Task waitForReady(string methodName)
+        private async Task<string?> waitForReady(string methodName)
         {
             if (methodName == "resume" || methodName == "pause" || methodName == "observe" || methodName == "get_surroundings" || methodName == "load_game_record" || methodName == "observe_v2" || methodName == "get_monster_kills")
             {
-                return;
+                return null;
             }
 
-            Monitor.Log($"now wait for ready!", LogLevel.Debug);
+            // Leave time for the action and its response within the native socket deadline.
+            var deadline = Environment.TickCount64 + 4000;
             while (true)
             {
                 var usingTool = Game1.player.UsingTool;
@@ -271,34 +272,23 @@ namespace observeSpaceTest
                 var passingOut = Game1.player.FarmerSprite.isPassingOut();
                 var activeClickableMenu = Game1.activeClickableMenu;
                 var fading = Game1.fadeToBlack;
-                if (activeClickableMenu is StardewValley.Menus.SaveGameMenu)
-                {
-                    Monitor.Log($"waiting reason: activeClickableMenu {activeClickableMenu}", LogLevel.Debug);
-                    await Task.Delay(100);
-                    continue;
-                }
-
-
-//                var canExit = !usingTool && !isEating && !paused && !usingWeapon && !toolAnimation && !passingOut;
-//                var canExit = !usingTool && !isEating && !paused && !animating && !usingWeapon && !toolAnimation && !passingOut;
-
+                var saving = activeClickableMenu is SaveGameMenu;
                 var canAnswerDialogue = activeClickableMenu is DialogueBox
                     && methodName is "choose_option" or "exit_menu";
-                var canExit = !usingTool && !paused && !usingWeapon && !toolAnimation && !passingOut
-                    && (!fading || canAnswerDialogue);
-//                var canExit = !paused && !animating && !passingOut;
-                if (canExit)
+                if (!saving && !usingTool && !paused && !usingWeapon && !toolAnimation && !passingOut
+                    && (!fading || canAnswerDialogue))
+                    return null;
+
+                var reason = $"tool={usingTool}, eating={isEating}, paused={paused}, weapon={usingWeapon}, "
+                    + $"toolAnimation={toolAnimation}, passingOut={passingOut}, fading={fading}, "
+                    + $"menu={activeClickableMenu?.GetType().Name ?? "none"}";
+                if (Environment.TickCount64 >= deadline)
                 {
-                    break;
+                    LogToFile($"{methodName} readiness expired: {reason}");
+                    return reason;
                 }
-                else
-                {
-                    Monitor.Log($"{methodName} waiting resaon: usingTool '{usingTool}'; isEating {isEating}; paused {paused}; usingWeapon {usingWeapon}; toolAnimation {toolAnimation}; passingOut {passingOut}; fading {fading}", LogLevel.Debug);
-                    await Task.Delay(100);
-                }
+                await Task.Delay(100);
             }
-
-
         }
 
         private async Task<object?> HandleMessage(string message)
@@ -338,7 +328,9 @@ namespace observeSpaceTest
             }
             LogToFile($"waiting for ready, method name：{methodName}");
 
-            await waitForReady(methodName);
+            var blocked = await waitForReady(methodName);
+            if (blocked is not null)
+                return $"NotReady: {blocked}";
             LogToFile($"method is ready, method name：{methodName}");
 
             if (method != null)

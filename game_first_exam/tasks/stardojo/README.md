@@ -32,4 +32,6 @@ The public action path has positive end-to-end reference traces for selected tas
 
 Suite version 1.2.2 makes a relative move return immediately when a menu is open, matching the native absolute and single-step move behavior. The agent can close the menu and continue moving. The simulator collects SMAPI console output and the mod's internal log as `stardojo-game.log` and `stardojo-mod.log`. These files are available to evaluators through Harbor's simulator artifacts.
 
+Suite version 1.2.3 restores the upstream 30-second native socket limit for moves and observations. The standard client allows 45 seconds for a request to cover the native reply and the subsequent snapshot. It uses the upstream pathfinder and adjacent-tile fallback. A stalled route stops at the actual position, and the command ends. An action blocked by a prolonged game transition leaves an environment error with the blocking state in the simulator log.
+
 Sources are pinned in [vendor/SOURCE.json](../../benchmarks/stardojo/vendor/SOURCE.json). See also the [framework](../../../docs/game_framework.md).

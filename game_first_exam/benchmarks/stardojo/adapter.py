@@ -79,14 +79,25 @@ def native_request(port, message, timeout):
                 chunks.extend(data)
                 if len(chunks) > 16 * 1024 * 1024:
                     raise RuntimeError("StarDojo response exceeds the frame limit")
-        return chunks[:-5].decode("ascii")
+        response = chunks[:-5].decode("ascii")
+        if response.startswith("NotReady: "):
+            raise RuntimeError(f"StarDojo {method} {response}")
+        return response
     except TimeoutError as exc:
         raise TimeoutError(f"StarDojo {method} timed out") from exc
 
 
+UPSTREAM_LONG_REQUEST_S = 30
+
+
 class NativeActions(ActionProxy):
     def _post_message(self, message, print_message=True):
-        return native_request(self.port, message, 18 if message.startswith("move_") else 8)
+        method = message.partition("%")[0]
+        long_request = method.startswith(("move_", "observe")) or method == "get_surroundings"
+        reply = native_request(self.port, message, UPSTREAM_LONG_REQUEST_S if long_request else 8)
+        # The native request already advanced the character. Only an explicit False
+        # result should trigger the upstream adjacent-tile fallback.
+        return None if method == "move_relative" and reply == "PathInterrupted" else reply
 
 
 class NativeSetup(InitTaskProxy):
@@ -203,14 +214,14 @@ class Adapter:
         raise TimeoutError("SMAPI did not reach the title screen")
 
     def _observe_until_ready(self):
-        deadline = time.monotonic() + 18
+        deadline = time.monotonic() + UPSTREAM_LONG_REQUEST_S
         while time.monotonic() < deadline:
             try:
                 self._capture()
                 return
-            except (json.JSONDecodeError, KeyError, ValueError):
+            except (json.JSONDecodeError, KeyError, ValueError, TimeoutError):
                 time.sleep(.3)
-        raise TimeoutError("StarDojo could not load the saved world")
+        raise TimeoutError("StarDojo could not capture the first frame of the saved world")
 
     def _capture(self):
         obs = json.loads(self.native.observe())

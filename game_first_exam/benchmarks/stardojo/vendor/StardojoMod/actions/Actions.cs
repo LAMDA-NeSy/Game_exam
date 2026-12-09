@@ -1793,89 +1793,84 @@ namespace ActionSpace.actions
         }
 
         // Auto-pathing method
-        public static void StartAutoPathing(Vector2 targetTile, Action<bool> onComplete, Mod mod)
+        public static void StartAutoPathing(Vector2 targetTile, Action<bool> onComplete, Mod mod,
+            Action? onInterrupted = null)
         {
-            mod.Monitor.Log("Attempting to auto-path player.", LogLevel.Info);
-            LogToFile("Attempting to auto-path player.", mod);
-            // Calculate the path
             var player = Game1.player;
             var pathFinder = new PathFindController(player, player.currentLocation, targetTile.ToPoint(), -1);
+            if (pathFinder.pathToEndPoint == null || pathFinder.pathToEndPoint.Count == 0)
+            {
+                LogToFile($"No valid path to {targetTile}.", mod);
+                onComplete(false);
+                return;
+            }
+
+            if (Game1.currentLocation.characters.Any(npc => npc.TilePoint == targetTile.ToPoint()))
+            {
+                var neighbor = GetAdjacentAvailablePoint(targetTile.ToPoint());
+                if (neighbor is Point point)
+                    StartAutoPathing(new Vector2(point.X, point.Y), onComplete, mod, onInterrupted);
+                else
+                    onComplete(false);
+                return;
+            }
+
+            var started = Environment.TickCount64;
+            var lastProgress = started;
+            var position = player.Position;
+            bool settled = false;
+
+            void Finish(string reason, bool interrupted = false)
+            {
+                if (settled)
+                    return;
+                settled = true;
+                mod.Helper.Events.Player.Warped -= OnWarped;
+                mod.Helper.Events.Display.MenuChanged -= OnMenuChanged;
+                mod.Helper.Events.GameLoop.UpdateTicked -= TrackProgress;
+                pathFinder.endBehaviorFunction = null;
+                if (interrupted && ReferenceEquals(player.controller, pathFinder))
+                {
+                    player.controller = null;
+                    player.Halt();
+                }
+                LogToFile($"{reason} Target: {targetTile}; actual tile: {player.TilePoint}.", mod);
+                if (interrupted)
+                    onInterrupted?.Invoke();
+                else
+                    onComplete(true);
+            }
 
             void OnWarped(object? sender, WarpedEventArgs e)
             {
-                onComplete(true);
-                mod.Helper.Events.Player.Warped -= OnWarped;
-                mod.Helper.Events.Display.MenuChanged -= OnMenuChanged;
-                mod.Monitor.Log($"Warped while moving to {targetTile}.", LogLevel.Info);
-                LogToFile($"Warped while moving to {targetTile}.", mod);
+                if (e.IsLocalPlayer)
+                    Finish("Warped while moving.");
+            }
+
+            void OnMenuChanged(object? sender, MenuChangedEventArgs e) => Finish("Menu changed while moving.");
+
+            void TrackProgress(object? sender, UpdateTickedEventArgs e)
+            {
+                var now = Environment.TickCount64;
+                if (player.Position != position)
+                {
+                    position = player.Position;
+                    lastProgress = now;
+                }
+                // A lost controller or a stalled path must release the command on the game thread.
+                // Leave room within the upstream 30-second move socket deadline.
+                if (!ReferenceEquals(player.controller, pathFinder) || now - lastProgress >= 6000
+                    || now - started >= 25000)
+                    Finish("Path interrupted.", interrupted: true);
             }
 
             mod.Helper.Events.Player.Warped += OnWarped;
-
-            void OnMenuChanged(object? sender, MenuChangedEventArgs? e)
-            {
-                onComplete(true);
-                mod.Helper.Events.Player.Warped -= OnWarped;
-                mod.Helper.Events.Display.MenuChanged -= OnMenuChanged;
-                mod.Monitor.Log($"Menu changed while moving to {targetTile}.", LogLevel.Info);
-                LogToFile($"Menu changed while moving to {targetTile}.", mod);
-
-            }
-
             mod.Helper.Events.Display.MenuChanged += OnMenuChanged;
-
-            if (pathFinder.pathToEndPoint != null && pathFinder.pathToEndPoint.Count > 0)
-            {
-                var npcs = Game1.currentLocation.characters.ToList();
-                foreach(var npc in npcs)
-                {
-                    if(npc.TilePoint.X == targetTile.X && npc.TilePoint.Y == targetTile.Y)
-                    {
-                        mod.Monitor.Log($"Auto-pathing to npc, avoiding {targetTile}.", LogLevel.Info);
-                        LogToFile($"Auto-pathing to npc, avoiding {targetTile}.", mod);
-                        var adjacentAvalablePoint = GetAdjacentAvailablePoint(npc.TilePoint);
-                        if(adjacentAvalablePoint != null)
-                        {
-                            mod.Helper.Events.Player.Warped -= OnWarped;
-                            mod.Helper.Events.Display.MenuChanged -= OnMenuChanged;
-                            StartAutoPathing(new Vector2(adjacentAvalablePoint?.X ?? 0, adjacentAvalablePoint?.Y ?? 0), onComplete, mod);
-                            return;
-                        }
-                        else
-                        {
-                            onComplete(false);
-                            mod.Helper.Events.Player.Warped -= OnWarped;
-                            mod.Helper.Events.Display.MenuChanged -= OnMenuChanged;
-                            return;
-                        }
-                    }
-                }
-
-
-                player.controller = pathFinder;
-                mod.Monitor.Log($"Auto-pathing started to {targetTile}.", LogLevel.Info);
-                LogToFile($"Auto-pathing started to {targetTile}.", mod);
-
-                // Immediately start the clearing task after pathing completes
-                pathFinder.endBehaviorFunction = (farmer, location) =>
-                {
-                    onComplete(true);
-                    mod.Helper.Events.Player.Warped -= OnWarped;
-                    mod.Helper.Events.Display.MenuChanged -= OnMenuChanged;
-                    mod.Monitor.Log($"Player has reached target {targetTile}.", LogLevel.Info);
-                    LogToFile($"Player has reached target {targetTile}.", mod);
-
-                };
-            }
-            else
-            {
-                onComplete(false);
-                mod.Helper.Events.Player.Warped -= OnWarped;
-                mod.Helper.Events.Display.MenuChanged -= OnMenuChanged;
-                mod.Monitor.Log($"No valid path to {targetTile}.", LogLevel.Warn);
-                LogToFile($"No valid path to {targetTile}.", mod);
-
-            }
+            if (onInterrupted is not null)
+                mod.Helper.Events.GameLoop.UpdateTicked += TrackProgress;
+            pathFinder.endBehaviorFunction = (farmer, location) => Finish("Player has reached target.");
+            player.controller = pathFinder;
+            LogToFile($"Auto-pathing started to {targetTile}.", mod);
         }
 
         public class PlayerData
