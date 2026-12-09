@@ -37,6 +37,9 @@ class ConfigTests(unittest.TestCase):
                 for name in ('config_schema.py', 'reducers.py'):
                     shutil.copyfile(ROOT / 'game_first_exam/runtime' / name, out / name)
                 shutil.copyfile(schema, out / 'instance_schema.py')
+                catalog = schema.with_name('catalog.json')
+                if catalog.is_file():
+                    shutil.copyfile(catalog, out / catalog.name)
                 shutil.copyfile(task / 'tests/instance.json', out / 'instance.json')
                 program = '''import json, sys
 sys.path.insert(0, '.')
