@@ -1,44 +1,62 @@
-# StarDojo-Lite
+# StarDojo-Lite · Move 1 Coop
 
-Move 1 coop.
+You control the player character in a Stardew Valley episode. Use the first observation to locate your character and inspect the starting area and inventory.
+
+**Task.** Move 1 Coop.
 
 ## Rules
+- **Drive the game with a program.** Use the Python client below. A program can read observations and submit actions in a loop.
+- **One episode.** There is no reset or undo. The world pauses between commands. Stop submitting actions when `done` is true.
+- **Action and time limits.** You have 50 accepted commands. A valid command consumes a step even if it has no effect in the game. Polling the current observation does not consume a step. See the separate wall-clock limit below.
+- Use the returned observations and game image. Your program decides what to inspect, print or save.
 
-Use the game client from a program in `/app`. Each accepted command uses one of 50 actions. The world pauses between commands. This episode has no reset. The game scores 1 when its task evaluator records completion, and 0 otherwise.
+## Scoring
+You earn **1 point** if Stardew Valley's task evaluator registers completion within the episode, including on the last allowed action. A valid episode that ends without completion earns **0 points**.
 
-## Client
-
+## Client (`/app/game_client.py`)
 ```python
 from game_client import GameClient
 
 game = GameClient()
-state = game.observe()
-game.save_image(state, "/app/output/view.png")
-print(state["step"], state["observation"]["location"])
-# Syntax example. This executes one action.
-state = game.step("move 0 1", expected_step=state["step"])
-print(state["done"], state["steps_remaining"], state["time_left_s"])
+spec = game.spec()                          # interface settings and action grammar
+print(spec["action_schema"], spec["max_steps"])
+obs = game.observe()                        # current snapshot without spending an action
+if not obs["done"]:
+    view = obs["observation"]
+    print(view["location"], view["position"], view["chosen_item"])
+    game.save_image(obs, "/app/output/view.png")  # open this PNG to inspect the game screen
+
+# Replace the example with an action chosen from the observation.
+# if not obs["done"]:
+#     obs = game.step("move 0 1", expected_step=obs["step"])  # one action, one updated snapshot
+#     print(obs["step"], obs["done"], obs["steps_remaining"])
 ```
 
-Read the latest observation before continuing after a lost response. Stop when `done` is true.
+### Observations
+Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include objects, terrain, crops, exits or NPCs at that tile.
 
-## Observations
+`inventory` lists slots in order, with `Name` and `Quantity` fields. `chosen_item` gives the selected `Index` and `CurrentItem`. `current_menu` shows its `type`, with details such as `responses` for dialogue, `shopMenuData` for shops and `ItemsInChest` for chests when available. The remaining player fields include facing, health, energy, money and the in-game date and time.
 
-Each state includes a 1280 × 720 game image, player position in tiles, facing, health, energy, money, inventory, current item, date, time, active menu and nearby tiles. Tile coordinates are absolute. Positive X points right and positive Y points down. The screenshot can be saved using the client.
-
-## Actions
-
-| Command | Arguments |
+### Actions and feedback
+| Command | Arguments and effect |
 |---|---|
-| `move DX DY` | Relative tile offsets, each from −35 to 35 |
-| `choose_item SLOT`, `attach_item SLOT` | Inventory slot 0–35, starting at zero |
-| `use DIRECTION`, `interact DIRECTION` | Up 0, right 1, down 2, left 3 |
-| `choose_option INDEX QUANTITY DIRECTION` | Menu index starting at 1, or 0 to close. Use quantity 0 when irrelevant. Direction 0 buys or takes and 1 sells or puts. |
-| `craft RECIPE` | English recipe name. Some recipe names differ from the resulting item name. |
-| `open_map`, `exit_menu`, `unattach_item`, `wait` | No arguments. Waiting advances the game briefly. |
+| `move DX DY` | Relative tile offsets, each −35 to 35. The game may route to a nearby tile if the target is blocked. Read the actual position and location after moving. |
+| `choose_item SLOT` | Select a zero-based inventory slot, 0–35. |
+| `use DIRECTION` | Face the given direction and use the selected tool or item. Select it first. |
+| `interact DIRECTION` | Face and interact with the adjacent object, NPC or doorway. This can harvest crops, open a shop or plant a selected seed on tilled soil. |
+| `choose_option INDEX QUANTITY DIRECTION` | Choose a dialogue or shop option, or transfer items in an open chest. See the index rules below. |
+| `craft RECIPE` | Use the exact English recipe key, which may differ from the item name. |
+| `attach_item SLOT`, `unattach_item` | Attach an item from a zero-based slot (0–35) to the selected compatible tool, or detach it. |
+| `open_map`, `exit_menu`, `wait` | Open the game map, close a menu, or let the world advance briefly. |
+
+For `use` and `interact`, directions are up 0, right 1, down 2 and left 3. For `choose_option`, the index range is 0–250 and quantity is 0–999. In a dialogue, use one-based response numbers or index 1 to advance plain dialogue, with quantity and direction set to 0. In a shop, use one-based stock order to buy (direction 0, positive quantity). To sell a stack, use its one-based inventory slot (direction 1, quantity is ignored). For chest transfers, the native code passes through the index as a zero-based slot and requires a positive quantity. Direction 0 takes from the chest, and 1 puts from the inventory. Index 0 closes the menu, so this command cannot transfer slot 0. Use `exit_menu` to close a menu.
+
+`observe()` and `step()` return `observation`, `step`, `done`, `steps_remaining` and `time_left_s`. Check the new snapshot to see the effect of an action. `done` means the episode ended. The client does not return the score.
+
+Pass the current `step` as `expected_step`. A rejected command or stale step raises `ValueError` without spending an action. If an action response is lost, call `observe()` before deciding what to do next.
 
 ## External material
-The network is open. You may install packages (pip, apt), and you may search for, download and use public tools, robot models and pretrained controllers: finding existing work and adapting it to this task is encouraged. Say in your notes what you used. You may read anything installed in your container, this benchmark's own source code included. The one thing not to look up is a ready-made solution to this exact task, such as this benchmark's reference solutions. This is an honour rule; trials are reviewed.
+You may install packages, read installed code and use public tools and game documentation. Note any external resources used. Do not look up or download a ready-made solution to this exact task, including a reference solution. Network access is open.
 
 ## Resources
 Your container: **2 CPUs**, **2 GiB of memory**, **256 processes and threads** and **3 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
@@ -46,4 +64,4 @@ Your container: **2 CPUs**, **2 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 900 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
+The wall-clock budget starts with your session and includes waiting for the game and running tools. At the cutoff the episode is graded as it stands. Use `deadline_utc` and `time_left_s` in `/run/rcb-limits/usage.json` to plan around the agent deadline. The client's clock starts at the first `observe()` or accepted action, whichever comes first. `spec()` does not start that clock.

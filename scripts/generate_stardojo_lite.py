@@ -85,45 +85,139 @@ The separate verifier reads the simulator's sealed native task completion record
 """
 
 
-def instruction(description, limit):
-    return f"""# StarDojo-Lite
+GOAL_OVERRIDES = {
+    "craft_1_spring_seeds": "Craft Spring Seeds and have at least one in your inventory.",
+    "go_to_bed": "Go to bed and start the next in-game day.",
+    "go_to_coop": "Enter the Coop.",
+    "go_to_bus_stop": "Reach the Bus Stop.",
+    "go_to_backwoods": "Reach the Backwoods.",
+    "go_to_pierre's_general_store": "Enter Pierre's General Store.",
+    "go_to_marnie's_ranch": "Enter Marnie's Ranch.",
+    "go_to_fish_shop": "Enter the Fish Shop.",
+    "go_to_carpenter's_shop": "Enter the Carpenter's Shop.",
+    "go_to_the_mines_2nd_floor": "Reach floor 2 of the Mines.",
+    "go_to_the_mines_5th_floor_by_elevator": "Reach floor 5 of the Mines by elevator.",
+    "go_to_the_mines_10th_floor": "Reach floor 10 of the Mines.",
+    "chop_10_wood_with_axe": "Collect 10 Wood by chopping with the Axe.",
+    "chop_20_wood_with_axe": "Collect 20 Wood by chopping with the Axe.",
+    "forage_10_hay_with_scythe": "Cut grass with the Scythe and add 10 Hay to the farm's silo.",
+    "quit_1_quest": "Cancel one active quest.",
+    "take_1_quest_reward": "Claim the reward for one completed quest.",
+    "complete_1_help_wanted_quest": "Complete one Help Wanted quest.",
+    'complete_the_story_quest_"introductions"': 'Complete the story quest "Introductions".',
+    'complete_the_story_quest_"getting_started"': 'Complete the story quest "Getting Started".',
+    "clear_5_stone_with_pickaxe": "Use the Pickaxe to break rocks and collect 5 Stone.",
+    "clear_30_debris_with_scythe_and_pickaxe_and_axe": "Clear 30 pieces of debris using the Scythe, Pickaxe and Axe.",
+    "till_5_tile_with_hoe": "Till 5 soil tiles with the Hoe.",
+    "fertilize_5_dirt_with_basic_retaining_soil": "Apply Basic Retaining Soil to 5 tilled tiles.",
+    "fertilize_1_dirt_with_speed_gro": "Apply Speed-Gro to 1 tilled tile.",
+    "sow_5_dirt_with_cauliflower_seeds": "Plant Cauliflower Seeds on 5 tilled tiles.",
+    "sow_1_dirt_with_potato_seeds": "Plant Potato Seeds on 1 tilled tile.",
+    "water_5_crop_with_watering_can": "Water 5 crops with the Watering Can.",
+    "harvest_5_parsnip": "Harvest 5 Parsnips and collect them in your inventory.",
+    "cultivate_and_harvest_1_garlic": "Grow and harvest 1 Garlic, then collect it in your inventory.",
+    "pet_3_animal": "Pet 3 animals.",
+    "pet_8_animal": "Pet 8 animals.",
+    "open_1_deluxe_coop": "Open the animal door of 1 Deluxe Coop.",
+    "fill_1_pet_bowl_with_watering_can": "Fill 1 pet bowl with the Watering Can.",
+    "fill_1_feeding_bench_with_hay": "Fill 1 feeding bench with Hay.",
+    "earn_50_friendship_with_1_cat": "Reach 50 friendship points with a cat.",
+    "purchase_5_beer": "Buy 5 units of Beer and collect them in your inventory.",
+    "sell_5_parsnip_to_pierre": "Sell 5 Parsnips to Pierre.",
+    "upgrade_to_copper_pickaxe": "Upgrade your Pickaxe to a Copper Pickaxe and collect it.",
+    "break_5_geode": "Have 5 Geodes opened at the Blacksmith.",
+    "purchase_joja_membership": "Buy a Joja Membership.",
+    "purchase_minecarts_development_project": "Buy the Joja development project to repair the minecarts.",
+    "upgrade_to_large_pack": "Buy the Large Pack backpack upgrade.",
+    "upgrade_farmhouse": "Upgrade the farmhouse.",
+    "earn_100_friendship_with_elliott": "Reach 100 friendship points with Elliott.",
+    "earn_200_friendship_with_harvey": "Reach 200 friendship points with Harvey.",
+}
 
-{description}
+
+def task_goal(row, description):
+    if row["name"] in GOAL_OVERRIDES:
+        return GOAL_OVERRIDES[row["name"]]
+    terms = (row["object"], row["tool"], "Pierre")
+    for term in terms:
+        if term:
+            description = re.sub(rf"\b{re.escape(term)}\b", lambda _: term, description, flags=re.IGNORECASE)
+    if row["family"] == "combat" and row["quantity"] > 1:
+        target = f'{row["quantity"]} {row["object"]}'
+        description = description.replace(target, target + "s", 1)
+    return description
+
+
+def instruction(row, description, limit):
+    goal = task_goal(row, description)
+    title = goal.removesuffix(".")
+    if row["family"] == "crafting" and row["tool"] is None:
+        recipe = "Wild Seeds (Sp)" if row["object"] == "Spring Seeds" else row["object"]
+        mechanic = (
+            f"\nThe recipe key for this item is `{recipe}`. The recipe must be learned and its ingredients "
+            "must be in your inventory. Close any open menu before crafting, then check the resulting stack.\n"
+        )
+    else:
+        mechanic = ""
+    return f"""# StarDojo-Lite · {title}
+
+You control the player character in a Stardew Valley episode. Use the first observation to locate your character and inspect the starting area and inventory.
+
+**Task.** {goal}
 
 ## Rules
+- **Drive the game with a program.** Use the Python client below. A program can read observations and submit actions in a loop.
+- **One episode.** There is no reset or undo. The world pauses between commands. Stop submitting actions when `done` is true.
+- **Action and time limits.** You have {limit} accepted commands. A valid command consumes a step even if it has no effect in the game. Polling the current observation does not consume a step. See the separate wall-clock limit below.
+- Use the returned observations and game image. Your program decides what to inspect, print or save.
 
-Use the game client from a program in `/app`. Each accepted command uses one of {limit} actions. The world pauses between commands. This episode has no reset. The game scores 1 when its task evaluator records completion, and 0 otherwise.
+## Scoring
+You earn **1 point** if Stardew Valley's task evaluator registers completion within the episode, including on the last allowed action. A valid episode that ends without completion earns **0 points**.
 
-## Client
-
+## Client (`/app/game_client.py`)
 ```python
 from game_client import GameClient
 
 game = GameClient()
-state = game.observe()
-game.save_image(state, "/app/output/view.png")
-print(state["step"], state["observation"]["location"])
-# Syntax example. This executes one action.
-state = game.step("move 0 1", expected_step=state["step"])
-print(state["done"], state["steps_remaining"], state["time_left_s"])
+spec = game.spec()                          # interface settings and action grammar
+print(spec["action_schema"], spec["max_steps"])
+obs = game.observe()                        # current snapshot without spending an action
+if not obs["done"]:
+    view = obs["observation"]
+    print(view["location"], view["position"], view["chosen_item"])
+    game.save_image(obs, "/app/output/view.png")  # open this PNG to inspect the game screen
+
+# Replace the example with an action chosen from the observation.
+# if not obs["done"]:
+#     obs = game.step("move 0 1", expected_step=obs["step"])  # one action, one updated snapshot
+#     print(obs["step"], obs["done"], obs["steps_remaining"])
 ```
 
-Read the latest observation before continuing after a lost response. Stop when `done` is true.
+### Observations
+Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include objects, terrain, crops, exits or NPCs at that tile.
 
-## Observations
+`inventory` lists slots in order, with `Name` and `Quantity` fields. `chosen_item` gives the selected `Index` and `CurrentItem`. `current_menu` shows its `type`, with details such as `responses` for dialogue, `shopMenuData` for shops and `ItemsInChest` for chests when available. The remaining player fields include facing, health, energy, money and the in-game date and time.
 
-Each state includes a 1280 × 720 game image, player position in tiles, facing, health, energy, money, inventory, current item, date, time, active menu and nearby tiles. Tile coordinates are absolute. Positive X points right and positive Y points down. The screenshot can be saved using the client.
-
-## Actions
-
-| Command | Arguments |
+### Actions and feedback
+| Command | Arguments and effect |
 |---|---|
-| `move DX DY` | Relative tile offsets, each from −35 to 35 |
-| `choose_item SLOT`, `attach_item SLOT` | Inventory slot 0–35, starting at zero |
-| `use DIRECTION`, `interact DIRECTION` | Up 0, right 1, down 2, left 3 |
-| `choose_option INDEX QUANTITY DIRECTION` | Menu index starting at 1, or 0 to close. Use quantity 0 when irrelevant. Direction 0 buys or takes and 1 sells or puts. |
-| `craft RECIPE` | English recipe name. Some recipe names differ from the resulting item name. |
-| `open_map`, `exit_menu`, `unattach_item`, `wait` | No arguments. Waiting advances the game briefly. |
+| `move DX DY` | Relative tile offsets, each −35 to 35. The game may route to a nearby tile if the target is blocked. Read the actual position and location after moving. |
+| `choose_item SLOT` | Select a zero-based inventory slot, 0–35. |
+| `use DIRECTION` | Face the given direction and use the selected tool or item. Select it first. |
+| `interact DIRECTION` | Face and interact with the adjacent object, NPC or doorway. This can harvest crops, open a shop or plant a selected seed on tilled soil. |
+| `choose_option INDEX QUANTITY DIRECTION` | Choose a dialogue or shop option, or transfer items in an open chest. See the index rules below. |
+| `craft RECIPE` | Use the exact English recipe key, which may differ from the item name. |
+| `attach_item SLOT`, `unattach_item` | Attach an item from a zero-based slot (0–35) to the selected compatible tool, or detach it. |
+| `open_map`, `exit_menu`, `wait` | Open the game map, close a menu, or let the world advance briefly. |
+
+For `use` and `interact`, directions are up 0, right 1, down 2 and left 3. For `choose_option`, the index range is 0–250 and quantity is 0–999. In a dialogue, use one-based response numbers or index 1 to advance plain dialogue, with quantity and direction set to 0. In a shop, use one-based stock order to buy (direction 0, positive quantity). To sell a stack, use its one-based inventory slot (direction 1, quantity is ignored). For chest transfers, the native code passes through the index as a zero-based slot and requires a positive quantity. Direction 0 takes from the chest, and 1 puts from the inventory. Index 0 closes the menu, so this command cannot transfer slot 0. Use `exit_menu` to close a menu.
+{mechanic}
+`observe()` and `step()` return `observation`, `step`, `done`, `steps_remaining` and `time_left_s`. Check the new snapshot to see the effect of an action. `done` means the episode ended. The client does not return the score.
+
+Pass the current `step` as `expected_step`. A rejected command or stale step raises `ValueError` without spending an action. If an action response is lost, call `observe()` before deciding what to do next.
+
+## External material
+You may install packages, read installed code and use public tools and game documentation. Note any external resources used. Do not look up or download a ready-made solution to this exact task, including a reference solution. Network access is open.
 """
 
 
@@ -175,7 +269,7 @@ def build_task(name, env_id, row, reference):
     if oracle == "none":
         cfg = cfg.replace('oracle = "none"', 'oracle = "none"\noracle_evidence = "No reference trace is bundled for this Lite task."')
     put(folder, "task.toml", cfg)
-    put(folder, "instruction.md", instruction(description, limit))
+    put(folder, "instruction.md", instruction(row, description, limit))
     put(folder, "README.md", task_readme(name, description, row, oracle, base))
     if oracle == "full":
         put(folder, "solution/actions.json", json.dumps(ORACLES[row["name"]], indent=2) + "\n")
@@ -205,8 +299,8 @@ def main():
         build_task(name, env_id, row, reference)
         rows.append(f'[[tasks]]\nname = "{name}"\nbenchmark = "stardojo"\nfamily = "{row["family"]}"\n')
     path = ROOT / "configs/game_suites/stardojo-lite.toml"
-    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.0.0"\n'
-                    'version = "1.0.0"\ntier = "development"\n'
+    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.1.0"\n'
+                    'version = "1.1.0"\ntier = "development"\n'
                     'files_images = ["connection-files", "game-files", "stardojo-files"]\n\n' + "\n".join(rows))
     exported = ROOT / "game_first_exam/tests/benchmarks/stardojo/exported.toml"
     exported.parent.mkdir(parents=True, exist_ok=True)
