@@ -3,9 +3,9 @@ COPY test.sh instance.json /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /grade.py /tests/grade.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /tests/reducers.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /config_schema.py /tests/config_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.1@sha256:1a6b5bbb01c78c243cadb9214829cc656f7fa2663d8e8eeec39566e727c0344d /instance_schema.py /tests/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.1@sha256:1a6b5bbb01c78c243cadb9214829cc656f7fa2663d8e8eeec39566e727c0344d /metric_rules.py /tests/metric_rules.py
-COPY --from=ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.1@sha256:1a6b5bbb01c78c243cadb9214829cc656f7fa2663d8e8eeec39566e727c0344d /catalog.json /tests/catalog.json
+COPY --from=ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.2@sha256:4eff2bfb7a8805c04da425f9854e453b1f91d8e6ded87686f291c2076a38a419 /instance_schema.py /tests/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.2@sha256:4eff2bfb7a8805c04da425f9854e453b1f91d8e6ded87686f291c2076a38a419 /metric_rules.py /tests/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.2@sha256:4eff2bfb7a8805c04da425f9854e453b1f91d8e6ded87686f291c2076a38a419 /catalog.json /tests/catalog.json
 RUN chmod +x /tests/test.sh
 # resources (PROTOCOL §6) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py

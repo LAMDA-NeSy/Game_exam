@@ -40,7 +40,7 @@ Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the 
 ### Actions and feedback
 | Command | Arguments and effect |
 |---|---|
-| `move DX DY` | Relative tile offsets, each −35 to 35. The game may route to a nearby tile if the target is blocked. Read the actual position and location after moving. |
+| `move DX DY` | Relative tile offsets, each −35 to 35. Close open menus with `exit_menu` before moving. With a menu open, a move spends one step and leaves you in place. The game may route to a nearby tile if the target is blocked. Read the actual position and location after moving. |
 | `choose_item SLOT` | Select a zero-based inventory slot, 0–35. |
 | `use DIRECTION` | Face the given direction and use the selected tool or item. Select it first. |
 | `interact DIRECTION` | Face and interact with the adjacent object, NPC or doorway. This can harvest crops, open a shop or plant a selected seed on tilled soil. |

@@ -67,17 +67,21 @@ def file_hash(path):
 
 
 def native_request(port, message, timeout):
-    with socket.create_connection(("127.0.0.1", port), timeout=timeout) as conn:
-        conn.sendall(message.encode("ascii"))
-        chunks = bytearray()
-        while not chunks.endswith(b"<EOF>"):
-            data = conn.recv(65536)
-            if not data:
-                raise RuntimeError("StarDojo closed its response early")
-            chunks.extend(data)
-            if len(chunks) > 16 * 1024 * 1024:
-                raise RuntimeError("StarDojo response exceeds the frame limit")
-    return chunks[:-5].decode("ascii")
+    method = message.partition("%")[0]
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=timeout) as conn:
+            conn.sendall(message.encode("ascii"))
+            chunks = bytearray()
+            while not chunks.endswith(b"<EOF>"):
+                data = conn.recv(65536)
+                if not data:
+                    raise RuntimeError("StarDojo closed its response early")
+                chunks.extend(data)
+                if len(chunks) > 16 * 1024 * 1024:
+                    raise RuntimeError("StarDojo response exceeds the frame limit")
+        return chunks[:-5].decode("ascii")
+    except TimeoutError as exc:
+        raise TimeoutError(f"StarDojo {method} timed out") from exc
 
 
 class NativeActions(ActionProxy):
@@ -148,6 +152,10 @@ class Adapter:
         shutil.copytree(save, saves / save.name)
         output = Path(os.environ.get("STARDOJO_LOG_DIR", "/data"))
         output.mkdir(parents=True, exist_ok=True)
+        # All native log writers use the mod directory. Keep their output after episode cleanup.
+        mod_log = output.resolve() / "stardojo-mod.log"
+        mod_log.write_text("")
+        (mod / "MyModLog.txt").symlink_to(mod_log)
         self._log = (output / "stardojo-game.log").open("w+b")
         env = dict(os.environ, XDG_CONFIG_HOME=str(config), XDG_CACHE_HOME=str(work / "cache"),
                    XDG_DATA_HOME=str(work / "data"), SDL_AUDIODRIVER="dummy", ALSOFT_DRIVERS="null",
@@ -248,6 +256,9 @@ class Adapter:
             self.native._post_message(f"menu_click%{x}%{y}")
         elif name == "wait":
             time.sleep(.75)
+        elif name == "move" and menu["type"] != "No Menu":
+            # Do not try adjacent paths while an open menu blocks movement.
+            pass
         else:
             methods = {"move": self.native.move, "use": self.native.use, "interact": self.native.interact,
                        "choose_item": self.native.choose_item, "choose_option": self.native.choose_option,

@@ -68,6 +68,9 @@ namespace ActionSpace.actions
 
         public static async Task<bool> move_relative(string x, string y, Mod mod)
         {
+            if (Game1.activeClickableMenu is not null)
+                return false;
+
             var taskCompletionSource = new TaskCompletionSource<bool>();
             int xRelative = int.Parse(x);
             int yRelative = int.Parse(y);

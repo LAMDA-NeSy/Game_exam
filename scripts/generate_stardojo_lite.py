@@ -19,7 +19,7 @@ GAME = ROOT / "game_first_exam/benchmarks/stardojo"
 TASKS = ROOT / "game_first_exam/tasks"
 EXAMPLE = TASKS / "babaisai/babaisai-goto-win-i01-standard"
 IMAGE_DIR = ROOT / "game_first_exam/images/stardojo-files"
-IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.1"
+IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.2"
 OLD_IMAGE = files_image.image("babaisai-files")
 AMD64_BASE = "sha256:97983fa8cc88343512862c62307159a82261c3528dc025f79e5a3f7af43e50b4"
 BASE_INDEX = "sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db"
@@ -63,7 +63,7 @@ def image():
     oci, _ = files_image.oci("stardojo-files")
     data["image"] += "@sha256:" + hashlib.sha256(oci).hexdigest()
     manifest.write_text(json.dumps(data, indent=2) + "\n")
-    (IMAGE_DIR / "VERSION").write_text("0.2.1\n")
+    (IMAGE_DIR / "VERSION").write_text("0.2.2\n")
     return data["image"]
 
 
@@ -227,7 +227,7 @@ Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the 
 ### Actions and feedback
 | Command | Arguments and effect |
 |---|---|
-| `move DX DY` | Relative tile offsets, each −35 to 35. The game may route to a nearby tile if the target is blocked. Read the actual position and location after moving. |
+| `move DX DY` | Relative tile offsets, each −35 to 35. Close open menus with `exit_menu` before moving. With a menu open, a move spends one step and leaves you in place. The game may route to a nearby tile if the target is blocked. Read the actual position and location after moving. |
 | `choose_item SLOT` | Select a zero-based inventory slot, 0–35. |
 | `use DIRECTION` | Face the given direction and use the selected tool or item. Select it first. |
 | `interact DIRECTION` | Face and interact with the adjacent object, NPC or doorway. This can harvest crops, open a shop or plant a selected seed on tilled soil. |
@@ -284,6 +284,10 @@ def build_task(name, env_id, row, reference):
     put(folder, "tests/Dockerfile", verifier)
     put(folder, "tests/test.sh", (EXAMPLE / "tests/test.sh").read_text(), 0o755)
     cfg = (EXAMPLE / "task.toml").read_text().replace(EXAMPLE.name, name)
+    cfg = cfg.replace('  { source = "/data/replay.last.png", service = "sim" },',
+                      '  { source = "/data/replay.last.png", service = "sim" },\n'
+                      '  { source = "/data/stardojo-game.log", service = "sim" },\n'
+                      '  { source = "/data/stardojo-mod.log", service = "sim" },')
     cfg = "\n".join(line.rstrip() for line in cfg.splitlines())+"\n"
     cfg = cfg.replace('description = "Follow the existing winning rule and reach its goal object."',
                       "description = " + json.dumps(description))
@@ -325,8 +329,8 @@ def main():
         build_task(name, env_id, row, reference)
         rows.append(f'[[tasks]]\nname = "{name}"\nbenchmark = "stardojo"\nfamily = "{row["family"]}"\n')
     path = ROOT / "configs/game_suites/stardojo-lite.toml"
-    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.2.1"\n'
-                    'version = "1.2.1"\ntier = "development"\n'
+    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.2.2"\n'
+                    'version = "1.2.2"\ntier = "development"\n'
                     'files_images = ["connection-files", "game-files", "stardojo-files"]\n\n' + "\n".join(rows))
     exported = ROOT / "game_first_exam/tests/benchmarks/stardojo/exported.toml"
     exported.parent.mkdir(parents=True, exist_ok=True)
