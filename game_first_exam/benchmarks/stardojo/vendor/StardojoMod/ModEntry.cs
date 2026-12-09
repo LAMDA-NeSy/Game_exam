@@ -282,7 +282,10 @@ namespace observeSpaceTest
 //                var canExit = !usingTool && !isEating && !paused && !usingWeapon && !toolAnimation && !passingOut;
 //                var canExit = !usingTool && !isEating && !paused && !animating && !usingWeapon && !toolAnimation && !passingOut;
 
-                var canExit = !usingTool && !paused && !usingWeapon && !toolAnimation && !passingOut && !fading;
+                var canAnswerDialogue = activeClickableMenu is DialogueBox
+                    && methodName is "choose_option" or "exit_menu";
+                var canExit = !usingTool && !paused && !usingWeapon && !toolAnimation && !passingOut
+                    && (!fading || canAnswerDialogue);
 //                var canExit = !paused && !animating && !passingOut;
                 if (canExit)
                 {

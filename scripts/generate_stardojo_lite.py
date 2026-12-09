@@ -19,11 +19,22 @@ GAME = ROOT / "game_first_exam/benchmarks/stardojo"
 TASKS = ROOT / "game_first_exam/tasks"
 EXAMPLE = TASKS / "babaisai/babaisai-goto-win-i01-standard"
 IMAGE_DIR = ROOT / "game_first_exam/images/stardojo-files"
-IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.1.0"
+IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.0"
 OLD_IMAGE = files_image.image("babaisai-files")
 AMD64_BASE = "sha256:97983fa8cc88343512862c62307159a82261c3528dc025f79e5a3f7af43e50b4"
 BASE_INDEX = "sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db"
 ORACLES = {
+    "go_to_the_mines_5th_floor_by_elevator": [
+        "move 15 3", "move 2 0", "move 24 0", "move 9 -1", "move 1 0",
+        "move 25 0", "move 28 0", "move 26 -20", "move 1 -23", "move 0 -10",
+        "move 0 -2", "move 22 -6", "move 1 -2", "move 3 -10", "move 2 -11",
+        "move 7 -6", "move 4 -1", "move 1 -2", "move 0 -7", "move -1 -2",
+        "interact 0", "menu_click 651 386",
+    ],
+    "purchase_1_chicken": [
+        "interact 0", "choose_option 2 0 0", "wait", "menu_click 470 230", "wait",
+        "wait", "menu_click 600 410", "wait", "menu_click 774 385",
+    ],
     "craft_1_wood_fence": ["move 0 5", "move -2 1", *["use 2"] * 6, "move -1 0",
                           *["use 3"] * 6, "craft Wood Fence"],
     "go_to_bed": ["move 0 5", "move 0 -5", "move 0 -1", "interact 0",
@@ -44,7 +55,7 @@ def image():
     oci, _ = files_image.oci("stardojo-files")
     data["image"] += "@sha256:" + hashlib.sha256(oci).hexdigest()
     manifest.write_text(json.dumps(data, indent=2) + "\n")
-    (IMAGE_DIR / "VERSION").write_text("0.1.0\n")
+    (IMAGE_DIR / "VERSION").write_text("0.2.0\n")
     return data["image"]
 
 
@@ -129,6 +140,7 @@ GOAL_OVERRIDES = {
     "purchase_joja_membership": "Buy a Joja Membership.",
     "purchase_minecarts_development_project": "Buy the Joja development project to repair the minecarts.",
     "upgrade_to_large_pack": "Buy the Large Pack backpack upgrade.",
+    "build_1_big_coop": "Upgrade one existing Coop to a Big Coop.",
     "upgrade_farmhouse": "Upgrade the farmhouse.",
     "earn_100_friendship_with_elliott": "Reach 100 friendship points with Elliott.",
     "earn_200_friendship_with_harvey": "Reach 200 friendship points with Harvey.",
@@ -159,6 +171,8 @@ def instruction(row, description, limit):
         )
     else:
         mechanic = ""
+    if row["name"] == "build_1_big_coop":
+        mechanic = "\nRobin's order starts the upgrade. The task completes after the upgraded Coop exists on the farm.\n"
     return f"""# StarDojo-Lite · {title}
 
 You control the player character in a Stardew Valley episode. Use the first observation to locate your character and inspect the starting area and inventory.
@@ -196,7 +210,7 @@ if not obs["done"]:
 ### Observations
 Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include objects, terrain, crops, exits or NPCs at that tile.
 
-`inventory` lists slots in order, with `Name` and `Quantity` fields. `chosen_item` gives the selected `Index` and `CurrentItem`. `current_menu` shows its `type`, with details such as `responses` for dialogue, `shopMenuData` for shops and `ItemsInChest` for chests when available. The remaining player fields include facing, health, energy, money and the in-game date and time.
+`inventory` lists slots in order, with `name` and `quantity` fields. `chosen_item` gives the selected `index` and `currentitem`. `current_menu` shows its `type`, with details such as `responses` for dialogue, `shopmenudata` for shops and `itemsinchest` for chests when available. The remaining player fields include facing, health, energy, money and the in-game date and time.
 
 ### Actions and feedback
 | Command | Arguments and effect |
@@ -206,7 +220,7 @@ Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the 
 | `use DIRECTION` | Face the given direction and use the selected tool or item. Select it first. |
 | `interact DIRECTION` | Face and interact with the adjacent object, NPC or doorway. This can harvest crops, open a shop or plant a selected seed on tilled soil. |
 | `choose_option INDEX QUANTITY DIRECTION` | Choose a dialogue or shop option, or transfer items in an open chest. See the index rules below. |
-| `craft RECIPE` | Use the exact English recipe key, which may differ from the item name. |
+| `menu_click X Y` | Click a visible control in the mine elevator, livestock purchase or carpenter menu. Use screenshot pixel coordinates from the top-left, X 0–1279 and Y 0–719. |\n| `craft RECIPE` | Use the exact English recipe key, which may differ from the item name. |
 | `attach_item SLOT`, `unattach_item` | Attach an item from a zero-based slot (0–35) to the selected compatible tool, or detach it. |
 | `open_map`, `exit_menu`, `wait` | Open the game map, close a menu, or let the world advance briefly. |
 
@@ -299,8 +313,8 @@ def main():
         build_task(name, env_id, row, reference)
         rows.append(f'[[tasks]]\nname = "{name}"\nbenchmark = "stardojo"\nfamily = "{row["family"]}"\n')
     path = ROOT / "configs/game_suites/stardojo-lite.toml"
-    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.1.0"\n'
-                    'version = "1.1.0"\ntier = "development"\n'
+    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.2.0"\n'
+                    'version = "1.2.0"\ntier = "development"\n'
                     'files_images = ["connection-files", "game-files", "stardojo-files"]\n\n' + "\n".join(rows))
     exported = ROOT / "game_first_exam/tests/benchmarks/stardojo/exported.toml"
     exported.parent.mkdir(parents=True, exist_ok=True)

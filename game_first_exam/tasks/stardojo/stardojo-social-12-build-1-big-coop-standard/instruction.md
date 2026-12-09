@@ -1,8 +1,8 @@
-# StarDojo-Lite · Build 1 Big Coop
+# StarDojo-Lite · Upgrade one existing Coop to a Big Coop
 
 You control the player character in a Stardew Valley episode. Use the first observation to locate your character and inspect the starting area and inventory.
 
-**Task.** Build 1 Big Coop.
+**Task.** Upgrade one existing Coop to a Big Coop.
 
 ## Rules
 - **Drive the game with a program.** Use the Python client below. A program can read observations and submit actions in a loop.
@@ -35,7 +35,7 @@ if not obs["done"]:
 ### Observations
 Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include objects, terrain, crops, exits or NPCs at that tile.
 
-`inventory` lists slots in order, with `Name` and `Quantity` fields. `chosen_item` gives the selected `Index` and `CurrentItem`. `current_menu` shows its `type`, with details such as `responses` for dialogue, `shopMenuData` for shops and `ItemsInChest` for chests when available. The remaining player fields include facing, health, energy, money and the in-game date and time.
+`inventory` lists slots in order, with `name` and `quantity` fields. `chosen_item` gives the selected `index` and `currentitem`. `current_menu` shows its `type`, with details such as `responses` for dialogue, `shopmenudata` for shops and `itemsinchest` for chests when available. The remaining player fields include facing, health, energy, money and the in-game date and time.
 
 ### Actions and feedback
 | Command | Arguments and effect |
@@ -45,11 +45,14 @@ Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the 
 | `use DIRECTION` | Face the given direction and use the selected tool or item. Select it first. |
 | `interact DIRECTION` | Face and interact with the adjacent object, NPC or doorway. This can harvest crops, open a shop or plant a selected seed on tilled soil. |
 | `choose_option INDEX QUANTITY DIRECTION` | Choose a dialogue or shop option, or transfer items in an open chest. See the index rules below. |
+| `menu_click X Y` | Click a visible control in the mine elevator, livestock purchase or carpenter menu. Use screenshot pixel coordinates from the top-left, X 0–1279 and Y 0–719. |
 | `craft RECIPE` | Use the exact English recipe key, which may differ from the item name. |
 | `attach_item SLOT`, `unattach_item` | Attach an item from a zero-based slot (0–35) to the selected compatible tool, or detach it. |
 | `open_map`, `exit_menu`, `wait` | Open the game map, close a menu, or let the world advance briefly. |
 
 For `use` and `interact`, directions are up 0, right 1, down 2 and left 3. For `choose_option`, the index range is 0–250 and quantity is 0–999. In a dialogue, use one-based response numbers or index 1 to advance plain dialogue, with quantity and direction set to 0. In a shop, use one-based stock order to buy (direction 0, positive quantity). To sell a stack, use its one-based inventory slot (direction 1, quantity is ignored). For chest transfers, the native code passes through the index as a zero-based slot and requires a positive quantity. Direction 0 takes from the chest, and 1 puts from the inventory. Index 0 closes the menu, so this command cannot transfer slot 0. Use `exit_menu` to close a menu.
+
+Robin's order starts the upgrade. The task completes after the upgraded Coop exists on the farm.
 
 `observe()` and `step()` return `observation`, `step`, `done`, `steps_remaining` and `time_left_s`. Check the new snapshot to see the effect of an action. `done` means the episode ended. The client does not return the score.
 

@@ -2938,6 +2938,10 @@ namespace ActionSpace.actions
                     shopMenuData = shopMenuData
                 };
             }
+            else if (menu is MineElevatorMenu)
+            {
+                return new CurrentMenuData { type = "MineElevatorMenu" };
+            }
             else if (menu is PurchaseAnimalsMenu animalsMenu)
             {
                 List<SaleItemInfo> animals = new List<SaleItemInfo>();
@@ -2953,6 +2957,7 @@ namespace ActionSpace.actions
                 return new CurrentMenuData
                 {
                     type = "PurchaseAnimalsMenu",
+                    message = animalsMenu.namingAnimal ? "Name animal" : animalsMenu.onFarm ? "Choose animal home" : null,
                     animalsMenuData = animals
                 };
             }
@@ -2990,7 +2995,7 @@ namespace ActionSpace.actions
                 return new CurrentMenuData
                 {
                     type = "CarpenterMenu",
-                    bluePrints = carpenterMenu.Blueprints.ToString()
+                    message = carpenterMenu.onFarm ? "Choose building or placement tile" : null
                 };
             }
             else if (menu is ItemGrabMenu itemGrabMenu)

@@ -2,6 +2,7 @@
 using StardewModdingAPI;
 using StardewValley;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using StardewValley.Menus;
 using System.Text;
 using System.Threading.Tasks;
@@ -131,6 +132,18 @@ namespace ActionSpace.actions
             {
                 return;
             }
+            var player = Game1.player;
+            var location = player.currentLocation;
+            var tile = player.GetGrabTile();
+            var target = new Location((int)tile.X, (int)tile.Y);
+            if (location.Name == "Mine"
+                && location.map.GetLayer("Buildings").PickTile(new Location(target.X * Game1.tileSize, target.Y * Game1.tileSize), Game1.viewport.Size)
+                    ?.Properties.TryGetValue("Action", out var action) == true
+                && action.ToString() == "MineElevator")
+            {
+                location.checkAction(target, Game1.viewport, player);
+                return;
+            }
             Actions.interact(mod);
         }
 
@@ -185,6 +198,43 @@ namespace ActionSpace.actions
             else
             {
                 Actions.exit_menu();
+            }
+        }
+
+        // Forward visible menu input to Stardew Valley's own handlers.
+        public static void menu_click(string x, string y, Mod mod)
+        {
+            var menu = Game1.activeClickableMenu;
+            if (menu is not (MineElevatorMenu or PurchaseAnimalsMenu or CarpenterMenu))
+                return;
+
+            if (!int.TryParse(x, out int px) || !int.TryParse(y, out int py)
+                || px < 0 || py < 0
+                || px >= Game1.graphics.GraphicsDevice.PresentationParameters.BackBufferWidth
+                || py >= Game1.graphics.GraphicsDevice.PresentationParameters.BackBufferHeight)
+                return;
+
+            var point = new Vector2(px, py) / Game1.options.uiScale;
+            // Carpenter placement uses the world-space old/current mouse state as well as the UI click.
+            var oldMouse = Game1.oldMouseState;
+            var mouseField = mod.Helper.Reflection.GetField<MouseState>(
+                Game1.input, "_currentMouseState");
+            var currentMouse = mouseField.GetValue();
+            var clickedMouse = new MouseState(px, py,
+                currentMouse.ScrollWheelValue, currentMouse.LeftButton, currentMouse.MiddleButton,
+                currentMouse.RightButton, currentMouse.XButton1, currentMouse.XButton2);
+            Game1.oldMouseState = clickedMouse;
+            mouseField.SetValue(clickedMouse);
+            Game1.PushUIMode();
+            try
+            {
+                menu.receiveLeftClick((int)point.X, (int)point.Y, true);
+            }
+            finally
+            {
+                Game1.PopUIMode();
+                Game1.oldMouseState = oldMouse;
+                mouseField.SetValue(currentMouse);
             }
         }
 

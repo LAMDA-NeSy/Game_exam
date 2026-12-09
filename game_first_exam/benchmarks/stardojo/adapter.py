@@ -48,7 +48,9 @@ QUANTITY = r"(?:[0-9]|[1-9][0-9]{1,2})"
 ACTION_PATTERN = (
     rf"(?:move {OFFSET} {OFFSET}|use [0-3]|interact [0-3]|choose_item {SLOT}|"
     rf"choose_option {OPTION} {QUANTITY} [01]|attach_item {SLOT}|unattach_item|"
-    rf"open_map|exit_menu|wait|craft {RECIPE})"
+    rf"open_map|exit_menu|wait|craft {RECIPE}|"
+    r"menu_click (?:0|[1-9][0-9]{0,2}|1[01][0-9]{2}|12[0-7][0-9]) "
+    r"(?:0|[1-9][0-9]?|[1-6][0-9]{2}|7[01][0-9]))"
 )
 ASSET_HASHES = {
     "Stardew Valley.dll": "f3e97f01d3fd2b1e6094fc8d2b59950aa6cb9d6cd1bf1b39d72d58edda8aad12",
@@ -240,6 +242,9 @@ class Adapter:
             time.sleep(.45)
         if name == "craft":
             self.native._post_message(f"craft%{args}")
+        elif name == "menu_click":
+            x, y = args.split()
+            self.native._post_message(f"menu_click%{x}%{y}")
         elif name == "wait":
             time.sleep(.75)
         else:
@@ -249,7 +254,10 @@ class Adapter:
                        "open_map": self.native.open_map, "exit_menu": self.native.exit_menu}
             methods[name](*map(int, args.split()))
         if sleep:
-            self._settle_day(day)
+            self._settle_transition(("day", "season"), day)
+        elif name == "menu_click" and menu["type"] == "MineElevatorMenu":
+            self._settle_transition(("location", "position"),
+                                    (self._raw["location"], self._raw["position"]))
         else:
             time.sleep(.25)
         self.native.pause_game()
@@ -270,16 +278,16 @@ class Adapter:
                     raise
                 time.sleep(.25)
 
-    def _settle_day(self, previous):
+    def _settle_transition(self, fields, previous):
         for _ in range(16):
             time.sleep(.4)
             try:
                 self._capture()
             except (json.JSONDecodeError, KeyError, ValueError):
                 continue
-            if (self._raw["day"], self._raw["season"]) != previous:
+            if tuple(self._raw[field] for field in fields) != previous:
                 return
-        # The dialogue can be dismissed without sleeping. The next observation will show it.
+        # A cancelled selection or a click outside a floor button can leave the state unchanged.
 
     def frame(self):
         return self._frame

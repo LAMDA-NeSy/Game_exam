@@ -20,8 +20,7 @@ robot = "game-agent"
 family = "exploration"
 dynamics = "static"
 protocol = "game-standard/2.2"
-oracle = "none"
-oracle_evidence = "No reference trace is bundled for this Lite task."
+oracle = "full"
 instance_seed = 0
 expert_time_estimate_hours = 0.5
 
