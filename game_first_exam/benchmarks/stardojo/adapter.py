@@ -149,7 +149,7 @@ class Adapter:
         self._log = (output / "stardojo-game.log").open("w+b")
         env = dict(os.environ, XDG_CONFIG_HOME=str(config), XDG_CACHE_HOME=str(work / "cache"),
                    XDG_DATA_HOME=str(work / "data"), SDL_AUDIODRIVER="dummy", ALSOFT_DRIVERS="null",
-                   LIBGL_ALWAYS_SOFTWARE="1")
+                   LIBGL_ALWAYS_SOFTWARE="1", STARDOJO_MMAP_DIR=str(work))
         # Copy the apphost so it resolves dependencies and shared memory in the episode directory.
         launcher = game / "StardewModdingAPI"
         launcher.unlink()

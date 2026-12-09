@@ -81,7 +81,9 @@ namespace observeSpaceTest
                 }
             }
 
-            mmapFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, $"shared_memory_{port}.bin");
+            var mmapDirectory = Environment.GetEnvironmentVariable("STARDOJO_MMAP_DIR")
+                ?? AppDomain.CurrentDomain.BaseDirectory;
+            mmapFilePath = Path.Combine(mmapDirectory, $"shared_memory_{port}.bin");
 
             Task.Run(() => StartServer(port));
 
