@@ -1,8 +1,8 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.0@sha256:c562028fb4a5e76f13eab708b6ef5ef6a981c41b3c8b14d2a0941b99007ebed6",
+  "image": "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.1@sha256:1a6b5bbb01c78c243cadb9214829cc656f7fa2663d8e8eeec39566e727c0344d",
   "source": "game_first_exam/benchmarks/stardojo",
   "files": {
-    "adapter.py": "0ef1110b38c6b6bdf3c88622e8c1f9f9a0a674040b508acbb37db60428153aaf",
+    "adapter.py": "126d2d79e25a84f40e72623f3b9d1bcd8252a75cdb1b0d271a24fb3665b3b0da",
     "catalog.json": "3b4d65d67219a0378c83025596d8e5b8a5419a800cd6d7ec0abe8e9660ab5ed8",
     "instance_schema.py": "73140eae52048b43ecf0f1cf58cd390b17dc061e6d410169c7c2ae49262f9299",
     "metric_rules.py": "6a4b74040a5e187d86b9b065266f499adff64d146b92ad0e3a322accd8344c90",

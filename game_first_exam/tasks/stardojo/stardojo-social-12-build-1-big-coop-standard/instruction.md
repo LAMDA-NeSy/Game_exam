@@ -52,7 +52,7 @@ Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the 
 
 For `use` and `interact`, directions are up 0, right 1, down 2 and left 3. For `choose_option`, the index range is 0–250 and quantity is 0–999. In a dialogue, use one-based response numbers or index 1 to advance plain dialogue, with quantity and direction set to 0. In a shop, use one-based stock order to buy (direction 0, positive quantity). To sell a stack, use its one-based inventory slot (direction 1, quantity is ignored). For chest transfers, the native code passes through the index as a zero-based slot and requires a positive quantity. Direction 0 takes from the chest, and 1 puts from the inventory. Index 0 closes the menu, so this command cannot transfer slot 0. Use `exit_menu` to close a menu.
 
-Robin's order starts the upgrade. The task completes after the upgraded Coop exists on the farm.
+Order the Big Coop upgrade from Robin's farm buildings menu, then select your existing Coop in the farm view. The upgrade takes two in-game nights. The task completes once the upgraded Coop exists on the farm.
 
 `observe()` and `step()` return `observation`, `step`, `done`, `steps_remaining` and `time_left_s`. Check the new snapshot to see the effect of an action. `done` means the episode ended. The client does not return the score.
 

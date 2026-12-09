@@ -239,7 +239,8 @@ class Adapter:
         day = self._raw["day"], self._raw["season"]
         self.native.resume_game()
         if name == "choose_option":
-            time.sleep(.45)
+            # A bed prompt is observable while its opening animation still blocks input.
+            time.sleep(1.45 if sleep else .45)
         if name == "craft":
             self.native._post_message(f"craft%{args}")
         elif name == "menu_click":

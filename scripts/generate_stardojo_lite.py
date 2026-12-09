@@ -19,7 +19,7 @@ GAME = ROOT / "game_first_exam/benchmarks/stardojo"
 TASKS = ROOT / "game_first_exam/tasks"
 EXAMPLE = TASKS / "babaisai/babaisai-goto-win-i01-standard"
 IMAGE_DIR = ROOT / "game_first_exam/images/stardojo-files"
-IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.0"
+IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.1"
 OLD_IMAGE = files_image.image("babaisai-files")
 AMD64_BASE = "sha256:97983fa8cc88343512862c62307159a82261c3528dc025f79e5a3f7af43e50b4"
 BASE_INDEX = "sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db"
@@ -34,6 +34,14 @@ ORACLES = {
     "purchase_1_chicken": [
         "interact 0", "choose_option 2 0 0", "wait", "menu_click 470 230", "wait",
         "wait", "menu_click 600 410", "wait", "menu_click 774 385",
+    ],
+    "build_1_big_coop": [
+        "interact 0", "choose_option 3 0 0", "menu_click 265 640", "menu_click 265 640",
+        "menu_click 910 650", "wait", "wait", "menu_click 131 365", "wait", "wait",
+        "choose_option 1 0 0", "choose_option 1 0 0", "move -2 5", "move -9 -11", "move -4 0",
+        "move -35 11", "move 1 15", "move 1 9", "choose_item 4", "use 3", "move -1 1",
+        "move 24 5", "interact 0", "move 0 -1", "move 7 -1", "choose_option 1 0 0", "move -1 0",
+        "move 2 0", "choose_option 1 0 0",
     ],
     "craft_1_wood_fence": ["move 0 5", "move -2 1", *["use 2"] * 6, "move -1 0",
                           *["use 3"] * 6, "craft Wood Fence"],
@@ -55,7 +63,7 @@ def image():
     oci, _ = files_image.oci("stardojo-files")
     data["image"] += "@sha256:" + hashlib.sha256(oci).hexdigest()
     manifest.write_text(json.dumps(data, indent=2) + "\n")
-    (IMAGE_DIR / "VERSION").write_text("0.2.0\n")
+    (IMAGE_DIR / "VERSION").write_text("0.2.1\n")
     return data["image"]
 
 
@@ -172,7 +180,11 @@ def instruction(row, description, limit):
     else:
         mechanic = ""
     if row["name"] == "build_1_big_coop":
-        mechanic = "\nRobin's order starts the upgrade. The task completes after the upgraded Coop exists on the farm.\n"
+        mechanic = (
+            "\nOrder the Big Coop upgrade from Robin's farm buildings menu, then select your existing Coop "
+            "in the farm view. The upgrade takes two in-game nights. The task completes once the upgraded "
+            "Coop exists on the farm.\n"
+        )
     return f"""# StarDojo-Lite · {title}
 
 You control the player character in a Stardew Valley episode. Use the first observation to locate your character and inspect the starting area and inventory.
@@ -313,8 +325,8 @@ def main():
         build_task(name, env_id, row, reference)
         rows.append(f'[[tasks]]\nname = "{name}"\nbenchmark = "stardojo"\nfamily = "{row["family"]}"\n')
     path = ROOT / "configs/game_suites/stardojo-lite.toml"
-    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.2.0"\n'
-                    'version = "1.2.0"\ntier = "development"\n'
+    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.2.1"\n'
+                    'version = "1.2.1"\ntier = "development"\n'
                     'files_images = ["connection-files", "game-files", "stardojo-files"]\n\n' + "\n".join(rows))
     exported = ROOT / "game_first_exam/tests/benchmarks/stardojo/exported.toml"
     exported.parent.mkdir(parents=True, exist_ok=True)
