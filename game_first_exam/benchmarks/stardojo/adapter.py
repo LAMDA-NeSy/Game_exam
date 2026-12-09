@@ -204,8 +204,11 @@ class Adapter:
 
     def _capture(self):
         obs = json.loads(self.native.observe())
+        screenshot = obs["ScreenShot"]
+        if not isinstance(screenshot, str) or not screenshot:
+            raise ValueError("StarDojo has not captured a frame yet")
         shape = obs["MetaData"]["ViewportSize"]
-        frame = np.frombuffer(base64.b64decode(obs["ScreenShot"]), dtype=np.uint8).reshape(shape[1], shape[0], 4)
+        frame = np.frombuffer(base64.b64decode(screenshot), dtype=np.uint8).reshape(shape[1], shape[0], 4)
         self._frame = np.ascontiguousarray(frame[:, :, :3])
         obs["ScreenShot"] = frame
         position = obs["Player"]["Position"]
