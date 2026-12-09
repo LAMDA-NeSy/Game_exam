@@ -1,6 +1,6 @@
 schema_version = "game-suite/2.1"
-name = "stardojo-lite-v1.2.3"
-version = "1.2.3"
+name = "stardojo-lite-v1.2.4"
+version = "1.2.4"
 tier = "development"
 files_images = ["connection-files", "game-files", "stardojo-files"]
 

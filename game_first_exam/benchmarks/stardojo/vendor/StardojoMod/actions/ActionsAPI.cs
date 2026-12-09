@@ -419,6 +419,41 @@ namespace ActionSpace.actions
             return false;
         }
 
+        public static Task<string> pause_after_warp(Mod mod)
+        {
+            if (Game1.locationRequest is null || !Game1.fadeToBlack)
+            {
+                pause(mod);
+                return Task.FromResult("Paused");
+            }
+
+            var result = new TaskCompletionSource<string>();
+            var deadline = Environment.TickCount64 + 5000;
+            void WaitForWarp(object? sender, UpdateTickedEventArgs e)
+            {
+                var request = Game1.locationRequest;
+                if (request is not null && Game1.fadeToBlack && Environment.TickCount64 < deadline)
+                    return;
+
+                mod.Helper.Events.GameLoop.UpdateTicked -= WaitForWarp;
+                if (request is not null && Game1.fadeToBlack)
+                {
+                    var blocked = $"warp from {Game1.currentLocation.Name} to {request.Name} "
+                        + $"still pending (alpha={Game1.fadeToBlackAlpha:F2}, dialogue={Game1.dialogueUp}, messagePause={Game1.messagePause})";
+                    LogToFile(blocked, mod);
+                    result.TrySetResult($"NotReady: {blocked}");
+                    return;
+                }
+
+                pause(mod);
+                LogToFile($"Native warp settled before pause at {Game1.currentLocation.Name}.", mod);
+                result.TrySetResult("Paused");
+            }
+
+            mod.Helper.Events.GameLoop.UpdateTicked += WaitForWarp;
+            return result.Task;
+        }
+
         public static void pause(Mod mod)
         {
             Game1.paused = true;

@@ -196,7 +196,7 @@ class Adapter:
         for command in task["init_commands"] or ():
             initialize(self.setup, command)
             time.sleep(1)
-        self.native.pause_game()
+        self.native._post_message("pause_after_warp")
         self._capture_stable()
         self.task.evaluate(self._raw, self.setup)
         self._fingerprint = initial_binding(task)
@@ -283,7 +283,7 @@ class Adapter:
                                     (self._raw["location"], self._raw["position"]))
         else:
             time.sleep(.25)
-        self.native.pause_game()
+        self.native._post_message("pause_after_warp")
         self._capture_stable()
         self.steps += 1
         self.verdict = self.task.evaluate(self._raw, self.setup)

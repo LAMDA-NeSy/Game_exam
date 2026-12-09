@@ -1857,6 +1857,15 @@ namespace ActionSpace.actions
                     position = player.Position;
                     lastProgress = now;
                 }
+                // The engine stops walking at a doorway while the native warp is pending.
+                // Give its Warped event the remainder of the original move budget.
+                if (Game1.locationRequest is not null && Game1.fadeToBlack)
+                {
+                    if (now - started >= 25000)
+                        Finish("Path wait ended during a native warp.");
+                    return;
+                }
+
                 // A lost controller or a stalled path must release the command on the game thread.
                 // Leave room within the upstream 30-second move socket deadline.
                 if (!ReferenceEquals(player.controller, pathFinder) || now - lastProgress >= 6000

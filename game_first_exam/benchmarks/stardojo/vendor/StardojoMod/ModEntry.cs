@@ -255,7 +255,7 @@ namespace observeSpaceTest
 
         private async Task<string?> waitForReady(string methodName)
         {
-            if (methodName == "resume" || methodName == "pause" || methodName == "observe" || methodName == "get_surroundings" || methodName == "load_game_record" || methodName == "observe_v2" || methodName == "get_monster_kills")
+            if (methodName == "resume" || methodName == "pause" || methodName == "pause_after_warp" || methodName == "observe" || methodName == "get_surroundings" || methodName == "load_game_record" || methodName == "observe_v2" || methodName == "get_monster_kills")
             {
                 return null;
             }

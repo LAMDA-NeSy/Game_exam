@@ -34,4 +34,6 @@ Suite version 1.2.2 makes a relative move return immediately when a menu is open
 
 Suite version 1.2.3 restores the upstream 30-second native socket limit for moves and observations. The standard client allows 45 seconds for a request to cover the native reply and the subsequent snapshot. It uses the upstream pathfinder and adjacent-tile fallback. A stalled route stops at the actual position, and the command ends. An action blocked by a prolonged game transition leaves an environment error with the blocking state in the simulator log.
 
+Suite version 1.2.4 lets a native location transition finish before cancelling a movement at a doorway or pausing for the next observation. A warp that remains pending at the end of the bounded wait is recorded as an environment error with its native fade state. The game performs the original location change.
+
 Sources are pinned in [vendor/SOURCE.json](../../benchmarks/stardojo/vendor/SOURCE.json). See also the [framework](../../../docs/game_framework.md).
