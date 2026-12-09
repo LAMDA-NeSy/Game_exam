@@ -151,6 +151,9 @@ def build_task(name, env_id, row, reference):
     put(folder, "environment/docker-compose.yaml", compose)
     sim = (EXAMPLE / "environment/sim/Dockerfile").read_text().replace(OLD_IMAGE, reference).replace(BASE_INDEX, AMD64_BASE)
     sim = sim.replace("SDL_VIDEODRIVER=dummy", "SDL_VIDEODRIVER=x11")
+    # Native runtimes can size thread pools from host CPUs instead of the sim's CPU quota.
+    sim = sim.replace("SDL_AUDIODRIVER=dummy", "SDL_AUDIODRIVER=dummy DOTNET_PROCESSOR_COUNT=3 "
+                      "LP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1")
     sim = sim.replace("libgl1 libglib2.0-0", "xvfb xauth libgl1 libgl1-mesa-dri libglib2.0-0 libopenal1 libasound2 "
                       "libx11-6 libxcursor1 libxi6 libxrandr2 libsdl2-2.0-0 libicu72")
     sim = sim.replace("COPY instance.json /srv/instance.json",
