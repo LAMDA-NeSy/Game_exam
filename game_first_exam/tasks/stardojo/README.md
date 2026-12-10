@@ -18,7 +18,7 @@ Each task's [suite entry](../../../configs/game_suites/stardojo-lite.toml) point
 
 The simple average across the 100 tasks is the pass rate. GameRecords also reports the framework's complete family macro score, the unweighted mean of the success rates for combat (12 tasks), crafting (14), exploration (28), farming (21) and social (25). A complete suite score requires a valid result for every task.
 
-The agent has one episode with no reset. Each accepted public command uses one action even if the game does not change. Reading an observation or the spec is free of action cost. The game pauses between commands. The 900-second Harbor limit includes startup, planning and tool execution. The simulator exposes a separate countdown from the first observation or accepted action. Its `time_left_s` can therefore differ from the agent deadline.
+The agent has one episode with no reset. Each accepted public command uses one action even if the game does not change. Reading an observation or the spec is free of action cost. The game pauses between commands. Harbor waits for the simulator to start before the agent runs. The 900-second agent limit includes planning, tool execution and any waiting during that session. The simulator exposes a separate countdown from the first observation or accepted action. Its `time_left_s` can therefore differ from the agent deadline.
 
 ## Prepare licensed assets
 
