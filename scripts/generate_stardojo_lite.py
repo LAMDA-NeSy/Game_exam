@@ -9,6 +9,7 @@ import sys
 
 import files_image
 import task_conventions as tc
+from set_agent_egress import HOSTS
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "game_first_exam/runtime"))
@@ -19,7 +20,7 @@ GAME = ROOT / "game_first_exam/benchmarks/stardojo"
 TASKS = ROOT / "game_first_exam/tasks"
 EXAMPLE = TASKS / "babaisai/babaisai-goto-win-i01-standard"
 IMAGE_DIR = ROOT / "game_first_exam/images/stardojo-files"
-IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.5"
+IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.6"
 OLD_IMAGE = files_image.image("babaisai-files")
 AMD64_BASE = "sha256:97983fa8cc88343512862c62307159a82261c3528dc025f79e5a3f7af43e50b4"
 BASE_INDEX = "sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db"
@@ -45,10 +46,6 @@ ORACLES = {
     ],
     "craft_1_wood_fence": ["move 0 5", "move -2 1", *["use 2"] * 6, "move -1 0",
                           *["use 3"] * 6, "craft Wood Fence"],
-    "produce_1_copper_bar_with_furnace": "Use a Furnace to smelt and collect 1 Copper Bar.",
-    "produce_1_refined_quartz_with_furnace": "Use a Furnace to smelt and collect 1 Refined Quartz.",
-    "cook_1_fried_egg_with_stove": "Use the kitchen stove to cook 1 Fried Egg and collect it in your inventory.",
-    "cook_1_salad_with_cookout_kit": "Use a Cookout Kit to cook 1 Salad and collect it in your inventory.",
     "go_to_bed": ["move 0 5", "move 0 -5", "move 0 -1", "interact 0",
                   "move 0 -2", "move 6 0", "move 1 0", "wait", "choose_option 1 0 0"],
 }
@@ -67,7 +64,7 @@ def image():
     oci, _ = files_image.oci("stardojo-files")
     data["image"] += "@sha256:" + hashlib.sha256(oci).hexdigest()
     manifest.write_text(json.dumps(data, indent=2) + "\n")
-    (IMAGE_DIR / "VERSION").write_text("0.2.5\n")
+    (IMAGE_DIR / "VERSION").write_text("0.2.6\n")
     return data["image"]
 
 
@@ -109,6 +106,10 @@ The separate verifier awards 1 for native completion and 0 for a valid unfinishe
 
 
 GOAL_OVERRIDES = {
+    "produce_1_copper_bar_with_furnace": "Use a Furnace to smelt and collect 1 Copper Bar.",
+    "produce_1_refined_quartz_with_furnace": "Use a Furnace to smelt and collect 1 Refined Quartz.",
+    "cook_1_fried_egg_with_stove": "Use the kitchen stove to cook 1 Fried Egg and collect it in your inventory.",
+    "cook_1_salad_with_cookout_kit": "Use a Cookout Kit to cook 1 Salad and collect it in your inventory.",
     "craft_1_spring_seeds": "Craft Spring Seeds and have at least one in your inventory.",
     "go_to_bed": "Go to bed and start the next in-game day.",
     "go_to_coop": "Enter the Coop.",
@@ -225,7 +226,7 @@ You control the player character in a Stardew Valley episode. Use the first obse
 - **Drive the game with a program.** Use the Python client below. A program can read observations and submit actions in a loop.
 - **One episode.** There is no reset or undo. The world pauses between commands. Stop submitting actions when `done` is true.
 - **Action and time limits.** You have {limit} accepted commands. A valid command consumes a step even if it has no effect in the game. Polling the current observation does not consume a step. See the separate wall-clock limit below.
-- **Use the public observations.** Your program decides what to inspect, print or save from the client responses.
+- **Use the public game client.** Base your play on the game's public observations and commands. Your program decides what to inspect, print or save from the client responses.
 - The live game determines the score. No submission file is required.
 
 ## Scoring
@@ -251,9 +252,9 @@ if not obs["done"]:
 ```
 
 ### Observations
-Each snapshot contains one 1280 × 720 game frame in `observation["image_png_base64"]`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include objects, terrain, crops, exits or NPCs at that tile.
+Each snapshot contains one 1280 × 720 game frame in `observation["image_png_base64"]`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include object, terrain, building, crop, debris, furniture or NPC labels. Use the game screen to inspect doors, the map, and menus.
 
-`inventory` lists slots in order, with keys `Name` and `Quantity` (capitalized). Empty slots have null values. `chosen_item` gives the selected `index` and `currentitem`. `current_menu` shows its `type`, with `dialogues` and `responses` for dialogue, `shopmenudata` for normal shops, `animalsmenudata` for animal purchases and `itemsinchest` for chests when available. `health`, `energy` and `money` are numeric strings. `facing_direction`, `day`, `season` and `time` are strings. In-game `time` uses HHMM (for example, `"600"` means 06:00).
+`inventory` lists slots in order, with keys `Name` and `Quantity` (capitalized). Empty slots have null values. `chosen_item` gives the selected `index` and `currentitem`. `current_menu` shows its `type`, with `dialogues` and ordered `responses` (each with `responseText`) for dialogue, `shopmenudata` for normal shops, `animalsmenudata` for animal purchases and `itemsinchest` for chests when available. `health`, `energy` and `money` are numeric strings. `facing_direction`, `day`, `season` and `time` are strings. In-game `time` uses HHMM (for example, `"600"` means 06:00).
 
 ### Actions and feedback
 | Command | Arguments and effect |
@@ -273,8 +274,6 @@ For `use` and `interact`, directions are up 0, right 1, down 2 and left 3. For `
 
 Pass the current `step` as `expected_step`. A rejected command or stale step raises `ValueError` without spending an action. If an action response is lost, call `observe()` before deciding what to do next.
 
-## External material
-You may install packages, read installed code and use public tools and game documentation. Note any external resources used. Do not look up or download a ready-made solution to this exact task, including a reference solution. Network access is open.
 """
 
 
@@ -288,7 +287,7 @@ def build_task(name, env_id, row, reference):
         "benchmark": "stardojo", "env_id": env_id, "family": row["family"], "seed": 0,
         "initial_state_sha256": schema.initial_binding(row), "engine_commit": schema.ENGINE_COMMIT,
         "engine_versions": schema.VERSIONS, "max_steps": limit, "difficulty": row["difficulty"],
-        "capabilities": schema.CAPABILITIES, "observation_profile": "local-rgb-v1", "metric_spec": schema.METRIC_SPEC,
+        "capabilities": schema.CAPABILITIES, "observation_profile": schema.OBSERVATION_PROFILE, "metric_spec": schema.METRIC_SPEC,
     }
     payload = json.dumps(instance, indent=2) + "\n"
     for file in ("environment/sim/instance.json", "tests/instance.json"):
@@ -337,6 +336,15 @@ def build_task(name, env_id, row, reference):
     cfg = cfg.replace('family = "goto-win"', f'family = "{row["family"]}"')
     oracle = "full" if row["name"] in ORACLES else "none"
     cfg = cfg.replace('oracle = "full"', f'oracle = "{oracle}"').replace("2117382936", "0").replace("600.0", "900.0")
+    cfg = cfg.replace('network_mode = "public"',
+                      'network_mode = "allowlist"\nallowed_hosts = ' + json.dumps(HOSTS))
+    cfg = cfg.replace("[environment]\n",
+                      '[environment]\nnetwork_mode = "allowlist"\nallowed_hosts = '
+                      + json.dumps(HOSTS) + "\n", 1)
+    cfg = cfg.replace("[verifier]\n",
+                      '[metadata.honour]\nstricter = "Use only the public game client to operate or inspect the session. '
+                      'Do not access saves, native simulator controls, task setup, evaluator internals, reference traces, '
+                      'prior runs or another agent’s episode."\n\n[verifier]\n', 1)
     if oracle == "none":
         cfg = cfg.replace('oracle = "none"', 'oracle = "none"\noracle_evidence = "No reference trace is bundled for this Lite task."')
     put(folder, "task.toml", cfg)
@@ -370,8 +378,8 @@ def main():
         build_task(name, env_id, row, reference)
         rows.append(f'[[tasks]]\nname = "{name}"\nbenchmark = "stardojo"\nfamily = "{row["family"]}"\n')
     path = ROOT / "configs/game_suites/stardojo-lite.toml"
-    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.3.0"\n'
-                    'version = "1.3.0"\ntier = "evaluation"\n'
+    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.4.0"\n'
+                    'version = "1.4.0"\ntier = "evaluation"\n'
                     'files_images = ["connection-files", "game-files", "stardojo-files"]\n\n' + "\n".join(rows))
     exported = ROOT / "game_first_exam/tests/benchmarks/stardojo/exported.toml"
     exported.parent.mkdir(parents=True, exist_ok=True)

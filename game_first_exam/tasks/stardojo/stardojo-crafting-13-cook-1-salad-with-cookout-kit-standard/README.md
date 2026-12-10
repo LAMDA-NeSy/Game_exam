@@ -7,18 +7,18 @@
 | Twin | — (none: this suite uses an isolated game service) |
 | Simulator / robot | `stardojo` / `game-agent` |
 | Family / instance | `crafting` / seed 0 |
-| Oracle | `full` |
+| Oracle | `none` — No reference trace is bundled for this Lite task. |
 | Agent time budget | 900 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:97983fa8cc88343512862c62307159a82261c3528dc025f79e5a3f7af43e50b4` |
 
 ## Task
-Cook 1 Salad with Cookout Kit.
+Use a Cookout Kit to cook 1 Salad and collect it in your inventory.
 
 ## Difficulty
 Upstream difficulty is hard, with a limit of 200 accepted actions.
 
 ## Reference solution
-A fixed trace is available for this validation task.
+This task has no bundled reference trace.
 
 ## Verification
 The separate verifier awards 1 for native completion and 0 for a valid unfinished episode. See the [suite scoring rules](../README.md#scoring-and-limits).

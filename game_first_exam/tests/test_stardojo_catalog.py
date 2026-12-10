@@ -10,8 +10,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "game_first_exam/benchmarks/stardojo"
-sys.path[:0] = [str(ROOT / "game_first_exam/runtime"), str(SOURCE)]
+sys.path[:0] = [str(ROOT / "game_first_exam/runtime"), str(SOURCE), str(ROOT / "scripts")]
 import instance_schema
+from set_agent_egress import HOSTS
 
 
 class StarDojoCatalogTests(unittest.TestCase):
@@ -24,6 +25,11 @@ class StarDojoCatalogTests(unittest.TestCase):
             instance = json.loads((task / "tests/instance.json").read_text())
             self.assertEqual(instance, json.loads((task / "environment/sim/instance.json").read_text()))
             instance_schema.validate(instance)
+            self.assertEqual(instance["observation_profile"], instance_schema.OBSERVATION_PROFILE)
+            config = tomllib.loads((task / "task.toml").read_text())
+            for phase in ("agent", "environment"):
+                self.assertEqual(config[phase]["network_mode"], "allowlist")
+                self.assertCountEqual(config[phase]["allowed_hosts"], HOSTS)
             self.assertNotIn(instance["env_id"], actual)
             actual.add(instance["env_id"])
         self.assertEqual(actual, set(instance_schema.CATALOG))

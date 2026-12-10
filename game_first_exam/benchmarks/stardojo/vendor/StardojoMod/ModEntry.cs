@@ -17,7 +17,6 @@ using testUtils;
 using ActionSpace.actions;
 using StardewValley.Menus;
 using HarmonyLib;
-using System.Net;
 using System.Net.Sockets;
 using ActionSpace.common;
 using Microsoft.Xna.Framework.Graphics;
@@ -85,7 +84,9 @@ namespace observeSpaceTest
                 ?? AppDomain.CurrentDomain.BaseDirectory;
             mmapFilePath = Path.Combine(mmapDirectory, $"shared_memory_{port}.bin");
 
-            Task.Run(() => StartServer(port));
+            string socketPath = Environment.GetEnvironmentVariable("STARDOJO_NATIVE_SOCKET")
+                ?? throw new InvalidOperationException("STARDOJO_NATIVE_SOCKET is required");
+            Task.Run(() => StartServer(socketPath));
 
             InitMemoryMappedFile();
 
@@ -148,28 +149,22 @@ namespace observeSpaceTest
             Game1.paused = true;
         }
 
-        private async Task StartServer(int port)
+        private async Task StartServer(string socketPath)
         {
-            TcpListener? server = null;
+            using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
             try
             {
-                IPAddress localAddr = IPAddress.Parse("127.0.0.1");
-                server = new TcpListener(localAddr, port);
-                server.Start();
+                listener.Bind(new UnixDomainSocketEndPoint(socketPath));
+                listener.Listen(16);
                 while (true)
                 {
-                    TcpClient client = await server.AcceptTcpClientAsync();
-                    LogToFile("message received from client");
+                    Socket client = await listener.AcceptAsync();
                     _ = HandleClientAsync(client);
                 }
             }
             catch (SocketException e)
             {
                 Monitor.Log($"SocketException: {e}", LogLevel.Error);
-            }
-            finally
-            {
-                server?.Stop();
             }
         }
 
@@ -196,12 +191,12 @@ namespace observeSpaceTest
             accessor.Write(0, 1);
         }
 
-        private async Task HandleClientAsync(TcpClient client)
+        private async Task HandleClientAsync(Socket client)
         {
 
             using (client)
             {
-                NetworkStream stream = client.GetStream();
+                using var stream = new NetworkStream(client);
                 byte[] bytes = new byte[256];
                 int i;
                 while ((i = await stream.ReadAsync(bytes, 0, bytes.Length)) != 0)

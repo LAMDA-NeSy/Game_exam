@@ -32,14 +32,23 @@ export RCB_STARDOJO_ASSETS=/absolute/path/to/stardojo-assets
 
 harbor run --game-suite stardojo-lite --standard --list
 harbor run --game-suite stardojo-lite --standard -c configs/harbor/codex-deepseek.json \
+  --allow-agent-host api.deepseek.com \
   --plugin game_harbor:GameRecords --job-name stardojo-lite
 ```
 
 The asset directory must be readable by the Docker daemon. Only the simulator mounts it, read-only. Static suite validation works without the licensed assets. Re-run the asset preparation script with a new destination after updating the mod.
 
+## Evaluation isolation
+
+Both the agent container baseline and the agent phase use the repository's [egress allowlist](../../../scripts/set_agent_egress.py). GitHub and general web access are outside it. For DeepSeek, the command above adds the provider host during the agent phase. Use model-only credentials and disable web search, connectors and remote tools in the chosen agent profile. Use Harbor's separate, offline verifier.
+
+The reference traces and frozen starts are public repository material for reproduction. Keep them out of the agent's image, mounts and prompt. The allowlist reduces direct retrieval during play. A fixed public suite can still be familiar from pretraining or prior runs.
+
+The public observation profile changed to `local-rgb-v2` in suite 1.4.0. Earlier results keep their recorded profile and egress.
+
 ## Agent interface and evidence
 
-Harbor's native coding agent uses `/app/game_client.py`. Each observation contains the original 1280 × 720 game screen, player and inventory information, nearby tiles and the current menu. The task instructions define the public actions, coordinates, menu selection and stopping conditions. The vanilla mine elevator, carpenter, livestock, journal, bulletin board, kitchen, geode and letter menu handlers receive screen clicks through the standard interface. Task setup commands, the full world state and native evaluator stay inside the simulator. StarDojoMod listens on the simulator's loopback interface.
+Harbor's native coding agent uses `/app/game_client.py`. Each observation contains the original 1280 × 720 game screen, player and inventory information, nearby tiles and the current menu. The task instructions define the public actions, coordinates, menu selection and stopping conditions. The vanilla mine elevator, carpenter, livestock, journal, bulletin board, kitchen, geode and letter menu handlers receive screen clicks through the standard interface. Task setup, world state and the native evaluator stay inside the simulator. SMAPI communicates over a Unix-domain socket in the simulator's private episode directory. The public service accepts the declared game commands and returns selected observation fields. Local tile labels exclude internal map properties, warp destinations and placement checks. NPC names exclude exact friendship and interaction flags. Dialogue responses carry their displayed text.
 
 The initial fingerprint binds the upstream save bytes, setup commands and supported engine build. Native randomness can vary a replay. The simulator keeps native scoring rules. It supplies the progression data required by story and Joja evaluators, and omits quests the game has marked for removal after reward collection. Before pausing for an observation, it allows an in-progress native location change to settle. A transition that exceeds the bounded wait produces an environment error with the relevant state in the mod log.
 

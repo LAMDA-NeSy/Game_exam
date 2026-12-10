@@ -2696,6 +2696,7 @@ namespace ActionSpace.actions
             public string? furniture_at_tile { get; set; }
             public string? exit_info { get; set; }
             public string? npc_info { get; set; }
+            public string? npc_name { get; set; }
             public bool? placeable { get; set; }
         }
 
@@ -2712,6 +2713,7 @@ namespace ActionSpace.actions
             string? furniture_info = "";
             string? exit_info = "";
             string? npc_info = "";
+            string? npc_name = "";
             string? tile_properties_info = "";
 
             var back_layer_tile = Game1.currentLocation.Map?.GetLayer("Back")?.Tiles[xI, yI];
@@ -2814,6 +2816,7 @@ namespace ActionSpace.actions
             foreach(var npc in Game1.player.currentLocation.characters.ToList()){
                 if (npc.TilePoint.X == xI && npc.TilePoint.Y == yI){
                     Game1.player.friendshipData.TryGetValue(npc.Name, out var friendshipData);
+                    npc_name = npc.displayName;
                     npc_info = "Name: " + npc.Name + " Friendship: " + Game1.player.getFriendshipLevelForNPC(npc.Name) + " isTalked: " + Game1.player.hasPlayerTalkedToNPC(npc.Name) + " GiftsToday: " + friendshipData?.GiftsToday ?? "None";
                     break;
                 }
@@ -2831,6 +2834,7 @@ namespace ActionSpace.actions
                 furniture_at_tile = furniture_info,
                 exit_info = exit_info,
                 npc_info = npc_info,
+                npc_name = npc_name,
                 placeable = Game1.currentLocation.isTilePlaceable(key)
             };
 

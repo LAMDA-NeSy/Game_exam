@@ -8,7 +8,7 @@ You control the player character in a Stardew Valley episode. Use the first obse
 - **Drive the game with a program.** Use the Python client below. A program can read observations and submit actions in a loop.
 - **One episode.** There is no reset or undo. The world pauses between commands. Stop submitting actions when `done` is true.
 - **Action and time limits.** You have 50 accepted commands. A valid command consumes a step even if it has no effect in the game. Polling the current observation does not consume a step. See the separate wall-clock limit below.
-- **Use the public observations.** Your program decides what to inspect, print or save from the client responses.
+- **Use the public game client.** Base your play on the game's public observations and commands. Your program decides what to inspect, print or save from the client responses.
 - The live game determines the score. No submission file is required.
 
 ## Scoring
@@ -34,9 +34,9 @@ if not obs["done"]:
 ```
 
 ### Observations
-Each snapshot contains one 1280 × 720 game frame in `observation["image_png_base64"]`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include objects, terrain, crops, exits or NPCs at that tile.
+Each snapshot contains one 1280 × 720 game frame in `observation["image_png_base64"]`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include object, terrain, building, crop, debris, furniture or NPC labels. Use the game screen to inspect doors, the map, and menus.
 
-`inventory` lists slots in order, with keys `Name` and `Quantity` (capitalized). Empty slots have null values. `chosen_item` gives the selected `index` and `currentitem`. `current_menu` shows its `type`, with `dialogues` and `responses` for dialogue, `shopmenudata` for normal shops, `animalsmenudata` for animal purchases and `itemsinchest` for chests when available. `health`, `energy` and `money` are numeric strings. `facing_direction`, `day`, `season` and `time` are strings. In-game `time` uses HHMM (for example, `"600"` means 06:00).
+`inventory` lists slots in order, with keys `Name` and `Quantity` (capitalized). Empty slots have null values. `chosen_item` gives the selected `index` and `currentitem`. `current_menu` shows its `type`, with `dialogues` and ordered `responses` (each with `responseText`) for dialogue, `shopmenudata` for normal shops, `animalsmenudata` for animal purchases and `itemsinchest` for chests when available. `health`, `energy` and `money` are numeric strings. `facing_direction`, `day`, `season` and `time` are strings. In-game `time` uses HHMM (for example, `"600"` means 06:00).
 
 ### Actions and feedback
 | Command | Arguments and effect |
@@ -60,7 +60,9 @@ The recipe key for this item is `Furnace`. The recipe must be learned and its in
 Pass the current `step` as `expected_step`. A rejected command or stale step raises `ValueError` without spending an action. If an action response is lost, call `observe()` before deciding what to do next.
 
 ## External material
-You may install packages, read installed code and use public tools and game documentation. Note any external resources used. Do not look up or download a ready-made solution to this exact task, including a reference solution. Network access is open.
+You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+
+Additional rules for this task (stricter than the above): Use only the public game client to operate or inspect the session. Do not access saves, native simulator controls, task setup, evaluator internals, reference traces, prior runs or another agent’s episode.
 
 ## Resources
 Your container: **2 CPUs**, **2 GiB of memory**, **256 processes and threads** and **3 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.

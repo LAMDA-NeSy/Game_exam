@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v1",
+  "observation_profile": "local-rgb-v2",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

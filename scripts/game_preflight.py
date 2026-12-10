@@ -11,6 +11,7 @@ import files_image
 import task_conventions as tc
 from config_schema import PROTOCOL, positive, validate_instance, validate_suite
 from game_schemas import load_schema, register_schemas, schema_paths
+from set_agent_egress import HOSTS
 sys.path.insert(0, str(ROOT / 'game_first_exam/runtime/modes'))
 from mode_config import validate_mode
 
@@ -84,6 +85,12 @@ def validate_task(row, task_path=None):
         raise ValueError(f'{task.name}: invalid collection order for {mode}')
     if config['verifier']['environment_mode'] != 'separate' or config['verifier']['network_mode'] != 'no-network':
         raise ValueError(f'{task.name}: verifier isolation is required')
+    if row["benchmark"] == "stardojo" and instance["observation_profile"] == "local-rgb-v2":
+        for phase in ("agent", "environment"):
+            policy = config[phase]
+            hosts = set(policy.get("allowed_hosts", ()))
+            if policy.get("network_mode") != "allowlist" or not hosts or not hosts <= set(HOSTS):
+                raise ValueError(f"{task.name}: StarDojo requires restricted {phase} egress")
     if (task / 'DIGEST').read_text().strip() != tc.digest(task):
         raise ValueError(f'{task.name}: stale task digest; normalize before running')
     return task, config, instance

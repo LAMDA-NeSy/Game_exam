@@ -38,8 +38,11 @@ TASK_CLASSES = {
     "combat": combat.Combat, "crafting": crafting.Crafting, "exploration": exploration.Exploration,
     "farming": farming.Farming, "social": social.Social,
 }
-PUBLIC_FIELDS = ("health", "energy", "money", "location", "position", "facing_direction",
-                 "inventory", "chosen_item", "time", "day", "season", "surroundings", "current_menu")
+PLAYER_FIELDS = ("health", "energy", "money", "location", "position", "facing_direction",
+                 "time", "day", "season")
+TILE_FIELDS = ("position", "object_at_tile", "terrain_at_tile", "building_info", "debris_at_tile",
+               "furniture_at_tile", "npc_name")
+MENU_FIELDS = ("type", "message", "dialogues")
 RECIPE = r"[A-Za-z0-9][A-Za-z0-9 .()'/&!+,-]{0,75}"
 OFFSET = r"-?(?:[0-9]|[12][0-9]|3[0-5])"
 SLOT = r"(?:[0-9]|[12][0-9]|3[0-5])"
@@ -66,10 +69,12 @@ def file_hash(path):
         return hashlib.sha256(source.read()).hexdigest()
 
 
-def native_request(port, message, timeout):
+def native_request(endpoint, message, timeout):
     method = message.partition("%")[0]
     try:
-        with socket.create_connection(("127.0.0.1", port), timeout=timeout) as conn:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
+            conn.settimeout(timeout)
+            conn.connect(endpoint)
             conn.sendall(message.encode("ascii"))
             chunks = bytearray()
             while not chunks.endswith(b"<EOF>"):
@@ -91,18 +96,24 @@ UPSTREAM_LONG_REQUEST_S = 30
 
 
 class NativeActions(ActionProxy):
+    def __init__(self, endpoint):
+        self.endpoint = endpoint
+
     def _post_message(self, message, print_message=True):
         method = message.partition("%")[0]
         long_request = method.startswith(("move_", "observe")) or method == "get_surroundings"
-        reply = native_request(self.port, message, UPSTREAM_LONG_REQUEST_S if long_request else 8)
+        reply = native_request(self.endpoint, message, UPSTREAM_LONG_REQUEST_S if long_request else 8)
         # The native request already advanced the character. Only an explicit False
         # result should trigger the upstream adjacent-tile fallback.
         return None if method == "move_relative" and reply == "PathInterrupted" else reply
 
 
 class NativeSetup(InitTaskProxy):
+    def __init__(self, endpoint):
+        self.endpoint = endpoint
+
     def _post_message(self, message, print_message=False):
-        return native_request(self.port, message, 10)
+        return native_request(self.endpoint, message, 10)
 
 
 def initialize(proxy, command):
@@ -125,6 +136,32 @@ def installed_assets(source, destination):
             (destination / path.name).symlink_to(path, target_is_directory=path.is_dir())
     if not (destination / "Content" / "Data").is_dir():
         raise ValueError("incomplete Stardew Valley installation")
+
+
+def pick_fields(source, names):
+    return {name: source[name] for name in names if name in source}
+
+
+def public_observation(raw, image):
+    view = pick_fields(raw, PLAYER_FIELDS)
+    view["inventory"] = [pick_fields(item, ("Name", "Quantity")) for item in raw["inventory"]]
+    view["chosen_item"] = pick_fields(raw["chosen_item"], ("index", "currentitem"))
+    tiles = []
+    for tile in raw["surroundings"]:
+        visible = pick_fields(tile, TILE_FIELDS)
+        crop = (tile.get("crop_at_tile") or {}).get("seed_name")
+        if crop:
+            visible["crop_at_tile"] = {"seed_name": crop}
+        tiles.append(visible)
+    view["surroundings"] = tiles
+    menu = raw["current_menu"]
+    view["current_menu"] = pick_fields(menu, MENU_FIELDS)
+    for key, fields in (("responses", ("responseText",)), ("shopmenudata", ("name", "price")),
+                        ("animalsmenudata", ("name", "price")), ("itemsinchest", ("Name", "Quantity"))):
+        if menu.get(key) is not None:
+            view["current_menu"][key] = [pick_fields(item, fields) for item in menu[key]]
+    view["image_png_base64"] = image
+    return view
 
 
 class Adapter:
@@ -168,7 +205,8 @@ class Adapter:
         mod_log.write_text("")
         (mod / "MyModLog.txt").symlink_to(mod_log)
         self._log = (output / "stardojo-game.log").open("w+b")
-        env = dict(os.environ, XDG_CONFIG_HOME=str(config), XDG_CACHE_HOME=str(work / "cache"),
+        native_socket = str(work / "native.sock")
+        env = dict(os.environ, STARDOJO_NATIVE_SOCKET=native_socket, XDG_CONFIG_HOME=str(config), XDG_CACHE_HOME=str(work / "cache"),
                    XDG_DATA_HOME=str(work / "data"), SDL_AUDIODRIVER="dummy", ALSOFT_DRIVERS="null",
                    LIBGL_ALWAYS_SOFTWARE="1", STARDOJO_MMAP_DIR=str(work))
         # Copy the apphost so it resolves dependencies and shared memory in the episode directory.
@@ -181,15 +219,14 @@ class Adapter:
             cwd=game, env=env, stdin=subprocess.DEVNULL, stdout=self._log, stderr=subprocess.STDOUT,
             start_new_session=True,
         )
-        self.port = 10783
-        self._wait_ready()
-        self.native = NativeActions(self.port)
-        self.setup = NativeSetup(self.port)
+        self._wait_ready(Path(native_socket))
+        self.native = NativeActions(native_socket)
+        self.setup = NativeSetup(native_socket)
         task = self.entry
         self.task = TASK_CLASSES[task["family"]](task["name"], task["object"], task["quantity"], task["tool"],
                                                 task["save"], task["init_commands"], task["evaluator"],
                                                 task["difficulty"])
-        self.game = StarDojo(port=self.port, new_game=False)
+        self.game = StarDojo(port=10783, new_game=False)
         self.game.action_proxy = self.native
         self.setup.load_game_record(save.name)
         self._observe_until_ready()
@@ -201,14 +238,14 @@ class Adapter:
         self.task.evaluate(self._raw, self.setup)
         self._fingerprint = initial_binding(task)
 
-    def _wait_ready(self):
+    def _wait_ready(self, native_socket):
         deadline = time.monotonic() + 42
         while time.monotonic() < deadline:
             if self.process.poll() is not None:
                 raise RuntimeError(f"SMAPI exited with {self.process.returncode}")
             with open(self._log.name, "rb") as log:
                 ready = b"Type 'help' for help" in log.read(100000)
-            if ready:
+            if ready and native_socket.is_socket():
                 return
             time.sleep(.2)
         raise TimeoutError("SMAPI did not reach the title screen")
@@ -237,13 +274,12 @@ class Adapter:
         self._raw = self.game.obs_preprocess(obs, 3, 3)
         self._raw["Progression"] = obs["Progression"]
         self._raw["CurrentMenuData"] = obs["CurrentMenuData"]
-        self._observation = {key: self._raw[key] for key in PUBLIC_FIELDS}
-        self._observation["image_png_base64"] = png(self._frame)
+        self._observation = public_observation(self._raw, png(self._frame))
 
     def spec(self):
         return {"adapter_version": "1.0.0", "capabilities": CAPABILITIES,
                 "action_schema": {"type": "string", "pattern": ACTION_PATTERN, "max_length": 96},
-                "observation_profile": "local-rgb-v1"}
+                "observation_profile": self.instance["observation_profile"]}
 
     def observe(self):
         return self._observation
