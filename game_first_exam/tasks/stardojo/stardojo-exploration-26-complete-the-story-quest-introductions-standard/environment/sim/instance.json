@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "stardojo",
+  "env_id": "exploration/complete_the_story_quest_\"introductions\"",
+  "family": "exploration",
+  "seed": 0,
+  "initial_state_sha256": "0d16be9b60f0960d0ee2814a0c555b71f7df804d6e80ac72b8bb1d0cb0c35c4c",
+  "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
+  "engine_versions": {
+    "stardew-valley": "1.6.15.24356",
+    "smapi": "4.5.2",
+    "stardojomod": "1.0.0"
+  },
+  "max_steps": 200,
+  "difficulty": "hard",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "local-rgb-v2",
+  "metric_spec": {
+    "primary": "success",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_task_completed"
+  }
+}
