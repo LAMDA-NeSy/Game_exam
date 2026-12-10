@@ -8,16 +8,17 @@ You control the player character in a Stardew Valley episode. Use the first obse
 - **Drive the game with a program.** Use the Python client below. A program can read observations and submit actions in a loop.
 - **One episode.** There is no reset or undo. The world pauses between commands. Stop submitting actions when `done` is true.
 - **Action and time limits.** You have 30 accepted commands. A valid command consumes a step even if it has no effect in the game. Polling the current observation does not consume a step. See the separate wall-clock limit below.
-- Use the returned observations and game image. Your program decides what to inspect, print or save.
+- **Use the public observations.** Your program decides what to inspect, print or save from the client responses.
+- The live game determines the score. No submission file is required.
 
 ## Scoring
-You earn **1 point** if Stardew Valley's task evaluator registers completion within the episode, including on the last allowed action. A valid episode that ends without completion earns **0 points**.
+You earn **1 point** if the StarDojo task evaluator registers completion within the episode, including on the last allowed action. A valid episode that ends without completion earns **0 points**.
 
 ## Client (`/app/game_client.py`)
 ```python
 from game_client import GameClient
 
-game = GameClient()
+game = GameClient(request_timeout=45)
 spec = game.spec()                          # interface settings and action grammar
 print(spec["action_schema"], spec["max_steps"])
 obs = game.observe()                        # current snapshot without spending an action
@@ -33,9 +34,9 @@ if not obs["done"]:
 ```
 
 ### Observations
-Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include objects, terrain, crops, exits or NPCs at that tile.
+Each snapshot contains one 1280 × 720 game frame in `observation["image_png_base64"]`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include objects, terrain, crops, exits or NPCs at that tile.
 
-`inventory` lists slots in order, with `name` and `quantity` fields. `chosen_item` gives the selected `index` and `currentitem`. `current_menu` shows its `type`, with details such as `responses` for dialogue, `shopmenudata` for shops and `itemsinchest` for chests when available. The remaining player fields include facing, health, energy, money and the in-game date and time.
+`inventory` lists slots in order, with keys `Name` and `Quantity` (capitalized). Empty slots have null values. `chosen_item` gives the selected `index` and `currentitem`. `current_menu` shows its `type`, with `dialogues` and `responses` for dialogue, `shopmenudata` for normal shops, `animalsmenudata` for animal purchases and `itemsinchest` for chests when available. `health`, `energy` and `money` are numeric strings. `facing_direction`, `day`, `season` and `time` are strings. In-game `time` uses HHMM (for example, `"600"` means 06:00).
 
 ### Actions and feedback
 | Command | Arguments and effect |
@@ -45,12 +46,14 @@ Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the 
 | `use DIRECTION` | Face the given direction and use the selected tool or item. Select it first. |
 | `interact DIRECTION` | Face and interact with the adjacent object, NPC or doorway. This can harvest crops, open a shop or plant a selected seed on tilled soil. |
 | `choose_option INDEX QUANTITY DIRECTION` | Choose a dialogue or shop option, or transfer items in an open chest. See the index rules below. |
-| `menu_click X Y` | Click a visible control in the mine elevator, livestock purchase or carpenter menu. Use screenshot pixel coordinates from the top-left, X 0–1279 and Y 0–719. |
+| `menu_click X Y` | Click a visible control in the mine elevator, carpenter, animal purchase or management, naming, quest journal, bulletin board, cooking, geode-processing or letter menu. Use the updated screen between clicks. Use screenshot pixel coordinates from the top-left, X 0–1279 and Y 0–719. |
 | `craft RECIPE` | Use the exact English recipe key, which may differ from the item name. |
 | `attach_item SLOT`, `unattach_item` | Attach an item from a zero-based slot (0–35) to the selected compatible tool, or detach it. |
-| `open_map`, `exit_menu`, `wait` | Open the game map, close a menu, or let the world advance briefly. |
+| `open_map`, `open_journal`, `exit_menu`, `wait` | Open the map, open the quest journal, close a menu, or let the world advance briefly. |
 
-For `use` and `interact`, directions are up 0, right 1, down 2 and left 3. For `choose_option`, the index range is 0–250 and quantity is 0–999. In a dialogue, use one-based response numbers or index 1 to advance plain dialogue, with quantity and direction set to 0. In a shop, use one-based stock order to buy (direction 0, positive quantity). To sell a stack, use its one-based inventory slot (direction 1, quantity is ignored). For chest transfers, the native code passes through the index as a zero-based slot and requires a positive quantity. Direction 0 takes from the chest, and 1 puts from the inventory. Index 0 closes the menu, so this command cannot transfer slot 0. Use `exit_menu` to close a menu.
+For `use` and `interact`, directions are up 0, right 1, down 2 and left 3. For `choose_option`, the index range is 0–250 and quantity is 0–999. Index 0 closes the menu. In a dialogue, use one-based response numbers or index 1 to advance plain dialogue, with quantity and direction set to 0. In a shop, use one-based stock order to buy (direction 0, positive quantity). To sell a stack, use its one-based inventory slot (direction 1, quantity is ignored). For chest transfers, the native code passes through the index as a zero-based slot and requires a positive quantity. Direction 0 takes from the chest, and 1 puts from the inventory. Slot 0 is unavailable for chest transfers because index 0 closes the menu.
+
+Open the journal, select a completed quest and click its reward.
 
 `observe()` and `step()` return `observation`, `step`, `done`, `steps_remaining` and `time_left_s`. Check the new snapshot to see the effect of an action. `done` means the episode ended. The client does not return the score.
 

@@ -1,8 +1,8 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.4@sha256:d4b8a5c2254009e3e6675cd7ece12b0bc60a1a330ba088363b652e5f76499007",
+  "image": "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.5@sha256:c2560a14c777b8e6264e937f13e2e837fa87161301602216d4376ff36e1fcf46",
   "source": "game_first_exam/benchmarks/stardojo",
   "files": {
-    "adapter.py": "82f559b3dc28421c6a9de8e28b57c6afe5cf1d8d917509b50f56f2895d365b2b",
+    "adapter.py": "f09704b679fe09c07c4220001748c308c39360006d491ce6929add968adf4434",
     "catalog.json": "3b4d65d67219a0378c83025596d8e5b8a5419a800cd6d7ec0abe8e9660ab5ed8",
     "instance_schema.py": "73140eae52048b43ecf0f1cf58cd390b17dc061e6d410169c7c2ae49262f9299",
     "metric_rules.py": "6a4b74040a5e187d86b9b065266f499adff64d146b92ad0e3a322accd8344c90",
@@ -12,8 +12,8 @@
     "vendor/SPIKE-LICENSE": "28d0000d8857280206c926237c256ae8fe190e121415f1f17991586b7fb7d9e7",
     "vendor/StardojoMod/ModEntry.cs": "a1e74e2d1d7c0272f59def3ef5c26e6e7a8c05ec35f12f83abfff84c7f806fad",
     "vendor/StardojoMod/StardojoMod.csproj": "8bc5e1b6cdb1eec73d43825b123df78694250904018a3907388a54773070d662",
-    "vendor/StardojoMod/actions/Actions.cs": "d2463dc4bcea2bde4d3e8dbf89876e095608b5bc9029619bc26726c6bb78de06",
-    "vendor/StardojoMod/actions/ActionsAPI.cs": "bdafbe3c01653b9cb9a50025db4c60de77effa6e161cc9c0ff484c1ba7cc8ad3",
+    "vendor/StardojoMod/actions/Actions.cs": "69e80a47a3a8bb0ed2387d15744ea063bad4d83d004cc3cb23948da8c6bf0cf0",
+    "vendor/StardojoMod/actions/ActionsAPI.cs": "4cfbffc07b5f66b09a0cc7c5c0a87d3fbe7f8095f8af353a1c3ee12a64fda460",
     "vendor/StardojoMod/actions/Helper.cs": "ab203845fb69d5829102b29f4526a6525f2f3c2e238b675ff62bf0bdfa1fa533",
     "vendor/StardojoMod/common/Global.cs": "bffe24b7d955f5392106d50fb5710e6337f63032e773742a786c0dac7350f3f8",
     "vendor/StardojoMod/manifest.json": "58a02e917c045ba767e036ba7eedcf2e3cc650edf67cbc87477dc1dd4a090dd6",

@@ -48,7 +48,7 @@ QUANTITY = r"(?:[0-9]|[1-9][0-9]{1,2})"
 ACTION_PATTERN = (
     rf"(?:move {OFFSET} {OFFSET}|use [0-3]|interact [0-3]|choose_item {SLOT}|"
     rf"choose_option {OPTION} {QUANTITY} [01]|attach_item {SLOT}|unattach_item|"
-    rf"open_map|exit_menu|wait|craft {RECIPE}|"
+    rf"open_map|open_journal|exit_menu|wait|craft {RECIPE}|"
     r"menu_click (?:0|[1-9][0-9]{0,2}|1[01][0-9]{2}|12[0-7][0-9]) "
     r"(?:0|[1-9][0-9]?|[1-6][0-9]{2}|7[01][0-9]))"
 )
@@ -265,6 +265,8 @@ class Adapter:
         elif name == "menu_click":
             x, y = args.split()
             self.native._post_message(f"menu_click%{x}%{y}")
+        elif name == "open_journal":
+            self.native._post_message("open_journal")
         elif name == "wait":
             time.sleep(.75)
         elif name == "move" and menu["type"] != "No Menu":

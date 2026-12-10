@@ -12,16 +12,16 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:97983fa8cc88343512862c62307159a82261c3528dc025f79e5a3f7af43e50b4` |
 
 ## Task
-Kill 1 rock crab with rusty sword.
+Kill 1 Rock Crab with Rusty Sword.
 
 ## Difficulty
-Upstream difficulty is medium.
+Upstream difficulty is medium, with a limit of 50 accepted actions.
 
 ## Reference solution
 This task has no bundled reference trace.
 
 ## Verification
-The separate verifier reads the simulator's sealed native task completion record.
+The separate verifier awards 1 for native completion and 0 for a valid unfinished episode. See the [suite scoring rules](../README.md#scoring-and-limits).
 
 ## Resources
 Caps per container (PROTOCOL §6).

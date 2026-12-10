@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the frozen StarDojo-Lite task folders and development suite."""
+"""Regenerate the frozen StarDojo-Lite task folders and evaluation suite."""
 
 import hashlib
 import json
@@ -19,7 +19,7 @@ GAME = ROOT / "game_first_exam/benchmarks/stardojo"
 TASKS = ROOT / "game_first_exam/tasks"
 EXAMPLE = TASKS / "babaisai/babaisai-goto-win-i01-standard"
 IMAGE_DIR = ROOT / "game_first_exam/images/stardojo-files"
-IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.4"
+IMAGE_TAG = "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.5"
 OLD_IMAGE = files_image.image("babaisai-files")
 AMD64_BASE = "sha256:97983fa8cc88343512862c62307159a82261c3528dc025f79e5a3f7af43e50b4"
 BASE_INDEX = "sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db"
@@ -45,6 +45,10 @@ ORACLES = {
     ],
     "craft_1_wood_fence": ["move 0 5", "move -2 1", *["use 2"] * 6, "move -1 0",
                           *["use 3"] * 6, "craft Wood Fence"],
+    "produce_1_copper_bar_with_furnace": "Use a Furnace to smelt and collect 1 Copper Bar.",
+    "produce_1_refined_quartz_with_furnace": "Use a Furnace to smelt and collect 1 Refined Quartz.",
+    "cook_1_fried_egg_with_stove": "Use the kitchen stove to cook 1 Fried Egg and collect it in your inventory.",
+    "cook_1_salad_with_cookout_kit": "Use a Cookout Kit to cook 1 Salad and collect it in your inventory.",
     "go_to_bed": ["move 0 5", "move 0 -5", "move 0 -1", "interact 0",
                   "move 0 -2", "move 6 0", "move 1 0", "wait", "choose_option 1 0 0"],
 }
@@ -63,7 +67,7 @@ def image():
     oci, _ = files_image.oci("stardojo-files")
     data["image"] += "@sha256:" + hashlib.sha256(oci).hexdigest()
     manifest.write_text(json.dumps(data, indent=2) + "\n")
-    (IMAGE_DIR / "VERSION").write_text("0.2.4\n")
+    (IMAGE_DIR / "VERSION").write_text("0.2.5\n")
     return data["image"]
 
 
@@ -74,7 +78,7 @@ def put(task, file, data, mode=0o644):
     path.chmod(mode)
 
 
-def task_readme(name, description, row, oracle, base):
+def task_readme(name, goal, row, oracle, base):
     return f"""# {name}
 
 | | |
@@ -89,16 +93,16 @@ def task_readme(name, description, row, oracle, base):
 | Base image | `{base}` |
 
 ## Task
-{description}
+{goal}
 
 ## Difficulty
-Upstream difficulty is {row["difficulty"]}.
+Upstream difficulty is {row["difficulty"]}, with a limit of {schema.LIMITS[row["difficulty"]]} accepted actions.
 
 ## Reference solution
 {"A fixed trace is available for this validation task." if oracle == "full" else "This task has no bundled reference trace."}
 
 ## Verification
-The separate verifier reads the simulator's sealed native task completion record.
+The separate verifier awards 1 for native completion and 0 for a valid unfinished episode. See the [suite scoring rules](../README.md#scoring-and-limits).
 
 ## Resources
 """
@@ -141,8 +145,14 @@ GOAL_OVERRIDES = {
     "fill_1_pet_bowl_with_watering_can": "Fill 1 pet bowl with the Watering Can.",
     "fill_1_feeding_bench_with_hay": "Fill 1 feeding bench with Hay.",
     "earn_50_friendship_with_1_cat": "Reach 50 friendship points with a cat.",
+    "harvest_1_egg": "Pick up 1 Egg and collect it in your inventory.",
+    "harvest_1_milk_with_milk_pail": "Use the Milk Pail to collect 1 Milk.",
+    "harvest_3_milk_with_milk_pail": "Use the Milk Pail to collect 3 Milk.",
+    "incubate_1_chicken_with_incubator": "Hatch 1 Chicken using the Incubator.",
+    "ship_1_parsnip_with_shipping_bin": "Put 1 Parsnip into the farm shipping bin.",
     "purchase_5_beer": "Buy 5 units of Beer and collect them in your inventory.",
     "sell_5_parsnip_to_pierre": "Sell 5 Parsnips to Pierre.",
+    "move_1_coop": "Move one existing Coop to a different tile on the farm.",
     "upgrade_to_copper_pickaxe": "Upgrade your Pickaxe to a Copper Pickaxe and collect it.",
     "break_5_geode": "Have 5 Geodes opened at the Blacksmith.",
     "purchase_joja_membership": "Buy a Joja Membership.",
@@ -168,6 +178,31 @@ def task_goal(row, description):
     return description
 
 
+TASK_MECHANICS = {
+    "produce_1_copper_bar_with_furnace": "Place the Furnace on a free tile. Load it with Copper Ore while carrying Coal, let it run, then interact to collect the finished bar.",
+    "produce_1_refined_quartz_with_furnace": "Place a Furnace on a free tile. Load it with Quartz or Fire Quartz while carrying Coal, let it run, then interact to collect the finished product.",
+    "cook_1_fried_egg_with_stove": "Use the stove to open the cooking menu. Click the recipe and transfer the dish to your inventory if it is held by the cursor.",
+    "cook_1_salad_with_cookout_kit": "Place a Cookout Kit and interact with it to open the cooking menu. Select the dish and collect it in your inventory.",
+    "go_to_bed": "Enter the bed and confirm the sleep prompt. The goal is registered when the next in-game day starts.",
+    "quit_1_quest": "Open the journal, select an active quest and use its cancel control.",
+    "take_1_quest_reward": "Open the journal, select a completed quest and click its reward.",
+    "complete_1_help_wanted_quest": "Use the Help Wanted board to accept a request, then read its requirements in the journal. Complete those requirements before claiming the reward.",
+    "complete_the_story_quest_\"introductions\"": "Check the journal for the current objective and any reward to claim after completing it.",
+    "complete_the_story_quest_\"getting_started\"": "Check the journal for the current objective and any reward to claim after completing it.",
+    "harvest_1_milk_with_milk_pail": "Select the Milk Pail and use it while facing an adjacent cow that is ready to milk.",
+    "harvest_3_milk_with_milk_pail": "Select the Milk Pail and use it while facing an adjacent cow that is ready to milk. Each cow produces milk at most once per in-game day.",
+    "incubate_1_chicken_with_incubator": "Place an Egg into the Coop's Incubator, keep room for a new animal and advance the in-game days until the chick hatches.",
+    "ship_1_parsnip_with_shipping_bin": "Select the Parsnip and interact next to the shipping bin. Putting it into the bin is enough for this task.",
+    "break_5_geode": "Talk to Clint at the Blacksmith counter and open the geode processing menu. Click a geode in your inventory, then click the anvil.",
+    "purchase_1_chicken": "Select the animal in Marnie's purchase menu, choose its home on the farm screen and confirm the name.",
+    "sell_1_chicken": "Open the chicken's animal management menu and confirm the sale there.",
+    "build_1_big_coop": "Order the Big Coop upgrade from Robin's farm buildings menu, then select your existing Coop in the farm view. The upgrade takes two in-game nights. The task completes once the upgraded Coop exists on the farm.",
+    "move_1_coop": "Use the move control in Robin's farm buildings menu. Select your existing Coop, then place it at a valid new spot.",
+    "demolish_1_shipping_bin": "Use the demolition control in Robin's farm buildings menu and select the shipping bin on the farm screen.",
+    "upgrade_farmhouse": "Arrange the upgrade with Robin, then allow construction to finish by advancing in-game days.",
+}
+
+
 def instruction(row, description, limit):
     goal = task_goal(row, description)
     title = goal.removesuffix(".")
@@ -178,13 +213,8 @@ def instruction(row, description, limit):
             "must be in your inventory. Close any open menu before crafting, then check the resulting stack.\n"
         )
     else:
-        mechanic = ""
-    if row["name"] == "build_1_big_coop":
-        mechanic = (
-            "\nOrder the Big Coop upgrade from Robin's farm buildings menu, then select your existing Coop "
-            "in the farm view. The upgrade takes two in-game nights. The task completes once the upgraded "
-            "Coop exists on the farm.\n"
-        )
+        note = TASK_MECHANICS.get(row["name"])
+        mechanic = f"\n{note}\n" if note else ""
     return f"""# StarDojo-Lite · {title}
 
 You control the player character in a Stardew Valley episode. Use the first observation to locate your character and inspect the starting area and inventory.
@@ -195,16 +225,17 @@ You control the player character in a Stardew Valley episode. Use the first obse
 - **Drive the game with a program.** Use the Python client below. A program can read observations and submit actions in a loop.
 - **One episode.** There is no reset or undo. The world pauses between commands. Stop submitting actions when `done` is true.
 - **Action and time limits.** You have {limit} accepted commands. A valid command consumes a step even if it has no effect in the game. Polling the current observation does not consume a step. See the separate wall-clock limit below.
-- Use the returned observations and game image. Your program decides what to inspect, print or save.
+- **Use the public observations.** Your program decides what to inspect, print or save from the client responses.
+- The live game determines the score. No submission file is required.
 
 ## Scoring
-You earn **1 point** if Stardew Valley's task evaluator registers completion within the episode, including on the last allowed action. A valid episode that ends without completion earns **0 points**.
+You earn **1 point** if the StarDojo task evaluator registers completion within the episode, including on the last allowed action. A valid episode that ends without completion earns **0 points**.
 
 ## Client (`/app/game_client.py`)
 ```python
 from game_client import GameClient
 
-game = GameClient()
+game = GameClient(request_timeout=45)
 spec = game.spec()                          # interface settings and action grammar
 print(spec["action_schema"], spec["max_steps"])
 obs = game.observe()                        # current snapshot without spending an action
@@ -220,9 +251,9 @@ if not obs["done"]:
 ```
 
 ### Observations
-Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include objects, terrain, crops, exits or NPCs at that tile.
+Each snapshot contains one 1280 × 720 game frame in `observation["image_png_base64"]`. In the structured fields, `position` is an absolute tile coordinate `[x, y]` in `location`, with x increasing right and y increasing down. `surroundings` lists nearby tiles within three tiles of the player in each axis, clipped at map boundaries. Entries have absolute `position` and may include objects, terrain, crops, exits or NPCs at that tile.
 
-`inventory` lists slots in order, with `name` and `quantity` fields. `chosen_item` gives the selected `index` and `currentitem`. `current_menu` shows its `type`, with details such as `responses` for dialogue, `shopmenudata` for shops and `itemsinchest` for chests when available. The remaining player fields include facing, health, energy, money and the in-game date and time.
+`inventory` lists slots in order, with keys `Name` and `Quantity` (capitalized). Empty slots have null values. `chosen_item` gives the selected `index` and `currentitem`. `current_menu` shows its `type`, with `dialogues` and `responses` for dialogue, `shopmenudata` for normal shops, `animalsmenudata` for animal purchases and `itemsinchest` for chests when available. `health`, `energy` and `money` are numeric strings. `facing_direction`, `day`, `season` and `time` are strings. In-game `time` uses HHMM (for example, `"600"` means 06:00).
 
 ### Actions and feedback
 | Command | Arguments and effect |
@@ -232,11 +263,11 @@ Each snapshot contains one 1280 × 720 game frame in `image_png_base64`. In the 
 | `use DIRECTION` | Face the given direction and use the selected tool or item. Select it first. |
 | `interact DIRECTION` | Face and interact with the adjacent object, NPC or doorway. This can harvest crops, open a shop or plant a selected seed on tilled soil. |
 | `choose_option INDEX QUANTITY DIRECTION` | Choose a dialogue or shop option, or transfer items in an open chest. See the index rules below. |
-| `menu_click X Y` | Click a visible control in the mine elevator, livestock purchase or carpenter menu. Use screenshot pixel coordinates from the top-left, X 0–1279 and Y 0–719. |\n| `craft RECIPE` | Use the exact English recipe key, which may differ from the item name. |
+| `menu_click X Y` | Click a visible control in the mine elevator, carpenter, animal purchase or management, naming, quest journal, bulletin board, cooking, geode-processing or letter menu. Use the updated screen between clicks. Use screenshot pixel coordinates from the top-left, X 0–1279 and Y 0–719. |\n| `craft RECIPE` | Use the exact English recipe key, which may differ from the item name. |
 | `attach_item SLOT`, `unattach_item` | Attach an item from a zero-based slot (0–35) to the selected compatible tool, or detach it. |
-| `open_map`, `exit_menu`, `wait` | Open the game map, close a menu, or let the world advance briefly. |
+| `open_map`, `open_journal`, `exit_menu`, `wait` | Open the map, open the quest journal, close a menu, or let the world advance briefly. |
 
-For `use` and `interact`, directions are up 0, right 1, down 2 and left 3. For `choose_option`, the index range is 0–250 and quantity is 0–999. In a dialogue, use one-based response numbers or index 1 to advance plain dialogue, with quantity and direction set to 0. In a shop, use one-based stock order to buy (direction 0, positive quantity). To sell a stack, use its one-based inventory slot (direction 1, quantity is ignored). For chest transfers, the native code passes through the index as a zero-based slot and requires a positive quantity. Direction 0 takes from the chest, and 1 puts from the inventory. Index 0 closes the menu, so this command cannot transfer slot 0. Use `exit_menu` to close a menu.
+For `use` and `interact`, directions are up 0, right 1, down 2 and left 3. For `choose_option`, the index range is 0–250 and quantity is 0–999. Index 0 closes the menu. In a dialogue, use one-based response numbers or index 1 to advance plain dialogue, with quantity and direction set to 0. In a shop, use one-based stock order to buy (direction 0, positive quantity). To sell a stack, use its one-based inventory slot (direction 1, quantity is ignored). For chest transfers, the native code passes through the index as a zero-based slot and requires a positive quantity. Direction 0 takes from the chest, and 1 puts from the inventory. Slot 0 is unavailable for chest transfers because index 0 closes the menu.
 {mechanic}
 `observe()` and `step()` return `observation`, `step`, `done`, `steps_remaining` and `time_left_s`. Check the new snapshot to see the effect of an action. `done` means the episode ended. The client does not return the score.
 
@@ -251,6 +282,7 @@ def build_task(name, env_id, row, reference):
     folder = TASKS / "stardojo" / name
     limit = schema.LIMITS[row["difficulty"]]
     description = row["name"].replace("_", " ").capitalize() + "."
+    goal = task_goal(row, description)
     instance = {
         "schema_version": "game-instance/2.2", "protocol": "game-standard/2.2", "adapter_version": "1.0.0",
         "benchmark": "stardojo", "env_id": env_id, "family": row["family"], "seed": 0,
@@ -262,14 +294,21 @@ def build_task(name, env_id, row, reference):
     for file in ("environment/sim/instance.json", "tests/instance.json"):
         put(folder, file, payload)
     agent = (EXAMPLE / "environment/Dockerfile").read_text().replace(BASE_INDEX, AMD64_BASE)
-    agent = agent.replace("ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app",
-                          "ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app GAME_REQUEST_TIMEOUT_S=45")
     base = agent.splitlines()[0].split(maxsplit=1)[1]
     put(folder, "environment/Dockerfile", agent)
     compose = (EXAMPLE / "environment/docker-compose.yaml").read_text()
     compose = compose.replace("      - rcb_observe:/run/rcb-observe:ro   # rcb-monitor",
         "      - rcb_observe:/run/rcb-observe:ro   # rcb-monitor\n"
         "      - ${RCB_STARDOJO_ASSETS:?prepare licensed StarDojo assets}:/opt/stardew-assets:ro", 1)
+    compose = compose.replace("    depends_on: [sim]",
+                              "    depends_on:\n      sim:\n        condition: service_healthy")
+    compose = compose.replace("    command: python3 /srv/server.py\n",
+                              "    command: python3 /srv/server.py\n"
+                              "    healthcheck:\n"
+                              "      test: [CMD-SHELL, 'test -s /data/server.pid']\n"
+                              "      interval: 1s\n"
+                              "      timeout: 2s\n"
+                              "      retries: 120\n")
     put(folder, "environment/docker-compose.yaml", compose)
     sim = (EXAMPLE / "environment/sim/Dockerfile").read_text().replace(OLD_IMAGE, reference).replace(BASE_INDEX, AMD64_BASE)
     sim = sim.replace("SDL_VIDEODRIVER=dummy", "SDL_VIDEODRIVER=x11")
@@ -286,13 +325,13 @@ def build_task(name, env_id, row, reference):
     put(folder, "tests/Dockerfile", verifier)
     put(folder, "tests/test.sh", (EXAMPLE / "tests/test.sh").read_text(), 0o755)
     cfg = (EXAMPLE / "task.toml").read_text().replace(EXAMPLE.name, name)
+    cfg = cfg.replace("}, \n  { source", "}, { source", 1)
     cfg = cfg.replace('  { source = "/data/replay.last.png", service = "sim" },',
                       '  { source = "/data/replay.last.png", service = "sim" },\n'
                       '  { source = "/data/stardojo-game.log", service = "sim" },\n'
                       '  { source = "/data/stardojo-mod.log", service = "sim" },')
-    cfg = "\n".join(line.rstrip() for line in cfg.splitlines())+"\n"
     cfg = cfg.replace('description = "Follow the existing winning rule and reach its goal object."',
-                      "description = " + json.dumps(description))
+                      "description = " + json.dumps(goal))
     cfg = cfg.replace('"babaisai", "puzzle", "rule-manipulation"', '"stardojo", "stardew-valley"')
     cfg = cfg.replace('simulator = "babaisai"', 'simulator = "stardojo"')
     cfg = cfg.replace('family = "goto-win"', f'family = "{row["family"]}"')
@@ -302,7 +341,7 @@ def build_task(name, env_id, row, reference):
         cfg = cfg.replace('oracle = "none"', 'oracle = "none"\noracle_evidence = "No reference trace is bundled for this Lite task."')
     put(folder, "task.toml", cfg)
     put(folder, "instruction.md", instruction(row, description, limit))
-    put(folder, "README.md", task_readme(name, description, row, oracle, base))
+    put(folder, "README.md", task_readme(name, goal, row, oracle, base))
     if oracle == "full":
         put(folder, "solution/actions.json", json.dumps(ORACLES[row["name"]], indent=2) + "\n")
         put(folder, "solution/solve.sh", """#!/bin/bash
@@ -311,7 +350,7 @@ cd /solution
 python3 - <<'PY'
 import json
 from game_client import GameClient
-game = GameClient(startup_timeout=90)
+game = GameClient(startup_timeout=90, request_timeout=45)
 state = game.observe()
 for action in json.load(open("actions.json")):
     if state["done"]:
@@ -331,8 +370,8 @@ def main():
         build_task(name, env_id, row, reference)
         rows.append(f'[[tasks]]\nname = "{name}"\nbenchmark = "stardojo"\nfamily = "{row["family"]}"\n')
     path = ROOT / "configs/game_suites/stardojo-lite.toml"
-    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.2.4"\n'
-                    'version = "1.2.4"\ntier = "development"\n'
+    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.3.0"\n'
+                    'version = "1.3.0"\ntier = "evaluation"\n'
                     'files_images = ["connection-files", "game-files", "stardojo-files"]\n\n' + "\n".join(rows))
     exported = ROOT / "game_first_exam/tests/benchmarks/stardojo/exported.toml"
     exported.parent.mkdir(parents=True, exist_ok=True)

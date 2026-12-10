@@ -17,7 +17,7 @@ import instance_schema
 class StarDojoCatalogTests(unittest.TestCase):
     def test_suite_covers_every_original_lite_entry(self):
         suite = tomllib.loads((ROOT / "configs/game_suites/stardojo-lite.toml").read_text())
-        self.assertEqual(suite["tier"], "development")
+        self.assertEqual(suite["tier"], "evaluation")
         actual = set()
         for row in suite["tasks"]:
             task = ROOT / "game_first_exam/tasks/stardojo" / row["name"]

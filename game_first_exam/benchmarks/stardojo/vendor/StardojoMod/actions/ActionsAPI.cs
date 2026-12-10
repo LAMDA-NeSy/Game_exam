@@ -187,7 +187,8 @@ namespace ActionSpace.actions
         public static void menu_click(string x, string y, Mod mod)
         {
             var menu = Game1.activeClickableMenu;
-            if (menu is not (MineElevatorMenu or PurchaseAnimalsMenu or CarpenterMenu))
+            if (menu is not (MineElevatorMenu or PurchaseAnimalsMenu or CarpenterMenu
+                or QuestLog or Billboard or CraftingPage or GeodeMenu or AnimalQueryMenu or NamingMenu or LetterViewerMenu))
                 return;
 
             if (!int.TryParse(x, out int px) || !int.TryParse(y, out int py)
@@ -388,6 +389,12 @@ namespace ActionSpace.actions
         public static void exit_title(Mod mod)
         {
             testUtils.TestUtils.exitGameToTitle();
+        }
+
+        public static void open_journal(Mod mod)
+        {
+            if (Game1.activeClickableMenu is null && !Game1.eventUp)
+                Game1.activeClickableMenu = new QuestLog();
         }
 
         public static void open_map(Mod mod)

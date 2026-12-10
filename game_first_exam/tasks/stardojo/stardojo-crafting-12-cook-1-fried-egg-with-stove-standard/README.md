@@ -7,21 +7,21 @@
 | Twin | — (none: this suite uses an isolated game service) |
 | Simulator / robot | `stardojo` / `game-agent` |
 | Family / instance | `crafting` / seed 0 |
-| Oracle | `none` — No reference trace is bundled for this Lite task. |
+| Oracle | `full` |
 | Agent time budget | 900 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:97983fa8cc88343512862c62307159a82261c3528dc025f79e5a3f7af43e50b4` |
 
 ## Task
-Cook 1 fried egg with stove.
+Cook 1 Fried Egg with Stove.
 
 ## Difficulty
-Upstream difficulty is easy.
+Upstream difficulty is easy, with a limit of 30 accepted actions.
 
 ## Reference solution
-This task has no bundled reference trace.
+A fixed trace is available for this validation task.
 
 ## Verification
-The separate verifier reads the simulator's sealed native task completion record.
+The separate verifier awards 1 for native completion and 0 for a valid unfinished episode. See the [suite scoring rules](../README.md#scoring-and-limits).
 
 ## Resources
 Caps per container (PROTOCOL §6).

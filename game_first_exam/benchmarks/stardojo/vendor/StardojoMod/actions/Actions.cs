@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using StardewModdingAPI;
 using StardewValley;
 using Microsoft.Xna.Framework;
@@ -2659,6 +2659,9 @@ namespace ActionSpace.actions
             List<QuestInfo> questsData = new List<QuestInfo>();
             foreach (Quest quest in quests)
             {
+                // Claimed quests leave the journal immediately and the game removes them later.
+                if (quest.destroy.Value)
+                    continue;
                 questsData.Add(new QuestInfo
                 {
                     id = quest.id.Value,
@@ -3028,6 +3031,10 @@ namespace ActionSpace.actions
                 {
                     return null;
                 }
+            }
+            else if (menu is QuestLog or Billboard or CraftingPage or GeodeMenu or AnimalQueryMenu or NamingMenu)
+            {
+                return new CurrentMenuData { type = menu.GetType().Name };
             }
             else if (menu is LetterViewerMenu letterViewerMenu)
             {

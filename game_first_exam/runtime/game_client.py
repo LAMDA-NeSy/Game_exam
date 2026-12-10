@@ -18,12 +18,10 @@ class _NoRedirects(urllib.request.HTTPRedirectHandler):
 
 
 class GameClient:
-    def __init__(self, url=None, *, startup_timeout=60.0, request_timeout=None, poll_interval=.25):
+    def __init__(self, url=None, *, startup_timeout=60.0, request_timeout=30.0, poll_interval=.25):
         self._urls = service_urls(url, os.environ.get('GAME_URL'))
         self.url = self._urls[0]
         self.startup_timeout = positive_seconds(startup_timeout, 'startup timeout')
-        if request_timeout is None:
-            request_timeout = float(os.environ.get("GAME_REQUEST_TIMEOUT_S", "30"))
         self.request_timeout = positive_seconds(request_timeout, 'request timeout')
         self.poll_interval = positive_seconds(poll_interval, 'poll interval')
         self._connected = False
