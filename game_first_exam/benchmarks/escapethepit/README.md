@@ -20,9 +20,9 @@ The local cross-check used the original keydown and transitionend handlers with 
 |---|---:|---:|---:|---:|---:|
 | pursuit | 2 | 7 | 16 | 32 | 300 |
 | switchback | 4 | 5 | 33 | 56 | 300 |
-| swarm | 5 | 4 | 42 | 58 | 55 |
-| detour | 6 | 3 | 60 | 68 | 50 |
-| escape | 9 | 0 | 87 | 87 | 45 |
+| swarm | 5 | 4 | 42 | 58 | 32 |
+| detour | 6 | 3 | 60 | 68 | 29 |
+| escape | 9 | 0 | 87 | 87 | 26 |
 
 Breadth-first search over the native player and ordered snake positions found the shortest capture-free crossings from each floor's initial state. The first three rooms take eight turns each. Depths 6 and 5 both require at least nine. Depth 4 requires eighteen, followed by eight, nine and ten. The final exam allows exactly the sum of these lengths. Captures consume turns and restore a previously crossed floor. The simulator grants no free retries.
 
@@ -30,7 +30,7 @@ The game has no numerical reward. The adapter grants one point on the transition
 
 ## Standard evaluation
 
-Version 2.0.0 sets the agent deadlines to 300 / 300 / 55 / 50 / 45 seconds in exam order. The simulator retains the same puzzles, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
+Version 3.0.0 sets the agent deadlines to 300 / 300 / 32 / 29 / 26 seconds in exam order. The simulator retains the same puzzles, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
 
 Each of the [five exams](../../tasks/escapethepit/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
