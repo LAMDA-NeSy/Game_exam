@@ -10,13 +10,13 @@ Node loads this file once per episode. The bridge disables UI subscriptions and 
 
 ## Tasks
 
-| Family | Rounds per match | Matches | Decisions |
-|---|---:|---:|---|
-| accord | 8 | 1 | Direct play against Copycat, with score and cooperation quotas |
-| repair | 12 | 1 | Direct play against Detective, with the required CD, CC, CC sequence in rounds 7–9 |
-| league | 14 | 4 | One shared last-pair policy |
-| noise | 16 | 5 | One two-pair policy under mistakes by both sides |
-| summit | 24 | 7 | One three-pair policy across different incidents, including repeated opponents |
+| Family | Rounds per match | Matches | Seconds | Decisions |
+|---|---:|---:|---:|---|
+| accord | 8 | 1 | 150 | Direct play against Copycat, with score and cooperation quotas |
+| repair | 12 | 1 | 75 | Direct play against Detective, with the required CD, CC, CC sequence in rounds 7–9 |
+| league | 14 | 4 | 35 | One shared last-pair policy |
+| noise | 16 | 5 | 30 | One two-pair policy under mistakes by both sides |
+| summit | 24 | 7 | 25 | One three-pair policy across different incidents, including repeated opponents |
 
 The public state includes all fixtures and thresholds. In direct play an action chooses the next move. For a policy, the two possible actions assign C or D to the next unseen history key. The policy never receives the opponent ID, absolute round, or future flips as part of the key. Previously assigned keys stay locked. All matches advance in sync until a new entry is needed. With memory length k, the upper bound on decisions is the sum of 4^i for i from 0 through k, including the opening move.
 
@@ -27,6 +27,8 @@ All matches must finish and satisfy their individual score and mutual cooperatio
 See the [task index](../../tasks/trust/README.md) for the frozen instances and replays.
 
 ## Standard evaluation
+
+Version 2.0.0 uses progressively shorter deadlines. The five scenarios, decision limits and scoring rules are unchanged from version 1.0.0. Report the suite version with scores.
 
 Each of the [five exams](../../tasks/trust/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
