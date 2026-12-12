@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-trust-v1.0.0"
+files_images = ["connection-files", "game-files", "trust-files"]
+
+[[tasks]]
+name = "trust-accord-i01-standard"
+benchmark = "trust"
+family = "accord"
+
+[[tasks]]
+name = "trust-repair-i01-standard"
+benchmark = "trust"
+family = "repair"
+
+[[tasks]]
+name = "trust-league-i01-standard"
+benchmark = "trust"
+family = "league"
+
+[[tasks]]
+name = "trust-noise-i01-standard"
+benchmark = "trust"
+family = "noise"
+
+[[tasks]]
+name = "trust-summit-i01-standard"
+benchmark = "trust"
+family = "summit"
