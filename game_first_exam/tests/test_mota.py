@@ -85,6 +85,29 @@ class NativeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             game.step("turn\nup")
 
+    def test_invalid_flight_after_transport_unlock(self):
+        game = Adapter(load(CONTROL))
+        self.addCleanup(game.close)
+        route = json.loads((CONTROL / "solution/route.json").read_text())
+        for cmd in route:
+            if cmd.startswith("fly:"):
+                break
+            game.step(cmd)
+        before = game.observe()
+        self.assertIn("fly", before["hero"]["items"])
+        self.assertNotIn("MT50", before["visited"])
+        for destination in ("MT50", "MT49", "MT24", "MT44", "MT0"):
+            game.step("fly:" + destination)
+            state = game.observe()
+            self.assertFalse(state["accepted"])
+            self.assertEqual(state["hero"], before["hero"])
+            self.assertEqual(state["floor"], before["floor"])
+            self.assertEqual(state["visited"], before["visited"])
+        self.assertEqual(game.observe()["tick"], before["tick"] + 5)
+        game.step(cmd)
+        self.assertTrue(game.observe()["accepted"])
+        self.assertEqual(game.observe()["floor"], cmd[4:])
+
     def test_true_end_requires_native_win(self):
         from metric_rules import outcome, TRUE_END
         state = dict(family="finale", floor="MT50", hp=1, atk=380, **{"def": 600}, ending=None)

@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "1.0.0"
+version = "1.0.1"
 tier = "development"
-name = "games-mota-v1.0.0"
+name = "games-mota-v1.0.1"
 files_images = ["connection-files", "game-files", "mota-files"]
 
 [[tasks]]

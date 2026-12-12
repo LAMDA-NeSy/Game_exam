@@ -8,6 +8,8 @@ The original game and its art are external. Docker BuildKit needs access to h5mo
 
 The bridge uses the upstream initialization, movement, map triggers, combat, shopping, teleports, inventory and event queue. The browser shim advances virtual timers between decisions. Rendering and storage are inert. Choice events stop for input and resume through the original choice handler. The opening has two preselected menu answers. The help panel permits automation settings and return. Only the HP category is allowed at the end, so other rankings cannot replace the HP value. Recordings are symbolic views of the live state. The hero is @, enemies show tile numbers, D and K mark doors and keys, and UP and DN mark stairs.
 
+Version 1.0.1 checks the same destination eligibility as the browser's floor selector before invoking the transporter. A trip to a forbidden or unvisited floor consumes one decision and leaves the hero in place. The native route checker can otherwise read missing stair coordinates, for example when asked to fly to floor 50 from a lower floor.
+
 ## Reference trajectory
 
 The route uses play inputs from the [public 41,477 HP trace](https://github.com/luohuan02/mota-web-explorer/tree/407cc82b92061ce0b8cb0acfd232bab69fc1d04b/best) by luohuan02 (file ending in 纯净版TE-41477.h5route). It omits the two fixed opening replies and continues from floor 45 through the final return, encounter and HP choice. Each reference solution sends only public player commands. The game process and verifier receive no solution file. The reference values are evidence of feasibility. Scores do not depend on matching any route or final HP record.

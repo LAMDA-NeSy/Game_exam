@@ -98,6 +98,14 @@ function step(action) {
         core.events.__action_choices_replaying(menu, String(index));
     } else {
         if (action.startsWith('choices:')) return false;
+        if (action.startsWith('fly:')) {
+            const target = action.slice(4);
+            // The browser's floor selector excludes forbidden destinations.
+            // The native path test assumes stairs exist along the route.
+            // Check eligibility first, then leave traversal to the engine.
+            if (!core.hasVisitedFloor(target) || !s.maps[target]?.canFlyTo ||
+                !s.maps[s.floorId]?.canFlyFrom) return false;
+        }
         if (action.startsWith('move:')) {
             const [, x, y] = action.split(':').map(Number);
             if (core.canMoveDirectly(x, y) < 0) return false;
