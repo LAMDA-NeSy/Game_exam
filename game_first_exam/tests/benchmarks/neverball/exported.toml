@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "neverball-goals-i01-standard"
+source_task = "Neverball-goals"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "neverball-easy-i01-standard"
+source_task = "Neverball-easy"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "neverball-hole-i01-standard"
+source_task = "Neverball-hole"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "neverball-greed-i01-standard"
+source_task = "Neverball-greed"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "neverball-ring-i01-standard"
+source_task = "Neverball-ring"
+protocol = "game-standard/2.2"
