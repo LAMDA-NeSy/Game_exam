@@ -14,15 +14,17 @@ The fixed sockets replace free positioning and the browser inventory. Individual
 
 | Exam | Boards | Action limit | Time limit | Objective |
 |---|---:|---:|---:|---|
-| primer | 1 | 12 | 600 s | Direct a single beam |
-| branch | 3 | 50 | 600 s | Feed multiple outputs |
-| phases | 5 | 130 | 600 s | Recombine paths, including glass phase shifts |
-| cascade | 5 | 110 | 300 s | Resolve new interferometers with split outputs |
-| precision | 5 | 66 | 300 s | Solve five further networks with a tight shared action budget |
+| primer | 1 | 12 | 180 s | Direct a single beam |
+| branch | 3 | 50 | 90 s | Feed multiple outputs |
+| phases | 5 | 130 | 45 s | Recombine paths, including glass phase shifts |
+| cascade | 5 | 110 | 40 s | Resolve new interferometers with split outputs |
+| precision | 5 | 66 | 35 s | Solve five further networks with a tight shared action budget |
 
 Each exam shares its own budget across all its boards. Pulses, edits and board advances cost one action each. A family contributes one binary result to the equally weighted suite.
 
 ## Standard evaluation
+
+Version 2.0.0 uses progressively shorter deadlines. The five scenarios, decision limits and scoring rules are unchanged from version 1.0.0. Report the suite version with scores.
 
 Each of the [five exams](../../tasks/quantum/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
