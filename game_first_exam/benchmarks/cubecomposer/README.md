@@ -13,11 +13,11 @@ David Peter's [Cube Composer](https://david-peter.de/cube-composer/) is a single
 
 | Family | Levels | Walls per level | Decisions | Seconds |
 |---|---:|---:|---:|---:|
-| primer | 1 | 1 | 18 | 600 |
-| stacks | 3 | 1 | 64 | 600 |
-| paired | 5 | 2 | 105 | 600 |
-| sprint | 5 | 2 | 85 | 300 |
-| precision | 5 | 3 | 35 | 300 |
+| primer | 1 | 1 | 18 | 180 |
+| stacks | 3 | 1 | 64 | 120 |
+| paired | 5 | 2 | 105 | 45 |
+| sprint | 5 | 2 | 85 | 40 |
+| precision | 5 | 3 | 35 | 35 |
 
 Each wall is a list of bottom-to-top strings, from left to right. All current walls, targets and available operations for the active level are public. Each action applies one function to every current wall. The level advances only on simultaneous exact matches. Multiple walls, per-level menus drawn from several chapters, sequential advancement and decision limits are benchmark extensions. A breadth-first search over joint wall states checked reachability and the tight final budget.
 
@@ -28,6 +28,8 @@ The original program editor is restricted to append and undo. An undo on an empt
 Each task awards one point on full completion, zero otherwise. Every family has equal weight. The simulator stores the action number and a digest of every matched set of walls. The isolated verifier checks these against the ordered target digests and confirms that the final match occurred on the last action. The oracle sequences live only in task solutions. The [task index](../../tasks/cubecomposer/README.md) links to each frozen task.
 
 ## Standard evaluation
+
+Version 2.0.0 uses progressively shorter deadlines. The five scenarios, decision limits and scoring rules are unchanged from version 1.0.0. Report the suite version with scores.
 
 Each of the [five exams](../../tasks/cubecomposer/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
