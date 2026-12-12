@@ -1,0 +1,16 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:mota-files-0.1.0@sha256:d503201591b3efaa74e0084eed92d15f00686c65fc61cbb7e994ecf69e043cc8",
+  "source": "game_first_exam/benchmarks/mota",
+  "files": {
+    "adapter.py": "a1f9e8b177dd40c495a8d8484eed3e31f37f2f995e763682a088d99f49bb2647",
+    "boot.js": "9feb851706e54edf0d20e3d05ab0ff05b6a2affe84a0b49c6e9586898871cbe0",
+    "browser.js": "cd0b9d91fa31ed81408c115bcc37586c7df3e50b7861c95cc7656a4ba8fba6c5",
+    "engine.cjs": "d5e34111ded91237063152138d03b4530d24584d1d3dee37738d64eac5e8024b",
+    "instance_schema.py": "01d12dcfba65e00770d5cea5896fe423d7f5be6fdb794aead7d3201b629061ec",
+    "metric_rules.py": "5de861211abe4786c9e099a8ebe2ee6246974687a078c5a28536b244374b5747",
+    "native_game.py": "a7dfd7acfb9e971ab21f4d0d0ed93ae1617669cdc0ea5f23720d39f59c79cd36",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "sources.json": "e1b1af262e945d1f0bb0fe51255545b40e6f5575a81cdc81d5682f0322b0edb5",
+    "spectator.py": "36d99d27811a7552cc3e84f21c6807cef26770a5336c1b57cf1c8eabd9f0e541"
+  }
+}
