@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "trust-accord-i01-standard"
+source_task = "The Evolution of Trust-accord"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "trust-repair-i01-standard"
+source_task = "The Evolution of Trust-repair"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "trust-league-i01-standard"
+source_task = "The Evolution of Trust-league"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "trust-noise-i01-standard"
+source_task = "The Evolution of Trust-noise"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "trust-summit-i01-standard"
+source_task = "The Evolution of Trust-summit"
+protocol = "game-standard/2.2"

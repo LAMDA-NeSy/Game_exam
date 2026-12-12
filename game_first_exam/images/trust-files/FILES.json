@@ -1,0 +1,14 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:trust-files-0.1.0@sha256:2a4076299cdfc01c962c92777ab5e7b2d49f71819a6101651a23e2cbe929ae49",
+  "source": "game_first_exam/benchmarks/trust",
+  "files": {
+    "PD.js": "4ff15564150b976280ee7aed2a242be0bba47aea4d6650c930a33cb047c67759",
+    "UPSTREAM-LICENSE": "5537d4d10b76b81b6e8dfd8b644480a4b1efa332fbb0cdb61126c5be781ef7b4",
+    "adapter.py": "760b916f3c8b738a5919c86c7ccd31135a763888448fc60f1c7e80721f6430ed",
+    "engine.cjs": "7d6fc64a15a476b20333860c999ff3e8d901bc657c53edbd252400b3c5418af8",
+    "instance_schema.py": "c37fa5f679ea533d7beddfbb55eb074fd4d8c716c6e429e9aa84b1a9c15ca73a",
+    "metric_rules.py": "21ea6e7c02e1aa4b7870131b8ca26e303014f31686b1b7a83bf54d785ef44e6e",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "spectator.py": "bdcd5666d5d69d8787364ecca6c370940840d5e4cc6d2dd0aa3ef4d9b25dc41b"
+  }
+}
