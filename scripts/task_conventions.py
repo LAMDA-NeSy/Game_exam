@@ -72,6 +72,8 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
 # benchmark's game_first_exam/benchmarks/<folder>/; BENCHMARKS and BENCHMARK_DIRS below are views of this table, and
 # ci_checks/ci_scope.py --check holds its UNITS / FILES_IMAGE to it. A new benchmark adds one row here.
 BENCHMARK_TABLE = [
+    ("procgen-", "Procgen", "procgen"),
+    ("coinrun-", "CoinRun", "coinrun"),
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
@@ -816,6 +818,8 @@ def render_external(task: "Path | str" = "") -> str:
     task with open egress (`[agent] network_mode = "public"`, network_of) keeps its own paragraph (EXTERNAL_TEXT_OPEN
     when it has none)."""
     text = EXTERNAL_TEXT
+    if isinstance(task, Path) and network_of(task) == "offline":
+        text = 'Use the files and tools already provided in the exam environment. The Agent and its programs have no Internet access during the attempt.'
     if isinstance(task, Path) and network_of(task) == "open":
         text = external_paragraph(read_text(task / "instruction.md") or "") or EXTERNAL_TEXT_OPEN
     # the words above are the baseline every task carries; a task may add STRICTER requirements of
@@ -1306,7 +1310,8 @@ def network_of(task: Path) -> str:
     """The agent's egress the task declares, from Harbor's own field, `[agent] network_mode`: "open" for "public" (the
     author's choice, PROTOCOL Appendix H.6), else "allowlist" (the default: the model APIs and the package registries;
     ci_checks/check-verifier-isolation.sh fails a task whose [agent] is not on it)."""
-    return "open" if (task_toml(task).get("agent") or {}).get("network_mode") == "public" else "allowlist"
+    mode = (task_toml(task).get("agent") or {}).get("network_mode")
+    return {"public": "open", "no-network": "offline"}.get(mode, "allowlist")
 
 
 def reset_budget_of(task: Path) -> int | None:
