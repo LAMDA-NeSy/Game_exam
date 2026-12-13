@@ -1,0 +1,14 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:inklinetown-files-0.1.0@sha256:781df543dedc286668cfff4f3fe37134b2cbcc93cc5692c899357af67445fc3c",
+  "source": "game_first_exam/benchmarks/inklinetown",
+  "files": {
+    "adapter.py": "3834fdedcf3300d55f7afbedfce6ca28b980b5cb2f7cd566c3de2c96513f9f4f",
+    "commands.py": "4c4c2c464d76c448ea448dc58d0a1d6e6bf832e82138c872b8503e066fe67662",
+    "instance_schema.py": "1cfac8b1df0a9e9e51ed471e6b39525014ca340689b978d9db9e3693d1d7b63d",
+    "metric_rules.py": "b2a88ad5eea9108c3d5ce9c91c3de7df8f7a43aa3ecb5db137cbeaeddcdf7796",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "e7adbade74d7548610d54ddd3d1106bafaeecc1ae34b51ec76d195c55b0db6ff",
+    "spectator.py": "8e3070de520ffec2621529ef790f72219989f0de3e9df61c8f3d071c2751ec50",
+    "town.mjs": "fb103b5d7428361882a5ca23d2cb3efc424072eb8a856bbcfc2c3e7dec9f6810"
+  }
+}

@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-inklinetown-v1.0.0"
+files_images = ["connection-files", "game-files", "inklinetown-files"]
+
+[[tasks]]
+name = "inklinetown-settlers-i01-standard"
+benchmark = "inklinetown"
+family = "settlers"
+
+[[tasks]]
+name = "inklinetown-smokehouse-i01-standard"
+benchmark = "inklinetown"
+family = "smokehouse"
+
+[[tasks]]
+name = "inklinetown-industry-i01-standard"
+benchmark = "inklinetown"
+family = "industry"
+
+[[tasks]]
+name = "inklinetown-provisions-i01-standard"
+benchmark = "inklinetown"
+family = "provisions"
+
+[[tasks]]
+name = "inklinetown-village-i01-standard"
+benchmark = "inklinetown"
+family = "village"
