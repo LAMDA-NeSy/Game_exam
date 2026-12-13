@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "wolfridge",
+  "env_id": "wolfridge-landing",
+  "family": "landing",
+  "seed": 42,
+  "max_steps": 110,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "b7b7257fb702fc395fc13f84c8ab01fc0ac7bcfed5645d52d25cba7651ca0bde"
+}
