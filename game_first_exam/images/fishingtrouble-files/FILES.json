@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:fishingtrouble-files-0.1.0@sha256:8d284f368052adec6f4d75f62fa168ff0fa83e4167ea70c9896d92eaf4352303",
+  "source": "game_first_exam/benchmarks/fishingtrouble",
+  "files": {
+    "adapter.py": "9b348412ded8ab241feb6229b2dc3bb5db676f932b945d7c442f87a0158acfaa",
+    "driver.mjs": "701d51196354ec6b19aa10fd01adfd3f2eac49968d1b251738e693937e8b60c5",
+    "instance_schema.py": "cd28d47bc0194ee475124581b8fad8560ce996e2fe477ebd56642aab29aa97f2",
+    "metric_rules.py": "ebdfdee2c062f10c2ad371b1d55b62940c9bea8928b301845af425fca5c3ea13",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "ab9327f5a214f3a904087adc5dc596927ce993754b0bb9ab715c1fb53f0f6cc0",
+    "spectator.py": "f86084ad75942d4a84d901ea5f622d47832eaf704980e0d7dd12321d955f2af7"
+  }
+}
