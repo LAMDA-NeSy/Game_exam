@@ -1,0 +1,20 @@
+[
+  "W", "W", "W", "W", "SW", "SW", "SW", "SW", "SW", "SW",
+  "SW+jump", "SW", "SW", "SW", "SW", "SW", "S+jump", "S", "SW", "SW",
+  "SW+jump", "SW+hold", "SW+hold", "SW+hold", "SW+hold", "SW+hold", "SW", "SW", "SW", "SW",
+  "SW", "SW", "W", "W", "NW", "NW", "NW", "NW", "NW", "NW",
+  "NW+jump", "NW", "NW", "NW", "NW", "NW", "NW", "NW", "NW", "NW",
+  "NW", "NW", "NW", "NW", "NW", "NW+jump", "NW", "NW", "NW", "NW",
+  "NW", "ring", "E+jump", "E", "E", "E", "E+jump", "E+hold", "E+hold", "E+hold",
+  "E+hold", "E+hold", "E+hold", "E+hold", "E+hold", "E+hold", "E+hold", "E+hold", "E+hold", "E+hold",
+  "E+hold", "E+hold", "E+hold", "E+hold", "E+hold", "E+hold", "NE+hold", "NE+hold", "NE+hold", "NE+hold",
+  "NE+hold", "NE+hold", "NE+hold", "NE+hold", "NE+hold", "NE+hold", "NE+hold", "NE+hold", "NE+hold", "NE+hold",
+  "E+hold", "E+hold", "E+hold", "E+hold", "E+hold", "E+hold", "E+hold", "E+hold", "NE+jump", "NE",
+  "NE", "NE", "NE", "NE", "NE+jump", "NE", "NE", "NE", "E+hold", "E+hold",
+  "E+hold", "NE+jump", "NE", "NE", "NE", "NE", "NE", "N", "N", "N",
+  "N", "N", "N", "N", "N", "N", "N", "NW", "NW", "NW",
+  "NW", "NW", "NW+jump", "NW+hold", "NW+hold", "NW+hold", "NW+hold", "NW+hold", "NW+hold", "NW+hold",
+  "NW+hold", "NW+hold", "NW+hold", "NW+hold", "W", "W", "W", "W", "W", "W",
+  "W", "W+jump", "W", "W", "NW", "W+jump", "W+hold", "W+hold", "W+hold", "W+hold",
+  "W+hold", "W+hold", "W+hold", "W+hold", "W+hold", "ring"
+]

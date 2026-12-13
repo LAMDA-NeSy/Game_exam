@@ -1,0 +1,9 @@
+[
+  "W", "W", "W", "W", "SW", "SW", "SW", "SW", "SW", "SW",
+  "SW+jump", "SW", "SW", "SW", "SW", "SW", "S+jump", "S", "SW", "SW",
+  "SW+jump", "SW+hold", "SW+hold", "SW+hold", "SW+hold", "SW+hold", "SW", "SW", "SW", "SW",
+  "SW", "SW", "W", "W", "NW", "NW", "NW", "NW", "NW", "NW",
+  "NW+jump", "NW", "NW", "NW", "NW", "NW", "NW", "NW", "NW", "NW",
+  "NW", "NW", "NW", "NW", "NW", "NW+jump", "NW", "NW", "NW", "NW",
+  "NW", "ring"
+]

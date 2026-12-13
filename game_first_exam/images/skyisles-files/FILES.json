@@ -1,0 +1,15 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:skyisles-files-0.1.1@sha256:c019986482a91466cd9273805d9406978b9fd6309e41ced4a0af61f3a1b9b751",
+  "source": "game_first_exam/benchmarks/skyisles",
+  "files": {
+    "UPSTREAM-LICENSE": "2edb38544e575afa000dc3f5541546a59e5163f2d1bd221d2d28694b74f35726",
+    "adapter.py": "a74d6ad19ea2574735acd6c78b6c4b642e1518fb273292b7ca8ea0955bfda161",
+    "engine.mjs": "5515e2f3080d0a6952cbbe59be9eb07a28d5203a4983c729b81e337041f32a39",
+    "install_three.py": "02f363d125c0e0c8ca8e9de82fdc3cca392955634553324985a171b872816644",
+    "instance_schema.py": "3c791d6c6f7b3a013047d05001414e9d8a1ea3bda5d6961568d05b47bf7fc584",
+    "metric_rules.py": "ea8bdc1ca83fcffd42b1ff87f526e99185d2904472745d9c3ee82a146fd93833",
+    "native.mjs": "3ed4c685b6be79baa7fe1c729a997b74d56bbb5bda9f945f5b35bb0ad4b6bedb",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "spectator.py": "2ae5ec22aff91b680e4b78eef0bfa14d5defb85fb352664981dc818dce2b0ab3"
+  }
+}
