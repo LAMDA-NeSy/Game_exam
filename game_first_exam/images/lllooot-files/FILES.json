@@ -1,0 +1,15 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:lllooot-files-0.1.0@sha256:6bff93c3f685d11537086fc9304bc50e9c61f69e1ec1b352dda5f571ed9bac78",
+  "source": "game_first_exam/benchmarks/lllooot",
+  "files": {
+    "UPSTREAM-LICENSE": "48153fb8d2793fbcbac3ab18bdbfd9c663723faf85c671c481fc28009ac3d03d",
+    "adapter.py": "c6e2e56dd0071344cce97628d86030645dca63e7baba3b40e82edbb82c4d686f",
+    "compile.cjs": "88228591baaf5def2154be02882165886d062b2488947a2592d3005588d73120",
+    "engine.cjs": "9a51de973753e786f5c9fb6ffbe3350fb2a0b74404665fd1f5eb7ca1737db18e",
+    "instance_schema.py": "b9755b5aefe736ee5266ba522be5b89a726592a64e0de64a641cbd6bfd3655c5",
+    "metric_rules.py": "71c63e84a3919af72021c448656564ef67fb2440cd106fa281d4c8c9621762d4",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "cb6b816aa8b2d332e1b4bbbadc4ae02e30ac7902d2f2fd3325d2e8604b010776",
+    "spectator.py": "7aa353cfb2905e86659a80581e4d001a1a70636b0835fe5df3a96bca699a0caa"
+  }
+}
