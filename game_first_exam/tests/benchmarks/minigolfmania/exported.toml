@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "minigolfmania-practice-i01-standard"
+source_task = "Mini Golf Mania-practice"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minigolfmania-leap-i01-standard"
+source_task = "Mini Golf Mania-leap"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minigolfmania-bend-i01-standard"
+source_task = "Mini Golf Mania-bend"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minigolfmania-windmill-i01-standard"
+source_task = "Mini Golf Mania-windmill"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minigolfmania-finale-i01-standard"
+source_task = "Mini Golf Mania-finale"
+protocol = "game-standard/2.2"
