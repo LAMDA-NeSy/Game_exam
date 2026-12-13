@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:sushipaws-files-0.1.0@sha256:467d570b36c072c4c1ec7d1987fd5e39bcb70b755b90f4cd5edb1defbe38e9bf",
+  "source": "game_first_exam/benchmarks/sushipaws",
+  "files": {
+    "adapter.py": "9df67b5fef54448476b471730f9db419f43a3adf40f9271ee66c1722f4d2e835",
+    "diner.mjs": "3bc7a5e356e76da0b57276b1a5d5c1cb50a0c351f585c4d971eea1ab300c4d48",
+    "instance_schema.py": "244b2149048b1cac8ab019722abaa710137fee90ed57fde1c3098470511d635e",
+    "metric_rules.py": "d948c7c9ea0404e362e5686c63a43dbe95eda6bb0fa1d5f9adeb5c390f9afc05",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "90de7dccdc031685d2e0034ec4c0f674b526601b3fc1d4f291465666e91c3d88",
+    "spectator.py": "1e263447e71efe4b5b0683b823f2da069c2bd992caceb43bb410ed6476b3186a"
+  }
+}
