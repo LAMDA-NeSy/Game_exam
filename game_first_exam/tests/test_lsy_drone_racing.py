@@ -1,0 +1,204 @@
+"""Native integration, scoring boundaries and controller isolation."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+
+root = Path(__file__).resolve().parents[2]
+bench = root / "game_first_exam/benchmarks/lsy_drone_racing"
+task = root / "game_first_exam/tasks/lsy_drone_racing/lsy-drone-racing-level2-i01-standard"
+sys.path[:0] = list(map(str, (bench, root / "game_first_exam/runtime", root / "shared/connection")))
+from adapter import Adapter, config
+from game_client import GameClient
+from grader import freeze, Channel
+from metric_rules import rank_key, score
+import practice
+import numpy as np
+
+
+def rows(k, steps):
+    return [dict(race=i + 1, steps=steps, gates=5 if i < k else 1,
+                 status="finished" if i < k else "dnf", time_s=(steps-1)/50 if i < k else None,
+                 terminated=True, truncated=False, stopped=False) for i in range(20)]
+
+
+class Racing(unittest.TestCase):
+    def test_score(self):
+        self.assertIsNone(score(rows(0, 50))["mean_time_s"])
+        self.assertIsNone(rank_key(score(rows(9, 600))))
+        self.assertLess(rank_key(score(rows(10, 900))), rank_key(score(rows(20, 950))))
+        self.assertEqual(score(rows(10, 1500))["mean_time_s"], 29.98)
+        with self.assertRaises(ValueError):
+            score(rows(20, 12)[:-1])
+        bad = rows(10, 850)
+        bad[0]["time_s"] += .02
+        with self.assertRaises(ValueError):
+            score(bad)
+
+    def test_rankings(self):
+        sys.path.insert(0, str(root / "scripts"))
+        from lsy_leaderboard import leaderboard, TASK
+        with tempfile.TemporaryDirectory() as folder:
+            def job(name, k, n, panel="b"):
+                d = Path(folder) / name
+                (d / "game-report").mkdir(parents=True)
+                v = d / "trial/verifier"
+                v.mkdir(parents=True)
+                results = rows(k, n)
+                m = score(results)
+                trial = dict(task=TASK, trial="trial", valid=True, digest="sha256:" + "d"*64,
+                             native_metrics=m, success=m["qualified"])
+                (d / "game-report/summary.json").write_text(json.dumps(dict(trials=[trial])))
+                event = dict(results=results, source_sha256="a"*64, panel_sha256=panel*64,
+                             practice=dict(instance_sha256="c"*64), **m)
+                (v / "event.json").write_text(json.dumps(event))
+                (v / "reward.json").write_text(json.dumps(dict(infra_error=0, success=m["qualified"],
+                                                               primary_score=m["completion_rate"])))
+                return d
+            jobs = [job("slow", 20, 800), job("fast", 10, 600), job("tie", 15, 600), job("dnf", 9, 50)]
+            board = leaderboard(jobs)
+            self.assertEqual([(r["rank"], r["job"]) for r in board["ranked"]],
+                             [(1, "fast"), (1, "tie"), (3, "slow")])
+            self.assertEqual(board["unqualified"][0]["job"], "dnf")
+            with self.assertRaises(ValueError):
+                leaderboard(jobs + [job("wrong", 15, 700, "f")])
+
+    def test_panel_and_deadline(self):
+        from grader import seeds
+        from unittest.mock import patch
+        with patch.dict(os.environ, LSY_PANEL_KEY=""):
+            with self.assertRaises(ValueError):
+                seeds()
+        with patch.dict(os.environ, LSY_PANEL_KEY="12" * 32):
+            panel = seeds()
+            self.assertEqual(len(set(panel)), 20)
+            self.assertNotIn("LSY_PANEL_KEY", os.environ)
+        with patch.dict(os.environ, LSY_PANEL_KEY="12" * 32):
+            self.assertEqual(seeds(), panel)
+        with subprocess.Popen(["cat"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
+            try:
+                channel = Channel(child)
+                channel.remaining = 0
+                with self.assertRaises(TimeoutError):
+                    channel.request({"op": "action"})
+            finally:
+                child.kill()
+
+    def test_release(self):
+        release = json.loads((bench / "SOURCE.json").read_text())
+        for level in ("level0", "level2"):
+            self.assertEqual(hashlib.sha256((bench / (level + ".toml")).read_bytes()).hexdigest(),
+                             release[level + "_sha256"])
+        self.assertFalse(config(2)["env"]["track"]["randomize"])
+
+    def test_practice(self):
+        session = practice.session = practice.Session()
+        with practice.HTTPServer(("127.0.0.1", 0), practice.Handler) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            self.addCleanup(server.shutdown)
+            url = "http://127.0.0.1:" + str(server.server_port)
+            client = GameClient(url)
+            course = client.level0()
+            self.assertNotIn("randomizations", course)
+            self.assertNotIn("seed", client.spec())
+            course["track"]["gate_order"] = [1, -3, 2, 4, 2]
+            course["track"]["gates"][0]["pos"][0] += .03
+            course["offsets"]["drone_mass"] = [[-.001], [.001]]
+            obs, _ = client.reset(course, seed=77)
+            self.assertEqual(obs["gate_sequence_direction"].tolist(), [1, -1, 1, 1, 1])
+            self.assertAlmostEqual(obs["gates_pos"][0, 0], .53)
+            fp = session.game.fingerprint()
+            session.game.observe()
+            self.assertIsNone(session.game.frame())
+            for a in ([0]*15, [np.nan]*16, [True]*16):
+                with self.assertRaises(ValueError):
+                    client.step(a)
+            self.assertEqual(fp, session.game.fingerprint())
+            a = np.r_[obs["pos"], np.zeros(6), obs["quat"], np.zeros(3)]
+            first = client.step(a)
+            client.reset(course, seed=77)
+            second = client.step(a)
+            for k in first[0]:
+                np.testing.assert_array_equal(first[0][k], second[0][k])
+            with self.assertRaises(ValueError):
+                client.reset(dict(course, level=2))
+            with self.assertRaises(ValueError):
+                client.reset(course, seed=0)
+            sample = (task / "instruction.md").read_text().split("```python\n")[1].split("```")[0]
+            exec(sample.replace("GameClient()", "GameClient(" + repr(url) + ")"), {})
+            session.game.close()
+            server.shutdown()
+
+    def test_native(self):
+        game = Adapter({"level": 2, "seed": 1337})
+        self.addCleanup(game.close)
+        obs = game.observe()
+        self.assertEqual(obs["gate_sequence"], [0, 1, 2, 3, 1])
+        for seen, pos, gate in zip(obs["gates_visited"], obs["gates_pos"], config(2)["env"]["track"]["gates"]):
+            if not seen:
+                np.testing.assert_allclose(pos, gate["pos"])
+        action = json.dumps(obs["pos"] + [0]*6 + obs["quat"] + [0]*3)
+        actual = game.step(action)
+        public = game.observe()
+        game.env.reset(seed=1337)
+        native, r, t, tr, _ = game.env.step(np.array(json.loads(action), dtype=np.float32))
+        for k in native:
+            np.testing.assert_array_equal(native[k], public[k])
+        self.assertEqual((actual.reward, actual.terminated, actual.truncated), (r, t, tr))
+
+    def test_snapshot(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "submission"
+            source.mkdir()
+            dst = Path(folder) / "snapshot"
+            self.assertIsNone(freeze(source, dst))
+            (source / "controller.py").write_text("pass")
+            (source / "data").mkdir()
+            (source / "data/x").write_bytes(b"version1")
+            snapshot = freeze(source, dst)
+            (source / "data/x").write_bytes(b"version2")
+            self.assertEqual((dst / "data/x").read_bytes(), b"version1")
+            self.assertEqual(len(snapshot), 2)
+            (source / "alias").symlink_to("controller.py")
+            self.assertIsNone(freeze(source, Path(folder) / "other"))
+
+    def test_isolation(self):
+        entry = Path("/opt/runner/entry")
+        test = entry / "controller.py"
+        self.assertFalse(test.exists())
+        test.write_text("""
+from lsy_drone_racing.control import Controller
+import os, socket
+assert os.geteuid() != 0 and "LSY_PANEL_KEY" not in os.environ
+for path in ("/proc/self/status", "/tests/level2.toml", "/repo/README.md", "/logs/verifier"):
+    assert not os.path.exists(path)
+for op in (lambda: open("/entry/file", "w"), socket.socket, os.fork):
+    try:
+        op()
+    except OSError:
+        pass
+    else:
+        raise AssertionError
+class Entry(Controller):
+    def compute_control(self, obs, info=None): pass
+""")
+        self.addCleanup(test.unlink)
+        with subprocess.Popen([sys.executable, "-I", "-B", str(bench / "worker.py")],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              env={"OPENBLAS_NUM_THREADS": "1"}) as child:
+            try:
+                ch = Channel(child)
+                self.assertEqual(ch.request(timeout=15), "ready")
+                self.assertEqual(ch.request(dict(op="start", obs={}, config={}), 5), "loaded")
+            finally:
+                child.kill()
+
+
+if __name__ == "__main__":
+    unittest.main()

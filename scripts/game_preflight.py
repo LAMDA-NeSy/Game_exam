@@ -25,16 +25,24 @@ def validate_task(row, task_path=None):
         raise ValueError(f'{task.name}: simulator/verifier instances differ')
     if (instance['benchmark'], instance['family']) != (row['benchmark'], row['family']):
         raise ValueError(f'{task.name}: suite and instance disagree')
+    schema = load_schema(row['benchmark'])
+    if hasattr(schema, 'bindings'):
+        mode = tc.mode_of(task)
+        protocol = schema.PROGRAM
+        if (mode != 'standard' or instance.get('program_protocol') != protocol
+                or config['metadata'].get('protocol') != protocol
+                or config['metadata']['instance_seed'] != instance['seed']
+                or config['agent']['timeout_sec'] != instance['development_s']):
+            raise ValueError(f'{task.name}: program metadata or development clock mismatch')
+        for file, expected in schema.bindings(config, ROOT).items():
+            copied, errors = files_image.copied_from(task / file)
+            if errors or copied != expected:
+                raise ValueError(f'{task.name}: unexpected program assets in {file}: {errors}')
+        return _check_collection(task, config, instance, mode)
     mode = tc.mode_of(task)
     expected_protocol = {'standard': PROTOCOL, 'realtime': 'game-realtime/1.0', 'privileged': None}[mode]
     if config['metadata'].get('protocol') != expected_protocol or config['metadata']['instance_seed'] != instance['seed']:
         raise ValueError(f'{task.name}: task metadata differs from instance')
-    positive(config['agent']['timeout_sec'], 'agent timeout')
-    for field in ('cpus', 'memory_mb', 'storage_mb'):
-        positive(config['environment'][field], field)
-    for name, expected in instance.get('asset_sha256', {}).items():
-        if hashlib.sha256((task / 'environment/sim' / name).read_bytes()).hexdigest() != expected:
-            raise ValueError(f'{task.name}: asset mismatch: {name}')
     paths = {
         'environment/Dockerfile': {
             '/app/game_client.py': ROOT / 'game_first_exam/runtime/game_client.py',
@@ -76,6 +84,16 @@ def validate_task(row, task_path=None):
         copied, errors = files_image.copied_from(task / file)
         if errors or any(copied.get(target) != source for target, source in expected.items()):
             raise ValueError(f'{task.name}: missing/stale public service binding in {file}: {errors}')
+    return _check_collection(task, config, instance, mode)
+
+
+def _check_collection(task, config, instance, mode):
+    positive(config['agent']['timeout_sec'], 'agent timeout')
+    for field in ('cpus', 'memory_mb', 'storage_mb'):
+        positive(config['environment'][field], field)
+    for name, expected in instance.get('asset_sha256', {}).items():
+        if hashlib.sha256((task / 'environment/sim' / name).read_bytes()).hexdigest() != expected:
+            raise ValueError(f'{task.name}: asset mismatch: {name}')
     collectors = config['verifier']['collect']
     services = [item['service'] for item in collectors]
     expected_services = {'privileged': ['rcb_monitor', 'main'], 'realtime': ['sim', 'rcb_monitor', 'main'], 'standard': ['rcb_monitor', 'main', 'sim']}[mode]

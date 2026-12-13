@@ -27,6 +27,7 @@ from game_runtime import report_code_metadata
 from prepare_games import load_suite, prepare, select_tasks
 import efe
 import run_games
+import task_conventions as tc
 
 
 class GameSelection(unittest.TestCase):
@@ -37,6 +38,11 @@ class GameSelection(unittest.TestCase):
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
+            if "--all" in flags:
+                self.assertCountEqual(names, [t.name for t in tc.iter_tasks() if tc.mode_of(t) == "standard"])
+                launch.assert_not_called()
+                pull.assert_not_called()
+                continue
             self.assertEqual(len(names), expected)
             self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
                                 for name in names))
