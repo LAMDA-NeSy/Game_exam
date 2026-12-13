@@ -1,0 +1,7 @@
+[
+  "halfleft", "wait+drop", "wait", "wait", "wait", "wait", "wait", "wait", "right+down", "halfright+down",
+  "tapright+tapup+drop", "down", "down", "halfdown", "up", "halfleft+up", "tapleft+tapdown+drop", "wait", "wait", "wait",
+  "wait", "left", "tapleft", "wait+drop", "down", "down", "halfdown", "up", "left+up", "left+tapup",
+  "tapleft", "tapleft+drop", "wait", "wait", "wait", "wait", "left+down", "tapright+tapup", "wait+drop", "down",
+  "down", "up", "up", "right+tapdown", "right+tapdown", "right", "right", "tapright+drop"
+]

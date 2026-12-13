@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:hotproperty-files-0.1.0@sha256:8050135df5f0050f604517bfd6e76e6a1d8b8cf1a8fc740a7d4f545babdc1ca0",
+  "source": "game_first_exam/benchmarks/hotproperty",
+  "files": {
+    "adapter.py": "c837a1353a76419ac4991a6c2c3bef53842e069783ef5156f9d7aeb24e77d68f",
+    "instance_schema.py": "9c09cb26fbc5ecbb528d9be8dd0e9d2e763f8fdd9400d104c5bb8722398c5ccf",
+    "metric_rules.py": "b0bc961a48b11ff2acc021e39a4745ab52136bfa6c2c451950d7be47f56e4b85",
+    "pilot.mjs": "675a6f1f01cddd9a6f70244d2260fb3a7149af7dc1f5c977d699e6a31b39129e",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "b61f9e7b1818c0ede23285cbed89de35cd561a9dbb979d2ae06851e117352f16",
+    "spectator.py": "bd15cda98c5f250a03d426102c852025dbb0d4bc5ab4d5756e6fab621572fb6b"
+  }
+}
