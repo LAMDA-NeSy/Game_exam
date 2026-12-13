@@ -1,0 +1,11 @@
+[
+  "push", "push", "push", "push", "push", "push", "push", "push", "push", "push",
+  "push", "push", "push", "push", "push", "push", "push", "push", "push", "push",
+  "push", "push", "push", "left", "left", "flip", "grind", "grind", "grind", "grind",
+  "grind", "grind", "grind", "grind", "grind", "grind", "grind", "pushflip", "coast", "coast",
+  "coast", "coast", "push", "push", "flip", "grind", "grind", "grind", "grind", "grind",
+  "grind", "grind", "grind", "grind", "grind", "pushflip", "coast", "coast", "coast", "coast",
+  "manual", "manual", "manual", "manual", "manual", "manual", "flip", "coast", "coast", "coast",
+  "coast", "coast", "coast", "coast", "coast", "coast", "coast", "coast", "coast", "coast",
+  "coast", "coast", "coast", "coast", "coast", "coast"
+]

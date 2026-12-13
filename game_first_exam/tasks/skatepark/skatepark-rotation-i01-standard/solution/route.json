@@ -1,0 +1,7 @@
+[
+  "push", "push", "push", "push", "push", "push", "push", "push", "push", "push",
+  "push", "push", "leftflip", "left", "left", "left", "coast", "coast", "rightflip", "right",
+  "right", "right", "coast", "coast", "manual", "manual", "manual", "manual", "manual", "manual",
+  "pushflip", "coast", "coast", "coast", "brakeflip", "coast", "coast", "coast", "coast", "coast",
+  "coast", "coast", "coast", "coast", "coast", "coast"
+]
