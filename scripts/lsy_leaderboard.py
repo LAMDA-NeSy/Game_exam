@@ -1,5 +1,6 @@
 """Rank trusted Harbor GameRecords jobs for LSY Drone Racing on one frozen test panel."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -27,6 +28,28 @@ def read_job(job):
             or reward["primary_score"] != metrics["completion_rate"]
             or any(event[k] != v for k, v in metrics.items())):
         raise ValueError(f"{job}: inconsistent score or invalid reward")
+    if trial["primary_score"] != metrics["completion_rate"]:
+        raise ValueError(f"{job}: inconsistent trial score")
+    files = event["files"]
+    if files is None:
+        if any(r["status"] != "no_entry" for r in event["results"]):
+            raise ValueError(f"{job}: missing submission evidence")
+    else:
+        directory = verifier.parent / "artifacts/app/output/submission"
+        if ("controller.py" not in files or any(r["status"] == "no_entry" for r in event["results"])
+                or directory.is_symlink()):
+            raise ValueError(f"{job}: inconsistent submission")
+        actual = {}
+        for path in directory.rglob("*"):
+            if path.is_symlink() or not (path.is_file() or path.is_dir()):
+                raise ValueError(f"{job}: invalid archived file")
+            if path.is_file():
+                with path.open("rb") as stream:
+                    actual[path.relative_to(directory).as_posix()] = hashlib.file_digest(stream, "sha256").hexdigest()
+        if files != actual:
+            raise ValueError(f"{job}: archived submission mismatch")
+    if hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest() != event["source_sha256"]:
+        raise ValueError(f"{job}: inconsistent submission digest")
     identity = (trial["digest"], event["practice"]["instance_sha256"], event["panel_sha256"])
     if not re.fullmatch("sha256:[0-9a-f]{64}", identity[0]) or not all(
             re.fullmatch("[0-9a-f]{64}", h) for h in identity[1:] + (event["source_sha256"],)):

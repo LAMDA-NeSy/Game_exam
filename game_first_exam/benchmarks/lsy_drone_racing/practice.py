@@ -63,6 +63,9 @@ class Session:
     runs = 0
     steps = 0
 
+    def __init__(self, instance):
+        self.instance = instance
+
     def reset(self, course, seed):
         cfg = validate(course)
         if seed is None:
@@ -72,7 +75,7 @@ class Session:
         if self.course == course:
             self.game.reset(seed)
         else:
-            game = Adapter(dict(level=0, seed=seed), cfg)
+            game = Adapter(self.instance, seed=seed, course=cfg)
             if self.game is not None:
                 self.game.close()
             self.game, self.course = game, copy.deepcopy(course)
@@ -136,7 +139,7 @@ def seal(*_):
 
 
 if __name__ == "__main__":
-    session = Session()
+    session = Session(json.loads(Path("/srv/instance.json").read_bytes()))
     signal.signal(signal.SIGUSR1, seal)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     Path("/data/server.pid").write_text(str(os.getpid()))

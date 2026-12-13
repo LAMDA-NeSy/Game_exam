@@ -86,13 +86,14 @@ jobs:
           path: jobs/
           retention-days: 7
   invariants:
-    needs: [static, adapters, harbor, fresh-clone-smoke]
+    needs: [static, adapters, harbor, fresh-clone-smoke, lsy-drone-racing]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - env:
+          LSY: ${{ needs.lsy-drone-racing.result }}
           STATIC: ${{ needs.static.result }}
           ADAPTERS: ${{ needs.adapters.result }}
           HARBOR: ${{ needs.harbor.result }}
           SMOKE: ${{ needs.fresh-clone-smoke.result }}
-        run: test "$STATIC" = success && test "$ADAPTERS" = success && test "$HARBOR" = success && test "$SMOKE" = success
+        run: test "$LSY" = success && test "$STATIC" = success && test "$ADAPTERS" = success && test "$HARBOR" = success && test "$SMOKE" = success

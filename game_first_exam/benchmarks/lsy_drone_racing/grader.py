@@ -161,7 +161,7 @@ def grade():
     files = freeze(Path("/app/output/submission"), ENTRY)
     rows = []
     if files:
-        game = Adapter(dict(level=2, seed=panel[0]))
+        game = Adapter(json.loads(instance), official_seed=panel[0])
         try:
             for i, seed in enumerate(panel, 1):
                 if i > 1:

@@ -47,21 +47,32 @@ def command(values):
 
 
 class Adapter:
-    def __init__(self, instance, assets=None):
-        cfg = config(instance["level"])
+    def __init__(self, instance, assets: Path | None = None, *, course=None, seed=None,
+                 official_seed=None):
+        # The packaged level files live beside this module. The task assets path
+        # carries the frozen instance, never user-supplied course overrides.
+        if assets is not None and json.loads((assets / "instance.json").read_bytes()) != instance:
+            raise ValueError("frozen instance mismatch")
+        if official_seed is not None:
+            if course is not None or seed is not None:
+                raise ValueError("only practice supports edits")
+            level, seed = instance["official_level"], official_seed
+        else:
+            level = instance["practice_level"]
+            if seed is None:
+                seed = instance["seed"]
+        cfg = config(level)
         cfg["sim"]["render"] = False
         e = cfg["env"]
-        if assets is not None:
-            if instance["level"] != 0:
-                raise ValueError("only practice supports edits")
-            e["track"] = assets["track"]
-            e["randomizations"] = assets["randomizations"]
+        if course is not None:
+            e["track"] = course["track"]
+            e["randomizations"] = course["randomizations"]
         self.env = JaxToNumpy(gymnasium.make(
             e["id"], freq=e["freq"], sim_config=ConfigDict(cfg["sim"]),
             sensor_range=e["sensor_range"], control_mode=e["control_mode"],
             track=ConfigDict(e["track"]), disturbances=ConfigDict(e["disturbances"]),
-            randomizations=ConfigDict(e.get("randomizations", {})), seed=instance["seed"]))
-        self.reset(instance["seed"])
+            randomizations=ConfigDict(e.get("randomizations", {})), seed=seed))
+        self.reset(seed)
 
     def reset(self, seed):
         self.obs, _ = self.env.reset(seed=seed)

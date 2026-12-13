@@ -21,10 +21,13 @@ import practice
 import numpy as np
 
 
+instance = json.loads((task / "tests/instance.json").read_bytes())
+
+
 def rows(k, steps):
     return [dict(race=i + 1, steps=steps, gates=5 if i < k else 1,
                  status="finished" if i < k else "dnf", time_s=(steps-1)/50 if i < k else None,
-                 terminated=True, truncated=False, stopped=False) for i in range(20)]
+                 terminated=True, truncated=steps == 1500, stopped=False) for i in range(20)]
 
 
 class Racing(unittest.TestCase):
@@ -52,9 +55,14 @@ class Racing(unittest.TestCase):
                 results = rows(k, n)
                 m = score(results)
                 trial = dict(task=TASK, trial="trial", valid=True, digest="sha256:" + "d"*64,
-                             native_metrics=m, success=m["qualified"])
+                             native_metrics=m, success=m["qualified"], primary_score=m["completion_rate"])
                 (d / "game-report/summary.json").write_text(json.dumps(dict(trials=[trial])))
-                event = dict(results=results, source_sha256="a"*64, panel_sha256=panel*64,
+                entry = v.parent / "artifacts/app/output/submission"
+                entry.mkdir(parents=True)
+                (entry / "controller.py").write_bytes(b"pass")
+                files = {"controller.py": hashlib.sha256(b"pass").hexdigest()}
+                digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+                event = dict(results=results, files=files, source_sha256=digest, panel_sha256=panel*64,
                              practice=dict(instance_sha256="c"*64), **m)
                 (v / "event.json").write_text(json.dumps(event))
                 (v / "reward.json").write_text(json.dumps(dict(infra_error=0, success=m["qualified"],
@@ -67,6 +75,46 @@ class Racing(unittest.TestCase):
             self.assertEqual(board["unqualified"][0]["job"], "dnf")
             with self.assertRaises(ValueError):
                 leaderboard(jobs + [job("wrong", 15, 700, "f")])
+
+            (jobs[0] / "trial/artifacts/app/output/submission/controller.py").write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                leaderboard(jobs)
+
+    def test_evidence(self):
+        for change in (dict(truncated=True), dict(terminated=1), dict(race=True),
+                       dict(status="no_entry", time_s=None)):
+            bad = rows(10, 600)
+            bad[0].update(change)
+            with self.assertRaises(ValueError):
+                score(bad)
+
+    def test_frozen_adapter(self):
+        sys.path.insert(0, str(root / "scripts"))
+        from config_schema import validate_instance, validate_spec
+        from game_schemas import register_schemas
+        register_schemas()
+        validate_instance(instance)
+        game = Adapter(instance, task / "environment/sim")
+        self.addCleanup(game.close)
+        with self.assertRaises(ValueError):
+            Adapter(instance, course={}, official_seed=11)
+        before = game.fingerprint()
+        validate_spec(game.spec(), instance)
+        game.observe()
+        game.frame()
+        for invalid in ("[]", "[true]", "[0,1]", "null", "[NaN]", "{"):
+            with self.assertRaises(ValueError):
+                game.step(invalid)
+        self.assertEqual(before, game.fingerprint())
+        hold = json.dumps(game.observe()["pos"][:2] + [.62] + [0]*6 + [0, 0, 0, 1] + [0]*3)
+        for _ in range(instance["native_max_steps"]):
+            last = game.step(hold)
+        self.assertTrue(last.truncated)
+        self.assertFalse(last.terminated)
+        final = game.fingerprint()
+        with self.assertRaises(ValueError):
+            game.step(hold)
+        self.assertEqual(final, game.fingerprint())
 
     def test_panel_and_deadline(self):
         from grader import seeds
@@ -97,7 +145,7 @@ class Racing(unittest.TestCase):
         self.assertFalse(config(2)["env"]["track"]["randomize"])
 
     def test_practice(self):
-        session = practice.session = practice.Session()
+        session = practice.session = practice.Session(instance)
         with practice.HTTPServer(("127.0.0.1", 0), practice.Handler) as server:
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
@@ -136,7 +184,7 @@ class Racing(unittest.TestCase):
             server.shutdown()
 
     def test_native(self):
-        game = Adapter({"level": 2, "seed": 1337})
+        game = Adapter(instance, official_seed=1337)
         self.addCleanup(game.close)
         obs = game.observe()
         self.assertEqual(obs["gate_sequence"], [0, 1, 2, 3, 1])
