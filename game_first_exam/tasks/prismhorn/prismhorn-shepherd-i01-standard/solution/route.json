@@ -1,0 +1,11 @@
+[
+  "upright+wide", "tapdown+wide", "tapright", "tapright", "tapright", "wait", "tapright", "upleft", "tapdown", "wait",
+  "tapdownleft", "wait", "wait", "tapdownleft", "downright", "downright", "upright", "tapdown", "wait", "wait",
+  "wait", "wait", "down", "tapdownright", "tapdown", "wait", "wait", "wait", "tapleft", "downleft",
+  "down", "tapupleft", "wait", "tapright", "right", "tapdownright", "tapright", "tapright", "wait", "tapupright",
+  "tapupright", "wait", "tapright", "wait", "tapright", "wait", "upleft", "up", "wait", "wait",
+  "tapright", "wait", "wait", "downleft", "left", "wait", "wait", "wait", "wait", "wait",
+  "right+narrow", "right+narrow", "right", "tapright", "tapright", "tapupleft", "tapleft", "upright", "tapdownright", "upright+narrow",
+  "tapdownright", "wait", "wait", "wait", "wait", "upright+wide", "wait+narrow", "tapupright", "wait", "wait",
+  "wait"
+]

@@ -1,0 +1,9 @@
+[
+  "right", "right", "right", "right", "right", "right", "right", "right", "right", "right",
+  "downright+narrow", "downright", "downright", "downright", "wait", "tapdownright", "wait", "wait", "wait", "wait",
+  "wait", "wait+flare", "wait", "wait", "wait", "tapupright", "wait", "wait", "wait", "tapupright",
+  "wait+flare", "tapupright+wide", "tapupright+narrow", "tapupright", "tapupright", "tapupright", "wait", "wait", "tapupright", "wait",
+  "wait", "tapupright", "wait", "tapupright", "wait", "wait", "tapupright", "wait", "tapupleft+flare", "tapright",
+  "wait", "tapupleft+flare", "tapdownright", "tapupleft", "wait+flare", "tapright", "tapupleft", "wait", "tapright+flare", "upright+wide",
+  "tapdownleft+flare", "tapupright", "wait+flare"
+]
