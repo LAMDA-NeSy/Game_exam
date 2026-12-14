@@ -32,13 +32,13 @@ import run_games
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+                                (["--all", "--standard", "--list"], 44)):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
+            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-", "hsplines-"))
                                 for name in names))
             launch.assert_not_called()
             pull.assert_not_called()
@@ -251,6 +251,32 @@ class HarborIntegration(unittest.TestCase):
         )
         (trial / "artifacts/data/final.json").write_text(json.dumps({"metrics": {"completion_score": 100 * success}}))
         return trial
+
+    def test_city_report_preserves_missing_and_rejects_incomparable_jobs(self):
+        from hsplines_rankings import report
+
+        _, plans = load_suite("hsplines")
+        task = plans["hsplines-starter-i01-standard"][0]
+        digest = "sha256:" + Packager.compute_content_hash(task)[0]
+        plan = {"task": {"name": task.name, "type": "local", "path": str(task), "digest": digest},
+                "agent": {"name": "oracle"}, "timeout_multiplier": 1}
+        provenance = {"report_code_sha256": report_code_metadata(), "runtime": {"resource_enforcement_requested": 0}}
+        other = self.root / "other"
+        other.mkdir()
+        for job, multiplier in ((self.job, 1), (other, 2)):
+            (job / "game-provenance.json").write_text(json.dumps(provenance))
+            trial = dict(plan, timeout_multiplier=multiplier)
+            lock = {"harbor": {"version": "0.23.0"}, "trials": [trial]}
+            (job / "lock.json").write_text(json.dumps(lock))
+        results = report([self.job])[task.name]
+        self.assertEqual(results["expected"], 1)
+        self.assertEqual(results["profile"]["task_timeout_sec"], 1200)
+        self.assertEqual(results["invalid"][0]["error"], "missing_trial")
+        self.assertFalse(results["by_score"])
+        with self.assertRaisesRegex(ValueError, "incomparable"):
+            report([self.job, other])
+        with self.assertRaisesRegex(ValueError, "duplicate job"):
+            report([self.job, self.job])
 
     def test_prepared_config_is_native_and_does_not_overwrite_task_sources(self):
         self.assertEqual(len(self.config.tasks), 1)
