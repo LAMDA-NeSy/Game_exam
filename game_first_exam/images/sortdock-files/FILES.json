@@ -1,10 +1,10 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:sortdock-files-0.2.0@sha256:2aa6cc796158f214b440ac9738fd4c00f730d4331bfccc56875ea80602bdfaf4",
+  "image": "ghcr.io/mll-lab-nu/efe:sortdock-files-0.3.0@sha256:dbcce78690c92e4fb016a5c24a1598d664febe828dbad1eb39a0c1d76241e65c",
   "source": "game_first_exam/benchmarks/sortdock",
   "files": {
     "adapter.py": "ed6f51be0b77a0c76d397dd4163b72fb4f13597bf94728494dd3854db43f7de5",
     "instance_schema.py": "4e384bbff30d6fdbaa3a3cef9f0d9121d70556d726f86faa8a52ea5e12558ab4",
-    "metric_rules.py": "65f80567098f1f8139c30e51fcae386e1e379e4b35beb1c2b7d684f980b688da",
+    "metric_rules.py": "9ede9858736453cf320e9888cd6dcf8aadc55c741659dfd3fc69b853942c6196",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "runtime_files.py": "d31ef181af91a99c76d31431ac17e48ae25ff3e4ed793d2e6c86b3f0d0a83553",
     "sort.cjs": "b3e4d3d474ef01b607cf140d501e58357cb834cd234a21f6d36e6e8ec6932ec5",

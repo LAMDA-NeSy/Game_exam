@@ -163,12 +163,33 @@ def qualifies(s, family):
     return family not in SHIFTS or violation(SHIFTS[family], s["switches"], s["deliveries"]) is None
 
 
+def after_dispatch(reachable, pickup, spare, switches):
+    # A parcel stays in hand while changing racks. The rack at dispatch may
+    # already be the next pickup rack. Track all feasible (rack, moves) pairs.
+    result = set()
+    for start, used in reachable:
+        upper = min(spare, switches - used)
+        for end in "012345":
+            minimum = int(start != pickup) + int(pickup != end)
+            for count in range(minimum, upper + 1):
+                # Any rack can be focused directly. With six racks a longer
+                # detour always exists except for a one-move round trip.
+                if count == 1 and minimum == 0:
+                    continue
+                result.add((end, used + count))
+    return result
+
+
 def validate_schedule(shift, m, steps):
-    log = m["deliveries"]
-    if type(m["switches"]) is not int or type(log) is not list or len(log) != m["done"]:
+    log, switches = m["deliveries"], m["switches"]
+    if type(switches) is not int or type(log) is not list or len(log) != m["done"]:
         raise ValueError("Invalid dispatch log")
+    penalties = (20 * m["done"] - m["score"]) // 10
+    if not 0 <= switches <= steps - 2 * len(log) - penalties:
+        raise ValueError("Invalid rack or step accounting")
     remaining = list(range(m["total"]))
-    last_rack, last_tick, moves = "0", 0, 0
+    reachable = {("0", 0)}
+    last_tick = 0
     for entry in log:
         if type(entry) is not list or len(entry) != 2 or any(type(x) is not int for x in entry):
             raise ValueError("Invalid dispatch event")
@@ -176,15 +197,26 @@ def validate_schedule(shift, m, steps):
         if order not in remaining[:4]:
             raise ValueError("Unavailable order")
         remaining.remove(order)
-        rack = shift.racks[order]
-        moved = int(rack != last_rack)
-        if not last_tick + 2 + moved <= tick <= steps:
+        spare = tick - last_tick - 2  # Reserve one pick and one successful dock click.
+        if spare < 0 or tick > steps:
             raise ValueError("Impossible dispatch time")
-        last_rack, last_tick, moves = rack, tick, moves + moved
-    penalties = (20 * m["done"] - m["score"]) // 10
-    if (not moves <= m["switches"] <= steps - 2 * len(log) - penalties
-            or not remaining and last_tick != steps):
-        raise ValueError("Invalid rack or step accounting")
+        reachable = after_dispatch(reachable, shift.racks[order], spare, switches)
+        if not reachable:
+            raise ValueError("Impossible rack itinerary")
+        last_tick = tick
+
+    # A wrong dock click needs a held parcel. Unused actions in completed
+    # intervals can be spent after picking. Any further penalties after the
+    # last dispatch require a fresh pick, including in a zero-delivery run.
+    tail = steps - last_tick
+    if tail and not remaining:
+        raise ValueError("Actions after completion")
+    for _, used in reachable:
+        tail_free = tail - (switches - used)
+        earlier_free = last_tick - 2 * len(log) - used
+        if tail_free >= 0 and penalties <= earlier_free + max(0, tail_free - 1):
+            return
+    raise ValueError("Invalid rack or step accounting")
 
 
 def validate_metrics(final, instance):

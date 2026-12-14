@@ -148,6 +148,62 @@ class NativeTests(unittest.TestCase):
                 self.assertEqual(game.observe()["violation"], expected)
                 self.assertEqual(game.metrics()["switches"], 2 if family == "freight" else 1)
 
+    def schedule_evidence(self, game):
+        return {"steps": game.steps, "metrics": game.metrics(), "success": game.success(),
+                "return": int(game.success()), "terminated": game.finished(), "truncated": False}
+
+    def test_change_rack_with_parcel_in_hand(self):
+        config = load(TASKS / "sortdock-queue-i01-standard")
+        game = self.scheduled("queue")
+        for action in ("rack1", "pick0", "rack2", "italy", "pick5", "france"):
+            game.step(action)
+            validate_metrics(self.schedule_evidence(game), config)
+        self.assertEqual(game.metrics()["deliveries"], [[0, 4], [1, 6]])
+        self.assertEqual(game.metrics()["switches"], 2)
+
+        # With one fewer action before dispatch, the second rack cannot
+        # have been reached in time. Later spare actions cannot fix it.
+        for log in ([[0, 3], [1, 5]], [[0, 4], [1, 5]], [[0, 2], [1, 6]]):
+            bad = self.schedule_evidence(game)
+            bad["metrics"]["deliveries"] = log
+            with self.assertRaises(ValueError):
+                validate_metrics(bad, config)
+        bad = self.schedule_evidence(game)
+        bad["metrics"]["switches"] = 1
+        with self.assertRaises(ValueError):
+            validate_metrics(bad, config)
+
+    def test_detours_waits_and_wrong_dock_costs(self):
+        config = load(TASKS / "sortdock-queue-i01-standard")
+        game = self.scheduled("queue")
+        for action in ("rack1", "pick0", "france", "rack3", "rack2", "italy",
+                       "pick5", "france", "rack3", "pick0", "germany", "germany"):
+            game.step(action)
+            validate_metrics(self.schedule_evidence(game), config)
+        self.assertEqual(game.metrics()["score"], 10)
+        self.assertEqual(game.metrics()["deliveries"], [[0, 6], [1, 8]])
+        bad = self.schedule_evidence(game)
+        # Another wrong dock click would use the only action available
+        # to pick a parcel after the second dispatch.
+        bad["metrics"]["score"] -= 10
+        with self.assertRaises(ValueError):
+            validate_metrics(bad, config)
+
+    def test_wrong_dock_requires_a_pick(self):
+        config = load(TASKS / "sortdock-queue-i01-standard")
+        game = self.scheduled("queue")
+        game.step("rack0")
+        game.step("rack1")
+        validate_metrics(self.schedule_evidence(game), config)
+        bad = self.schedule_evidence(game)
+        bad["metrics"]["score"] = -10
+        with self.assertRaises(ValueError):
+            validate_metrics(bad, config)
+        game.step("pick0")
+        game.step("france")
+        validate_metrics(self.schedule_evidence(game), config)
+        self.assertEqual(game.metrics()["score"], -10)
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:
