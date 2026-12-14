@@ -19,6 +19,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python ci_checks/check-games.py
+  lsy-drone-racing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: docker build -f game_first_exam/tests/envs/lsy_drone_racing.Dockerfile -t game-tests:lsy_drone_racing .
+      - run: docker run --rm --network none -v "$PWD:/repo:ro" game-tests:lsy_drone_racing bash game_first_exam/tests/run.sh lsy_drone_racing
   adapters:
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -78,13 +86,14 @@ jobs:
           path: jobs/
           retention-days: 7
   invariants:
-    needs: [static, adapters, harbor, fresh-clone-smoke]
+    needs: [static, adapters, harbor, fresh-clone-smoke, lsy-drone-racing]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - env:
+          LSY: ${{ needs.lsy-drone-racing.result }}
           STATIC: ${{ needs.static.result }}
           ADAPTERS: ${{ needs.adapters.result }}
           HARBOR: ${{ needs.harbor.result }}
           SMOKE: ${{ needs.fresh-clone-smoke.result }}
-        run: test "$STATIC" = success && test "$ADAPTERS" = success && test "$HARBOR" = success && test "$SMOKE" = success
+        run: test "$LSY" = success && test "$STATIC" = success && test "$ADAPTERS" = success && test "$HARBOR" = success && test "$SMOKE" = success

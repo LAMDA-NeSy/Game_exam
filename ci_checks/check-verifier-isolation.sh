@@ -45,6 +45,8 @@ ag = d.get("agent") or {}
 # Appendix H.6: the default is the allowlist; open egress is the task author's own declaration in Harbor's own field,
 # `[agent] network_mode = "public"` (task_conventions.network_of), never a list kept here
 md = d.get("metadata") or {}
+if md.get("protocol") == "lsy-drone-racing-program/1.0" and ag.get("network_mode") != "allowlist":
+    fail("LSY requires model API allowlisting")
 if "network" in md:
     fail(f'[metadata] network = {md["network"]!r}: the egress is declared by [agent] network_mode alone ("allowlist", or "public" for open egress; scripts/task_conventions.py normalize moves it)')
 if ag.get("network_mode") == "public":
@@ -52,6 +54,9 @@ if ag.get("network_mode") == "public":
         fail('[agent] network_mode = "public" (open egress) with allowed_hosts: drop the list, or put the task on the allowlist')
 elif ag.get("network_mode") != "allowlist":
     fail('[agent].network_mode must be "allowlist" (PROTOCOL Appendix H.6: the model APIs and the package registries; the generator writes it, scripts/set_agent_egress.py allowlist), or "public" where the task\'s author chose open egress')
+elif md.get("protocol") == "lsy-drone-racing-program/1.0":
+    if sorted(ag.get("allowed_hosts", [])) != ["api.anthropic.com", "api.deepseek.com", "api.openai.com"]:
+        fail("LSY permits only model API hosts")
 elif not ag.get("allowed_hosts"):
     fail('[agent] allowlist without allowed_hosts (the agent could not reach its model API)')
 else:

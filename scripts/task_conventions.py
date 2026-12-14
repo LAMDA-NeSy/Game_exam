@@ -74,6 +74,7 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
 BENCHMARK_TABLE = [
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
+    ("lsy-drone-racing-", "LSY Drone Racing", "lsy_drone_racing"),
     ("crafter-", "Crafter", "crafter"),
     ("textworld-", "TextWorld", "textworld"),
     ("minigrid-", "MiniGrid", "minigrid"),
@@ -220,6 +221,10 @@ CUTOFF_NOTE_TASK["minihack-room-i01-standard"] = (
 )
 CUTOFF_NOTE_START = "This is wall-clock time from the start of your session;"   # how an earlier note is recognised
 WALL_CLOCK_ENV = "RCB_WALL_CLOCK_S"              # the standard modes' sim service: what its /spec budget and time_left_s report
+CUTOFF_NOTE_OWN["LSY Drone Racing", "standard"] = (
+    "Development and practice share one wall clock from session start, including setup and tool calls. "
+    "Check `deadline_utc` and `time_left_s` in `/run/rcb-limits/usage.json`. "
+    "Save your entry before the cutoff. The 20 official races run separately after collection.")
 CUTOFF_CAP = 14400                               # PROTOCOL §2, no benchmark excepted (ci_checks/check-cutoffs.py)
 # The repository's task tree: one folder per benchmark, tasks/<folder>/<task>/ (a task dir's name says its benchmark,
 # bench_of; GitHub lists at most 1000 entries of a folder). The folder of each label: BENCHMARK_TABLE's third column.
@@ -368,7 +373,7 @@ def check_layout(tasks_dir: Path | None = None) -> list[str]:
     bad += [f"BENCHMARK_DIRS {b!r}: not a BENCHMARKS label" for b in sorted(set(BENCHMARK_DIRS) - labels)]
     folders = collections.Counter(BENCHMARK_DIRS.values())
     bad += [f"BENCHMARK_DIRS: folder {f!r} given to {k} labels" for f, k in folders.items() if k > 1]
-    bad += [f"BENCHMARK_DIRS: folder {f!r} is not a lowercase slug" for f in folders if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", f)]
+    bad += [f"BENCHMARK_DIRS: folder {f!r} is not a lowercase slug" for f in folders if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", f)]
     roots = (tasks_dir,)
     for p in sorted(p for root in roots for p in root.iterdir()):
         if p.name in TASKS_TOP_FILES and p.is_file():
@@ -821,6 +826,11 @@ def render_external(task: "Path | str" = "") -> str:
     # the words above are the baseline every task carries; a task may add STRICTER requirements of
     # its own on top (never looser), as `[metadata.honour] stricter = "..."` in its task.toml, rendered after them
     stricter = ((metadata_of(task).get("honour") or {}).get("stricter", "")) if isinstance(task, Path) else ""
+    if isinstance(task, Path) and metadata_of(task).get("protocol") == "lsy-drone-racing-program/1.0":
+        text = ("You may use the installed tools and libraries, write simulations, generate data and train locally. "
+                "Network access is limited to model API hosts for inference. Do not use web search, browsing, "
+                "external retrieval, online solutions or remote tools, including through a model API. "
+                "Package downloads are unavailable. See `/app/controller-requirements.txt` for the submission libraries.")
     if stricter:
         text = text.rstrip() + "\n\nAdditional rules for this task (stricter than the above): " + str(stricter).strip()
     return EXTERNAL_HEADING + "\n" + text + "\n"
