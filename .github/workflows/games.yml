@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        benchmark: [common, minigrid, crafter, textworld, babaisai, minihack]
+        benchmark: [common, minigrid, crafter, textworld, babaisai, minihack, minimetro]
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -71,6 +71,14 @@ jobs:
             sudo apt-get update && sudo apt-get install -y ffmpeg
           fi
           ffmpeg -v error -i jobs/fresh-clone-room/*/artifacts/data/replay.mp4 -f null -
+      - name: Check Mini Metro through Harbor with reference inputs and no actions
+        run: |
+          for agent in oracle nop; do
+            harbor run --game-suite minimetro --standard -i minimetro-delta-i05-standard \
+              -c "configs/harbor/$agent.json" --plugin game_harbor:GameRecords \
+              --jobs-dir "$PWD/jobs" --job-name "metro-$agent" -y
+          done
+          python ci_checks/check-minimetro.py jobs/metro-oracle jobs/metro-nop
       - uses: actions/upload-artifact@v4
         if: always()
         with:
