@@ -72,6 +72,7 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
 # benchmark's game_first_exam/benchmarks/<folder>/; BENCHMARKS and BENCHMARK_DIRS below are views of this table, and
 # ci_checks/ci_scope.py --check holds its UNITS / FILES_IMAGE to it. A new benchmark adds one row here.
 BENCHMARK_TABLE = [
+    ("stardojo-", "StarDojo-Lite", "stardojo"),
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
@@ -204,7 +205,14 @@ CUTOFF_NOTE = {
 CUTOFF_NOTE["realtime"] = CUTOFF_NOTE["standard"]
 assert set(CUTOFF_NOTE) == set(MODE_REGISTRY), "every mode of MODE_REGISTRY needs its CUTOFF_NOTE (PROTOCOL §5)"
 # A benchmark whose service counts the limit its own way has a note of its own (PROTOCOL §5).
-CUTOFF_NOTE_OWN = {}   # (benchmark label, mode) -> its note
+CUTOFF_NOTE_OWN = {  # (benchmark label, mode) -> its note
+    ("StarDojo-Lite", "standard"): (
+        "The wall-clock budget starts with your session and includes waiting for the game and running tools. "
+        "At the cutoff the episode is graded as it stands. Use `deadline_utc` and `time_left_s` in "
+        "`/run/rcb-limits/usage.json` to plan around the agent deadline. The client's clock starts at the first "
+        "`observe()` or accepted action, whichever comes first. `spec()` does not start that clock."
+    ),
+}
 CUTOFF_NOTE_TASK = {}
 CUTOFF_NOTE_TASK["crafter-survival-i01-realtime"] = (
     "The wall-clock budget starts with your session and includes startup, planning and tool execution. "
