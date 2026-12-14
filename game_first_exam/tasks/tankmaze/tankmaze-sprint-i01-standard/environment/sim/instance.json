@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "tankmaze",
+  "env_id": "tankmaze-sprint",
+  "family": "sprint",
+  "seed": 42,
+  "max_steps": 25,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "c4c3b7198728475089ed361b75c2ebd7f9cd7dde6f1d5fa2ee965963b8ff955f"
+}
