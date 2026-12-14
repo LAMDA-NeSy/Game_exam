@@ -7,12 +7,12 @@ Manage one city for 120 simulated months. Maximize both final population and cit
 - You have 20,000 funds and 1024 commands. Run Python in `/app`. Scripts share one city and may issue multiple commands. Print observations as needed. No resets or file submission.
 - **Growth.** Zoning reserves land for housing (residential) or jobs (commercial and industrial). Only `advance` moves time. Zones grow or decline with demand, power, road access and local conditions.
 - **Connections.** Roads at zone edges allow travel between zones. Coal and nuclear plants supply power through conductive tiles such as wires. Ordinary roads do not conduct power. Road–wire crossings support both networks. Diagonal contact alone connects neither.
-- **Finance.** Construction costs and policy changes apply immediately. Taxes and maintenance settle every 12 months. Higher taxes can raise revenue but slow growth. Lower funding can weaken services.
+- **Finance.** Construction costs and policy changes apply immediately. Taxes and maintenance settle every 12 months unless taxable population rounds to zero. Higher taxes can raise revenue but slow growth. Lower funding can weaken services.
 - **Bankruptcy.** Each `advance` ending at zero funds adds the actual months advanced to `zero_funds_months`. A positive ending balance resets it. At 12 or more, bankruptcy ends play even on the final turn.
 
 ## Scoring
 
-Finish all months without bankruptcy, even on your last command, to earn **1**. Bankruptcy or stopping early (including time or command limits) earns **0**. Finishers rank separately on each metric, highest first, ties shared. An empty city can finish with 0 people and 500 points.
+Completing all months without bankruptcy earns **1**, even on the last command. Bankruptcy or ending early (including time or command limits) earns **0**. Only finishers rank on each metric, highest first, ties shared. An empty city can finish with 0 people and 500 points.
 
 - **Population** = `20 * (resPop + 8 * (comPop + indPop))` from `city["stats"]["census"]`.
 - **City score (0–1000)** blends the previous score with a new assessment of growth, power, services, taxes, crime, pollution, housing costs, traffic, unemployment and fires. See `city["stats"]["evaluation"]["problems"]` for reported issues.
@@ -27,13 +27,12 @@ game = GameClient()
 grammar = game.spec()["action_schema"]
 state = game.observe()
 city = state["observation"]
-stats = city["stats"]
-print(stats, city["months_remaining"])
+print(city["stats"], city["months_remaining"])
 grid = tiles(city)
 sites = buildable(city, "residential", limit=3)
 print(sites, city["history"]["residential"][:3])
 
-# Example only. Placing a zone spends a command and may cost funds.
+# Example only. Placement spends a command and may cost funds.
 # if sites and not state["done"]:
 #     x, y = sites[0]
 #     state = game.step(f"place residential {x} {y} brp", expected_step=state["step"])
@@ -45,7 +44,7 @@ print(sites, city["history"]["residential"][:3])
 
 ### Observations
 
-- `stats` gives `population`, `score`, `funds`, `year` and `month` (0–11). In `stats["demand"]`, positive values favor development and negative values signal oversupply. Zero still allows placement. At high census counts, missing a stadium, airport or port can cap residential, commercial or industrial demand respectively.
+- `stats = city["stats"]` gives `population`, `score`, `funds`, `year` and `month` (0–11). In `stats["demand"]`, positive values favor development and negative values signal oversupply. Zero still allows placement. At high census counts, missing a stadium, airport or port can cap residential, commercial or industrial demand respectively.
 - After advancing, check `poweredZoneCount` and `unpoweredZoneCount` in `stats["census"]`. `stats["isPowered"]` means at least one zone has power.
 - `city["history"]` holds 120 samples per series, newest first, every 10 months, zero-padded. Keys are `residential` (`resPop // 8`), `commercial`, `industrial`, `crime`, `pollution` and `money` (scaled cash flow, not balance).
 - `tiles(city)` decodes `city["map"]` (base64, little-endian uint16). Index `grid[y * 120 + x]` from the top left, x rightward 0–119, y downward 0–99.
@@ -69,9 +68,9 @@ Use lowercase, single spaces and integers without leading zeros. Brackets denote
 | bulldozer | tile or building | varies |
 
 - `place TOOL X Y [FLAGS]` returns `success`, `cost` and sometimes `reason`. Use any subset of `brp` in order. `b` attempts clearing before placement. After success, `r` tries to connect a road (possibly a stub), then `p` tries to connect power. Helpers can cost extra, including clearing before a failed placement. Check `auto_actions` for `failed` and `reason` even when placement succeeds.
-- `batch TOOL X Y [FLAGS];TOOL X Y [FLAGS]` takes 1–50 placements, no spaces around semicolons. The first primary failure stops the batch without rollback. Inspect each entry in `results` as above, plus `succeeded`, `failed`, `skipped` and `total_cost`. Both `attempted` and `completed` include the failed attempt.
+- `batch TOOL X Y [FLAGS];TOOL X Y [FLAGS]` takes 1–50 placements, no spaces around semicolons. The first failed placement stops the batch without rollback. Failed helper actions alone do not stop it. Inspect each entry in `results` as above, plus `succeeded`, `failed`, `skipped` and `total_cost`. `attempted` and `completed` both count failures.
 - `line TOOL X1 Y1 X2 Y2` includes both endpoints. `rect TOOL X Y WIDTH HEIGHT` outlines a rectangle from its upper left (width 1–120, height 1–100). An out-of-bounds rectangle returns `outside_map` at zero cost. Both accept only `road`, `rail` or `wire`. Check `cost` and compare `tiles_placed` with `tiles_attempted` for partial work.
-- `tax RATE` (0–20%) and `budget FIRE POLICE ROAD` (each 0–100%) return empty feedback. Check `stats["budget"]` for `taxRate`, `firePercent`, `policePercent`, `roadPercent` and `cashFlow` (revenue minus full maintenance needs).
+- `tax RATE` (0–20%) and `budget FIRE POLICE ROAD` (each 0–100%) return empty feedback. Check `stats["budget"]` for `taxRate`, `firePercent`, `policePercent`, `roadPercent` and `cashFlow` (annual tax revenue minus full maintenance needs, zero if skipped).
 - `advance N` moves 1–24 months, capped at `city["months_remaining"]`. Check `city["feedback"]["months_advanced"]`. Play ends immediately at the target month.
 
 ## External material

@@ -113,6 +113,23 @@ class CityTests(unittest.TestCase):
                 census = submit(game, "advance 1")["observation"]["stats"]["census"]
                 self.assertEqual((census["poweredZoneCount"], census["unpoweredZoneCount"]), (0, 1))
 
+    def test_annual_maintenance(self):
+        # Identical road costs, but the small Starter city has no taxable population yet.
+        for family, charge in (("starter", 0), ("waterfront", 7)):
+            with self.subTest(family=family):
+                game = self.game(family)
+                for action in json.loads((task(family) / "solution/actions.json").read_text()):
+                    if action.startswith("advance "):
+                        break
+                    submit(game, action)
+                funds = submit(game, "tax 0")["observation"]["stats"]["funds"]
+                before = submit(game, "advance 11")["observation"]["stats"]
+                self.assertEqual(before["funds"], funds)
+                after = submit(game, "advance 1")["observation"]["stats"]
+                self.assertEqual(after["budget"]["roadMaintenanceBudget"], 7)
+                self.assertEqual(after["budget"]["cashFlow"], -charge)
+                self.assertEqual(after["funds"], funds - charge)
+
     def test_native_reference(self):
         # Direct HeadlessGame.fromSeed + 20 individual placements + annual tick(12).
         # Each checkpoint includes sha256(JSON.stringify(getMap().tiles))[:12].
