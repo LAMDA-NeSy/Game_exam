@@ -8,14 +8,14 @@
 | Simulator / robot | `sortdock` / `game-agent` |
 | Family / instance | `customs` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 35 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 178 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Complete all 16 orders in sequence on level 4 with a final score of at least 320.
+Adapter scheduling variant, level 4. Deliver all 16 parcels for 320 points with at most 9 rack changes. Meet every dispatch window.
 
 ## Difficulty
-The decision budget is 59.
+The decision budget is 45.
 
 ## Reference solution
 The oracle replays a route through the public client.

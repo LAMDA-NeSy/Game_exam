@@ -12,7 +12,7 @@
   "env_id": "sortdock-customs",
   "family": "customs",
   "seed": 42,
-  "max_steps": 59,
+  "max_steps": 45,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "b95f821c9d3b832d99cae41c8f264eeed8efbe548dc686d0253ab86057faba62"
+  "initial_state_sha256": "657e00b05538ff5d46f64cbe11c5c28053884a0f151f4a378a67673818129e3b"
 }

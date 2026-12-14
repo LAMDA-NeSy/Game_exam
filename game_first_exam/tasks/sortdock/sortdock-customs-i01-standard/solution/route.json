@@ -1,8 +1,6 @@
 [
-  "rack1", "rack2", "rack3", "rack4", "rack5", "rack0", "rack3", "pick3", "italy", "rack1",
-  "pick3", "italy", "rack3", "pick5", "france", "rack5", "pick0", "germany", "rack0", "pick1",
-  "france", "rack4", "pick4", "france", "rack5", "pick5", "germany", "rack4", "pick5", "germany",
-  "pick2", "germany", "rack0", "pick3", "italy", "rack5", "pick4", "italy", "rack1", "pick0",
-  "italy", "rack4", "pick0", "germany", "rack0", "pick0", "germany", "rack4", "pick1", "italy",
-  "rack5", "pick2", "germany"
+  "rack1", "pick3", "italy", "rack3", "pick3", "italy", "pick5", "france", "rack5", "pick0",
+  "germany", "pick5", "germany", "rack0", "pick1", "france", "pick3", "italy", "rack4", "pick4",
+  "france", "pick5", "germany", "pick2", "germany", "pick0", "germany", "pick1", "italy", "rack1",
+  "pick0", "italy", "rack5", "pick4", "italy", "pick2", "germany", "rack0", "pick0", "germany"
 ]

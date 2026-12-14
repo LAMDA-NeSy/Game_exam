@@ -4,7 +4,7 @@ FIELDS = set()
 PROFILES = {"native-state-v1"}
 METRICS = {"win"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'inbound': (42, 26), 'parcel': (42, 38), 'queue': (42, 48), 'customs': (42, 59), 'freight': (42, 67), 'transfer': (42, 79), 'rush': (42, 90), 'terminal': (42, 102), 'warehouse': (42, 109)}
+SCENARIOS = {'inbound': (42, 26), 'parcel': (42, 38), 'queue': (42, 36), 'customs': (42, 45), 'freight': (42, 57), 'transfer': (42, 70), 'rush': (42, 78), 'terminal': (42, 92), 'warehouse': (42, 108), 'nightshift': (42, 104), 'airbridge': (42, 107), 'lastcall': (42, 112)}
 
 
 def validate(value):

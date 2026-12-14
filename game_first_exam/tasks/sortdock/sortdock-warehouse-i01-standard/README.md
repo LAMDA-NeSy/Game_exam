@@ -8,14 +8,14 @@
 | Simulator / robot | `sortdock` / `game-agent` |
 | Family / instance | `warehouse` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 28 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 138 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Complete all 36 orders in sequence on level 9 with a final score of at least 720.
+Adapter scheduling variant, level 9. Deliver all 36 parcels for 720 points with at most 23 rack changes. Meet every dispatch window. Respect dock spacing.
 
 ## Difficulty
-The decision budget is 109.
+The decision budget is 108.
 
 ## Reference solution
 The oracle replays a route through the public client.

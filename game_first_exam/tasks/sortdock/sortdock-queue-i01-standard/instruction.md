@@ -1,16 +1,22 @@
 # Backorder Storehouse · queue
 
-Complete all 12 orders in sequence on level 3 with a final score of at least 240. Full completion scores 1. Any other outcome scores 0.
+Adapter scheduling variant, level 3. Deliver all 12 parcels for 240 points with at most 8 rack changes. Full completion scores 1. Any other outcome scores 0.
 
 ## Rules and controls
 
-There are six racks with six slots each. rack0 to rack5 switch your view. parcels lists the six labels on the current rack in order, null for delivered parcels. Remember where labels are. pick0 to pick5 select one parcel from the current rack or put it back by clicking the same slot. You have one hand. held shows its label. orders lists up to four upcoming labels. Match the first exactly including leading zeros. Select france, germany or italy to deliver to a dock. Correct deliveries earn 20 points. Wrong orders and wrong countries cost 10 and leave the parcel in hand. Each action advances one simulated second until completion. The native timer starts at 120 seconds.
+You start at rack 0 with one free hand. rack0 to rack5 focus a rack. parcels lists its six slots in order, null for delivered parcels. pick0 to pick5 take a parcel from this rack. Click the same slot to put it back. held gives its label. Match the entire label including leading zeros. Select france, germany or italy to dispatch. Each correct delivery earns 20 points. A wrong order or country costs 10 and leaves the parcel in hand. Each action spends one simulated second until the last dispatch, which stops the 120-second native clock immediately.
+
+Native sequence (levels 1 and 2). Remember labels as you inspect racks. orders previews up to four labels. Only the first may be dispatched.
+
+Adapter scheduling variant (levels 3 through 9). You receive the complete fixed manifest, with one row per order in original sequence. Each row is [label, rack, slot, earliest, latest]. You may dispatch any of the first four remaining labels shown in orders. The adapter places your chosen visible order first for the native dock check. A successful dispatch removes just that order, preserving the relative order of all others and bringing the next waiting order into view. A rejection leaves the queue unchanged.
+
+For scheduling, count all actions starting at 1. Dispatch each order on an action number between earliest and latest inclusive. Each actual change of rack increments switches. Never exceed switch_limit. Selecting the current rack spends one action without adding a switch, so you can wait. For two successive deliveries to the same country, even with other countries in between, the difference between their action numbers must be at least dock_gap[country]. A closure [country, first, last] in closures prohibits dispatch there on actions first through last inclusive. Picking is unrestricted by these times. deliveries records [zero-based manifest index, dispatch action]. A timing or switch violation is permanent and appears in violation. Native play continues, but the exam requires all deliveries, the full score and no violation.
 
 Each parcel has a three-letter airport prefix. France uses CDG NCE LYS MRS TLS ORY BSL BOD NTE SXB LIL AJA BES BIA MPL CLY FSC RNS BIQ EGC LIG CFE LRH PUF LDE BVE EBU PGF BVA PIS. Germany uses FRA MUC DUS TXL HAM STR CGN HAJ SXF NUE LEJ BRE DRS DTM FMM FDH FKB FMO SCN PAD GWT RLG HHN LBC KSF HDF ERF MHG NRN. All other prefixes go to Italy.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 48 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 36 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient
@@ -34,6 +40,6 @@ The network is open. You may install packages (pip, apt), and you may search for
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
-You have 43 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+You have 186 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
 This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

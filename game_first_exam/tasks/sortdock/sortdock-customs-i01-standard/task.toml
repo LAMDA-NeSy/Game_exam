@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/sortdock-customs-i01-standard"
-description = "Complete all 16 orders in sequence on level 4 with a final score of at least 320."
+description = "Adapter scheduling variant, level 4. Deliver all 16 parcels for 320 points with at most 9 rack changes. Meet every dispatch window."
 keywords = ["game", "sortdock", "simulation", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 35.0
+timeout_sec = 178.0
 network_mode = "public"
 
 [environment]

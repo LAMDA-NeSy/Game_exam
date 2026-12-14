@@ -8,14 +8,14 @@
 | Simulator / robot | `sortdock` / `game-agent` |
 | Family / instance | `freight` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 33 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 170 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Complete all 20 orders in sequence on level 5 with a final score of at least 400.
+Adapter scheduling variant, level 5. Deliver all 20 parcels for 400 points with at most 12 rack changes. Meet every dispatch window. Respect dock spacing.
 
 ## Difficulty
-The decision budget is 67.
+The decision budget is 57.
 
 ## Reference solution
 The oracle replays a route through the public client.

@@ -10,6 +10,6 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI, MiniHack/NLE and Backorder Storehouse. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
-[Backorder Storehouse integration notes](game_first_exam/benchmarks/sortdock/README.md) — Nine native order counts, four to thirty-six deliveries. Shelf selection replaces walking. The pinned game script is fetched at build time. Replays use schematic views.
+[Backorder Storehouse integration notes](game_first_exam/benchmarks/sortdock/README.md) — Native FIFO dispatch on levels 1 and 2. The adapter adds four-order scheduling on levels 3 to 9, including three extra level 9 manifests with dock closures. All releases use the pinned native package, dock, timer and scoring logic.
 
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.

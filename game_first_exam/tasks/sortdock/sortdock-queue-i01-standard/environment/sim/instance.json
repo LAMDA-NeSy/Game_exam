@@ -12,7 +12,7 @@
   "env_id": "sortdock-queue",
   "family": "queue",
   "seed": 42,
-  "max_steps": 48,
+  "max_steps": 36,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "f9035cb889c487520974526868e7b6bd0d1949635d6d4a942fe0512c9e0d1280"
+  "initial_state_sha256": "af179a7d6b8230806975be9d0a91f85fce43002e52b0ea4806af0e38529ca993"
 }

@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "2.0.0"
+version = "3.0.0"
 tier = "development"
-name = "games-sortdock-v2.0.0"
+name = "games-sortdock-v3.0.0"
 files_images = ["connection-files", "game-files", "sortdock-files"]
 
 [[tasks]]
@@ -48,3 +48,18 @@ family = "terminal"
 name = "sortdock-warehouse-i01-standard"
 benchmark = "sortdock"
 family = "warehouse"
+
+[[tasks]]
+name = "sortdock-nightshift-i01-standard"
+benchmark = "sortdock"
+family = "nightshift"
+
+[[tasks]]
+name = "sortdock-airbridge-i01-standard"
+benchmark = "sortdock"
+family = "airbridge"
+
+[[tasks]]
+name = "sortdock-lastcall-i01-standard"
+benchmark = "sortdock"
+family = "lastcall"

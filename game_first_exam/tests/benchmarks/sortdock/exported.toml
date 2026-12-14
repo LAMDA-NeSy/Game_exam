@@ -45,3 +45,18 @@ protocol = "game-standard/2.2"
 name = "sortdock-warehouse-i01-standard"
 source_task = "Backorder Storehouse-warehouse"
 protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-nightshift-i01-standard"
+source_task = "Backorder Storehouse-nightshift"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-airbridge-i01-standard"
+source_task = "Backorder Storehouse-airbridge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-lastcall-i01-standard"
+source_task = "Backorder Storehouse-lastcall"
+protocol = "game-standard/2.2"

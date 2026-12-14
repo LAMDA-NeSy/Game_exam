@@ -74,6 +74,80 @@ class NativeTests(unittest.TestCase):
         self.assertIsNone(game.observe()["held"])
         self.assertEqual(game.observe()["seconds"], 118)
 
+    def test_native_sequence_stays_strict(self):
+        game = Adapter(load(CONTROL))
+        self.addCleanup(game.close)
+        self.assertNotIn("manifest", game.observe())
+        for action in ("rack1", "pick1", "italy"):
+            game.step(action)
+        view = game.observe()
+        self.assertEqual(view["held"], view["orders"][1])
+        self.assertEqual((view["done"], view["score"]), (0, -10))
+
+    def scheduled(self, family):
+        game = Adapter(load(TASKS / f"sortdock-{family}-i01-standard"))
+        self.addCleanup(game.close)
+        return game
+
+    def test_scheduling_preserves_order_on_rejection(self):
+        game = self.scheduled("queue")
+        view = game.observe()
+        view["manifest"].clear()
+        self.assertEqual(len(game.observe()["manifest"]), 12)
+        for action in ("rack3", "pick0", "france"):
+            game.step(action)
+        self.assertEqual(game.observe()["held"], view["orders"][2])
+        self.assertEqual(game.observe()["orders"], view["orders"])
+        self.assertEqual(game.observe()["score"], -10)
+        game.step("italy")
+        state = game.observe()
+        self.assertEqual(state["orders"][:3], view["orders"][:2] + view["orders"][3:])
+        self.assertEqual(state["orders"][3], state["manifest"][4][0])
+        self.assertEqual(state["deliveries"], [[2, 4]])
+        self.assertEqual(state["score"], 10)
+
+    def test_fifth_order_is_not_available(self):
+        game = self.scheduled("queue")
+        view = game.observe()
+        label, rack, slot, _, _ = view["manifest"][4]
+        for action in (f"rack{rack}", f"pick{slot}", "italy"):
+            game.step(action)
+        self.assertEqual(game.observe()["held"], label)
+        self.assertEqual(game.observe()["orders"], view["orders"])
+        self.assertEqual(game.observe()["score"], -10)
+
+    def test_perfect_fifo_score_can_exceed_rack_limit(self):
+        game = self.scheduled("queue")
+        docks = {"f": "france", "g": "germany", "i": "italy"}
+        for row, country in zip(game.observe()["manifest"], "ifififfgfgfg"):
+            label, rack, slot, _, _ = row
+            if game.observe()["rack"] != rack:
+                game.step(f"rack{rack}")
+            game.step(f"pick{slot}")
+            self.assertEqual(game.observe()["held"], label)
+            result = game.step(docks[country])
+        self.assertTrue(result.terminated)
+        self.assertEqual(game.metrics()["score"], 240)
+        self.assertEqual(game.observe()["violation"], "rack limit")
+        self.assertFalse(game.success())
+
+    def test_timing_contracts(self):
+        cases = [
+            ("customs", 7, ["rack3", "pick3", "italy"], None),
+            ("customs", 8, ["rack3", "pick3", "italy"], "departure window"),
+            ("freight", 0, ["rack3", "pick5", "germany", "rack2", "pick1", "germany"], "dock spacing"),
+            ("freight", 0, ["rack3", "pick5", "germany", "rack2", "rack2", "pick1", "germany"], None),
+            ("airbridge", 8, ["rack1", "pick2", "germany"], None),
+            ("airbridge", 9, ["rack1", "pick2", "germany"], "dock closed"),
+        ]
+        for family, wait, actions, expected in cases:
+            with self.subTest(family=family, wait=wait, violation=expected):
+                game = self.scheduled(family)
+                for action in ["rack0"] * wait + actions:
+                    game.step(action)
+                self.assertEqual(game.observe()["violation"], expected)
+                self.assertEqual(game.metrics()["switches"], 2 if family == "freight" else 1)
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:
@@ -92,7 +166,7 @@ class NativeTests(unittest.TestCase):
 
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 9)
+        self.assertEqual(len(cases), 12)
         cases.append((CONTROL, EXAM / "tests/benchmarks/sortdock/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:
