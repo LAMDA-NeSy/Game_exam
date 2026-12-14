@@ -1,0 +1,50 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-flyktjump-v1.0.0"
+files_images = ["connection-files", "game-files", "flyktjump-files"]
+
+[[tasks]]
+name = "flyktjump-leap-i01-standard"
+benchmark = "flyktjump"
+family = "leap"
+
+[[tasks]]
+name = "flyktjump-tunnel-i01-standard"
+benchmark = "flyktjump"
+family = "tunnel"
+
+[[tasks]]
+name = "flyktjump-horizon-i01-standard"
+benchmark = "flyktjump"
+family = "horizon"
+
+[[tasks]]
+name = "flyktjump-shaft-i01-standard"
+benchmark = "flyktjump"
+family = "shaft"
+
+[[tasks]]
+name = "flyktjump-relay-i01-standard"
+benchmark = "flyktjump"
+family = "relay"
+
+[[tasks]]
+name = "flyktjump-spire-i01-standard"
+benchmark = "flyktjump"
+family = "spire"
+
+[[tasks]]
+name = "flyktjump-return-i01-standard"
+benchmark = "flyktjump"
+family = "return"
+
+[[tasks]]
+name = "flyktjump-tower-i01-standard"
+benchmark = "flyktjump"
+family = "tower"
+
+[[tasks]]
+name = "flyktjump-escape-i01-standard"
+benchmark = "flyktjump"
+family = "escape"

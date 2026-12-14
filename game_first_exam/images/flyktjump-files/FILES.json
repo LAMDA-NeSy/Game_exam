@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:flyktjump-files-0.1.0@sha256:295c17e105b3643e647c7f0682d8dc692aaa1ba273ae8a0d7b4a730070c0c49c",
+  "source": "game_first_exam/benchmarks/flyktjump",
+  "files": {
+    "adapter.py": "36eb988fab0b3e45194d8116df269305aea9f0cc6deb820ea18bec517e3db44f",
+    "instance_schema.py": "9e2a1a9595ea1d936f1abcb5e3cd89faed811473919730a39e1301b31f378959",
+    "launch.cjs": "36918c1bd51a9a3e624667dcf4fe9cb978567bbfdc16a80044a042c721163cc7",
+    "metric_rules.py": "d8837030bbcefcefe305d7e3f90bc144033d5b8d25e39f04cdd2166c7357689a",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "ce5b94f6059592aa4c2947feab8435452cddfe589054ef1b6060e7ad86248a55",
+    "spectator.py": "a53b884e1e4babaffc38166741954809b9fb0a5a9e214e084a1d9911817d577a"
+  }
+}

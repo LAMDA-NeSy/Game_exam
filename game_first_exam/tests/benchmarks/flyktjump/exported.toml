@@ -1,0 +1,47 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "flyktjump-leap-i01-standard"
+source_task = "FLYKT-leap"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flyktjump-tunnel-i01-standard"
+source_task = "FLYKT-tunnel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flyktjump-horizon-i01-standard"
+source_task = "FLYKT-horizon"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flyktjump-shaft-i01-standard"
+source_task = "FLYKT-shaft"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flyktjump-relay-i01-standard"
+source_task = "FLYKT-relay"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flyktjump-spire-i01-standard"
+source_task = "FLYKT-spire"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flyktjump-return-i01-standard"
+source_task = "FLYKT-return"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flyktjump-tower-i01-standard"
+source_task = "FLYKT-tower"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flyktjump-escape-i01-standard"
+source_task = "FLYKT-escape"
+protocol = "game-standard/2.2"
