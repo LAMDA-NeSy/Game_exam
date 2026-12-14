@@ -17,6 +17,3 @@ schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 
 [benchmarks.vgc]
 schema = "game_first_exam/benchmarks/vgc/instance_schema.py"
-
-[benchmarks.dsle]
-schema = "game_first_exam/benchmarks/dsle/instance_schema.py"
