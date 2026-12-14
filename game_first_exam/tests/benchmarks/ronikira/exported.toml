@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "ronikira-duet-i01-standard"
+source_task = "Roni and Kira-duet"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ronikira-relay-i01-standard"
+source_task = "Roni and Kira-relay"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ronikira-switchback-i01-standard"
+source_task = "Roni and Kira-switchback"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ronikira-crossroads-i01-standard"
+source_task = "Roni and Kira-crossroads"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ronikira-marathon-i01-standard"
+source_task = "Roni and Kira-marathon"
+protocol = "game-standard/2.2"
