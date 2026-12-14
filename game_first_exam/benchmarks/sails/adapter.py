@@ -18,8 +18,9 @@ class Adapter:
     def __init__(self, instance, assets=None):
         self.family = instance["family"]
         self.limit = instance["max_steps"]
-        self.level, self.count, self.goal = TARGETS[self.family]
+        self.level, self.count, self.goal, self.destination, _, _ = TARGETS[self.family]
         self.steps = 0
+        self.visited = {0}
         self.history = state_hash([self.family, instance["seed"]])
         self.page = validate(Path(os.environ.get("SAILS_PATH", "/opt/sails")))
         self._start()
@@ -39,10 +40,11 @@ class Adapter:
                 "action_schema": {"type": "string", "enum": list(ACTIONS)}}
 
     def success(self):
-        return qualifies(self.state, self.family)
+        return qualifies(self.observe(), self.family)
 
     def observe(self):
-        return deepcopy({**self.state, "goal": self.goal})
+        return deepcopy({**self.state, "goal": self.goal, "visited": sorted(self.visited),
+                         "destination": self.destination})
 
     def step(self, action):
         if (type(action) is not str or action not in ACTIONS or self.success()
@@ -50,12 +52,14 @@ class Adapter:
             raise ValueError("Invalid order or closed episode")
         print(action, file=self.proc.stdin, flush=True)
         self.state = json.loads(self.proc.stdout.readline())
+        self.visited.add(self.state["port"])
         self.steps += 1
         self.history = state_hash([self.history, action])
         return Transition(int(self.success()), self.success())
 
     def metrics(self):
         return {"family": self.family, "win": int(self.success()),
+                "port": self.state["port"], "visited": sorted(self.visited),
                 "cash": self.state["cash"], "hold": dict(self.state["hold"])}
 
     def fingerprint(self):

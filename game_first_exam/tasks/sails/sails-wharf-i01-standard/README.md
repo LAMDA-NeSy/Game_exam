@@ -8,14 +8,14 @@
 | Simulator / robot | `sails` / `game-agent` |
 | Family / instance | `wharf` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 166 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 120 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Finish with an empty hold and at least 2381 cash.
+Visit at least 3 distinct ports. Finish at port 1 with at least 2461 cash and an empty hold.
 
 ## Difficulty
-The decision budget is 8.
+The decision budget is 7.
 
 ## Reference solution
 The oracle replays a route through the public client.

@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/sails-wharf-i01-standard"
-description = "Finish with an empty hold and at least 2381 cash."
+description = "Visit at least 3 distinct ports. Finish at port 1 with at least 2461 cash and an empty hold."
 keywords = ["game", "sails", "simulation", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 166.0
+timeout_sec = 120.0
 network_mode = "public"
 
 [environment]

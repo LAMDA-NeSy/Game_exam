@@ -8,14 +8,14 @@
 | Simulator / robot | `sails` / `game-agent` |
 | Family / instance | `passage` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 20 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 60 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Finish with an empty hold and at least 3594 cash.
+Visit at least 6 distinct ports. Finish at port 1 with at least 202 cash and exactly 99 Wheat, 6 Tools.
 
 ## Difficulty
-The decision budget is 15.
+The decision budget is 18.
 
 ## Reference solution
 The oracle replays a route through the public client.

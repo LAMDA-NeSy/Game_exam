@@ -4,7 +4,7 @@ FIELDS = set()
 PROFILES = {"native-state-v1"}
 METRICS = {"win"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'dock': (42, 6), 'wharf': (42, 8), 'bay': (42, 9), 'cape': (42, 11), 'coast': (42, 12), 'harbors': (42, 11), 'circuit': (42, 14), 'passage': (42, 15), 'fleet': (42, 16)}
+SCENARIOS = {'dock': (42, 6), 'wharf': (42, 7), 'bay': (42, 10), 'cape': (42, 11), 'coast': (42, 13), 'harbors': (42, 13), 'circuit': (42, 17), 'passage': (42, 18), 'fleet': (42, 19)}
 
 
 def validate(value):

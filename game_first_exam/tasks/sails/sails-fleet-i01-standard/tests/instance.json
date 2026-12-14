@@ -12,7 +12,7 @@
   "env_id": "sails-fleet",
   "family": "fleet",
   "seed": 42,
-  "max_steps": 16,
+  "max_steps": 19,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

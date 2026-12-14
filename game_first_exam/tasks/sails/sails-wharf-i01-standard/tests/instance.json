@@ -12,7 +12,7 @@
   "env_id": "sails-wharf",
   "family": "wharf",
   "seed": 42,
-  "max_steps": 8,
+  "max_steps": 7,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
