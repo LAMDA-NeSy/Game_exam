@@ -22,6 +22,11 @@ def draw(s, family, steps, limit):
     if "delivery_steps" in s:
         info = f"Deliveries   {len(s['delivery_steps'])}         Next deadline   {s['due'] or 'Complete'}"
         pen.text((32, 404), info, "#79efcf", font=font)
+    if "ledger" in s:
+        book = s["ledger"]
+        info = (f"Profitable goods   {len(book['profits'])}       Units   {book['units']}       "
+                f"Suppliers   {len(book['suppliers'])}       Customers   {len(book['customers'])}")
+        pen.text((32, 404), info, "#79efcf", font=font)
     for j, text in enumerate(["HOLD"]+[str(s["hold"].get(k, 0)) for k in goods]):
         pen.text((32+125*j, 433), text, "#ffcb75", font=font)
     return np.asarray(im)

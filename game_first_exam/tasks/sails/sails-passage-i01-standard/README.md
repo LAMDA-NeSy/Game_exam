@@ -8,14 +8,14 @@
 | Simulator / robot | `sails` / `game-agent` |
 | Family / instance | `passage` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 40 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 69 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Complete these sales in order. Each step window and cash range is inclusive. Count decisions from 1, including travel. The entire hold must match immediately before the sale. Sell the named good using its -99 order. The cash check comes immediately after that sale. Other trades are allowed. A sale only counts toward the next open contract. Missing its deadline ends the voyage. The observation shows delivery_steps for completed sales and due for the next deadline. 1. Steps 8-12, port 6. Sell 99 Wheat from a hold of 3 Tools, 121 Wheat. Cash after sale 2000-2096. 2. Steps 12-16, port 7. Sell 13 Tools from a hold of 13 Tools, 22 Wheat. Cash after sale 3094-3190. 3. Steps 14-18, port 6. Sell 22 Wheat from a hold of 22 Wheat. Cash after sale 3534-3630. Visit at least 7 distinct ports overall. After the contracts, finish at port 1 with 126-174 cash and exactly 6 Tools, 99 Wheat.
+Portfolio challenge. Visit at least 7 ports. Finish at port 1 with at least 5210 cash and an empty hold. The 4 highest commodity profits, largest first, must respectively reach at least [900, 700, 650, 600]. Across all qualifying commodities, deliver at least 93 net units. Require at least 4 supplier ports, 3 customer ports and 5 distinct ports in their union.
 
 ## Difficulty
-The decision budget is 21.
+The decision budget is 23.
 
 ## Reference solution
 The oracle replays a route through the public client.

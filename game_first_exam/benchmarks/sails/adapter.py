@@ -6,7 +6,7 @@ import subprocess
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import ACTIONS, CONTRACTS, TARGETS, deadline, qualifies, record_sale
+from metric_rules import ACTIONS, CONTRACTS, MARKETS, PORTFOLIOS, TARGETS, deadline, ledger, qualifies, record_sale
 from runtime_files import validate
 from spectator import draw
 
@@ -46,6 +46,8 @@ class Adapter:
                 "destination": self.destination}
         if self.family in CONTRACTS:
             data.update(delivery_steps=self.deliveries, due=deadline(self.family, len(self.deliveries)))
+        if self.family in PORTFOLIOS:
+            data["ledger"] = ledger(self.opening, self.state["ports"], self.state["hold"])
         return deepcopy(data)
 
     def expired(self):
@@ -62,7 +64,8 @@ class Adapter:
         self.visited.add(self.state["port"])
         self.steps += 1
         self.orders.append(action)
-        record_sale(self.family, self.deliveries, self.steps, action, previous, self.state)
+        if self.family in CONTRACTS:
+            record_sale(self.family, self.deliveries, self.steps, action, previous, self.state)
         self.history = state_hash([self.history, action])
         return Transition(int(self.success()), self.success() or self.expired())
 
@@ -70,8 +73,12 @@ class Adapter:
         result = {"family": self.family, "win": int(self.success()),
                   "port": self.state["port"], "visited": sorted(self.visited),
                   "cash": self.state["cash"], "hold": dict(self.state["hold"])}
+        if self.family in MARKETS:
+            result.update(opening=self.opening, orders=self.orders)
         if self.family in CONTRACTS:
-            result.update(opening=self.opening, orders=self.orders, delivery_steps=self.deliveries)
+            result["delivery_steps"] = self.deliveries
+        if self.family in PORTFOLIOS:
+            result["ledger"] = ledger(self.opening, self.state["ports"], self.state["hold"])
         return deepcopy(result)
 
     def fingerprint(self):

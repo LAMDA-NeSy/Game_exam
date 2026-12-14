@@ -84,7 +84,7 @@ class NativeTests(unittest.TestCase):
             game.step("sail1")
 
     def test_ordered_sales_ledger(self):
-        task = TASKS / "sails-passage-i01-standard"
+        task = TASKS / "sails-bay-i01-standard"
         config = load(task)
         game = Adapter(config)
         self.addCleanup(game.close)
@@ -92,15 +92,64 @@ class NativeTests(unittest.TestCase):
         for action in actions:
             game.step(action)
         self.assertTrue(game.success())
-        self.assertEqual(game.observe()["delivery_steps"], [10, 14, 16])
+        self.assertEqual(game.observe()["delivery_steps"], [5])
         final = dict(metrics=game.metrics(), steps=len(actions), success=True,
                      terminated=True, truncated=False, **{"return": 1})
         validate_metrics(final, config)
-        final["metrics"]["delivery_steps"].reverse()
+        final["metrics"]["delivery_steps"][0] += 1
         with self.assertRaises(ValueError):
             validate_metrics(final, config)
         final["metrics"] = game.metrics()
         final["metrics"]["cash"] += 1
+        with self.assertRaises(ValueError):
+            validate_metrics(final, config)
+
+    def test_net_delivery_and_unsettled_hold(self):
+        game = Adapter(load(TASKS / "sails-coast-i01-standard"))
+        self.addCleanup(game.close)
+        empty = {"profits": {}, "units": 0, "suppliers": [], "customers": []}
+        for action in ("Cotton:99", "Cotton:-99", "Cotton:99"):
+            game.step(action)
+            self.assertEqual(game.observe()["ledger"], empty)
+        game.step("sail6")
+        game.step("Cotton:-99")
+        closed = {"profits": {"Cotton": 110}, "units": 5, "suppliers": [0], "customers": [6]}
+        self.assertEqual(game.observe()["ledger"], closed)
+        game.step("Cotton:99")
+        self.assertEqual(game.observe()["ledger"], empty)
+        game.step("Cotton:-99")
+        self.assertEqual(game.observe()["ledger"], closed)
+
+    def test_portfolio_ranks_and_port_coverage(self):
+        from metric_rules import portfolio_met
+
+        book = {"profits": {"Cotton": 450, "Tools": 1000}, "units": 20,
+                "suppliers": [0, 1, 2], "customers": [3, 4]}
+        self.assertTrue(portfolio_met(book, "cape"))
+        self.assertFalse(portfolio_met({**book, "profits": {"Tools": 5000}}, "cape"))
+        self.assertFalse(portfolio_met({**book, "units": 19}, "cape"))
+        self.assertFalse(portfolio_met({**book, "customers": [2, 4]}, "cape"))
+
+    def test_portfolio_reconciliation(self):
+        task = TASKS / "sails-charter-i01-standard"
+        config = load(task)
+        game = Adapter(config)
+        self.addCleanup(game.close)
+        actions = json.loads((task / "solution/route.json").read_text())
+        for action in actions:
+            game.step(action)
+        self.assertTrue(game.success())
+        book = game.observe()["ledger"]
+        self.assertEqual(len(book["profits"]), 5)
+        self.assertEqual(sum(book["profits"].values()), game.observe()["cash"] - 2000)
+        final = dict(metrics=game.metrics(), steps=len(actions), success=True,
+                     terminated=True, truncated=False, **{"return": 1})
+        validate_metrics(final, config)
+        final["metrics"]["ledger"]["units"] += 1
+        with self.assertRaises(ValueError):
+            validate_metrics(final, config)
+        final["metrics"] = game.metrics()
+        final["metrics"]["orders"][0] = "sail0"
         with self.assertRaises(ValueError):
             validate_metrics(final, config)
 

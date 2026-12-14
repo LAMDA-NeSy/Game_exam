@@ -4,9 +4,15 @@ Visit at least 3 distinct ports. Finish at port 1 with at least 2461 cash and an
 
 ## Rules and controls
 
-The visited list includes the starting port, and destination is the required final port. Each delivery must have exactly the requested cargo with zero units of all other goods. Start with 2000 cash at port zero. The observation gives cash, hold (units by commodity), current port and ports in index order. Each listing has a unit price p and available stock q. Optional h and l flags mark price events already included in p.
+The visited list includes the starting port, and destination is the required final port. Start with 2000 cash at port zero. The observation gives cash, hold (units by commodity), current port and ports in index order. Each listing has a unit price p and available stock q. Optional h and l flags mark price events already included in p.
 
 Every action costs one decision. sail0, sail1 and so on travel directly to the indexed port. To buy use Wheat:99, Cotton:99, Tools:99, Spices:99 or Gold:99. This requests up to 99 units, capped by stock and affordability. The native market requires cash to stay strictly positive. To sell use a negative quantity such as Tools:-99 to sell up to 99 held units. These are batch orders, no intermediate quantities. Sales add to local stock. A missing listing, unavailable destination or impossible order leaves the market unchanged. The episode ends as soon as the target is met. Prices remain fixed and travel has no cash cost.
+
+Portfolio challenges only. These goals evaluate the entire voyage at settlement. You choose the trade locations, goods and order of trades. For each commodity at each port, subtract opening stock from current stock. A positive change is a net delivery to a customer port. A negative change means the port was a supplier. Buying and selling the same units at one port cancels out.
+
+Commodity profit equals the sum over ports of stock change times that port's unit price, which is sale revenue minus purchase cost. Only commodities with zero units on board and strictly positive profit qualify. Sort those profits from largest to smallest. Each listed minimum applies to a different commodity in rank order. Extra qualifying commodities are allowed. The total units delivered is the sum of positive stock changes across all qualifying commodities. Count distinct supplier ports and customer ports across the same qualifying commodities. A port can belong to both sets but counts once in their union. Merely visiting a port only contributes to visited.
+
+The ledger observation shows qualifying profits by commodity, total net units, suppliers and customers. The closing cargo and cash requirements are separate from this ledger.
 
 ## Client
 

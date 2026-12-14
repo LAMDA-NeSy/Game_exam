@@ -10,6 +10,6 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI, MiniHack/NLE and Sails. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
-[Sails integration notes](game_first_exam/benchmarks/sails/README.md) — Twelve outpost trading scenarios use the original Sails markets. The first two retain the introductory cash and route goals. Ten longer voyages add timed sale contracts, exact manifests, balance ranges and ordered deliveries. Travel uses direct port selection. Builds fetch the checksum-pinned browser release.
+[Sails integration notes](game_first_exam/benchmarks/sails/README.md) — Twelve voyages in the original Sails markets. The first three cover cash, travel and a timed sale. Nine portfolio challenges use final stock changes to verify net deliveries, distinct trading ports and profit across multiple commodities. Travel uses direct port selection. Builds fetch the checksum-pinned browser release.
 
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.

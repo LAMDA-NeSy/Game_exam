@@ -2,15 +2,24 @@
 
 [Original game](https://play.js13kgames.com/sails/). For local tests install Node and the Python requirements and run `python runtime_files.py "$SAILS_PATH"` with SAILS_PATH set to an empty directory. Docker verifies the published page at build time.
 
-These exams isolate outpost trading. The bridge invokes the original outpost inventory and pricing code before sprite creation and the quantity and confirmation logic before drawing. Fixed market seeds, a five-commodity filter, at least three listings per port, direct travel, full price visibility and batch orders replace free sailing, encounters and the interactive menu.
+The bridge invokes the original outpost inventory and pricing code before sprite creation and the quantity and confirmation logic before drawing. Fixed market seeds, a five-commodity filter, at least three listings per port, direct travel, full price visibility and batch orders replace free sailing, encounters and the interactive menu. Every run starts with 2,000 cash at port 0. Prices stay fixed. Stocks and affordability change after each trade. Buying must leave positive cash, and each order is capped at 99 units.
 
-The two introductory scenarios use a minimum cash target, a final port, a required number of stops and an empty hold. Later scenarios add ordered deliveries. Each delivery uses an ordinary sale with its own turn window, pre-sale manifest and post-sale cash interval. A batch sells at most 99 units even if more remain in the hold. A missed window ends the voyage.
+## Progression
 
-The verifier checks a digest of the starting quotes and independently reconstructs purchases, sales, inventories, visits and contract timing from the submitted commands. The simulator still invokes the native JavaScript market handler. Reference routes were constructed on fixed outposts and checked by replay. The schematic video shows stock, prices and cargo, plus the next deadline on contract voyages.
+The first two scenarios require cash, travel and an empty hold. The third adds a timed delivery with a specific manifest and cash window. The other nine are portfolio challenges. Each specifies a terminal balance floor, final port, cargo, minimum visits and the following settlement objectives. There are no intermediate sale requirements in portfolio challenges.
+
+- Compute each commodity's stock change at every port from the original quotes. An increase represents net deliveries to a customer, a decrease represents net purchases from a supplier. Same-port round trips cancel.
+- Multiply each change by the local price and sum over ports to determine that commodity's profit. A commodity qualifies only when it has positive profit and none remains aboard.
+- Rank qualifying profits from highest to lowest and compare them to the published floors. Each rank requires a separate commodity. The first challenge requires two profitable commodities, the last four require all five.
+- Sum the positive stock changes across qualifying commodities for the delivered volume. Count distinct supplier ports, customer ports and the union of both sets. Visiting a port without a qualifying trade only contributes to the visit count.
+
+The ledger updates after each order. Reopening a position removes that commodity's contribution until the hold is cleared again. The ending cash target includes the cost of any required reserve cargo.
+
+## Verification
+
+The verifier checks a digest of the starting quotes and independently reconstructs purchases, sales, inventories, visits and the settlement ledger from the sealed action history for the timed and portfolio tasks. The simulator still invokes the native JavaScript market handler. Reference routes were checked against this handler. They leave room for alternative plans and do not determine the accepted order of trades. Replays show quotes, cargo and either the sale deadline or a summary of the portfolio.
 
 ## Standard evaluation
-
-Version 7.0.0 sets the agent deadlines to 140 / 120 / 120 / 48 / 46 / 44 / 42 / 40 / 38 / 36 / 34 / 32 seconds in exam order. The simulator retains the same challenges, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
 
 Each of the [12 exams](../../tasks/sails/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes 1/12 of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 

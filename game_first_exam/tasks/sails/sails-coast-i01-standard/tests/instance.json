@@ -12,7 +12,7 @@
   "env_id": "sails-coast",
   "family": "coast",
   "seed": 42,
-  "max_steps": 16,
+  "max_steps": 17,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
