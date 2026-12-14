@@ -72,6 +72,28 @@ class NativeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             game.step("fourth")
 
+    def test_lethal_collision_stops_before_tick(self):
+        config = load(CONTROL)
+        route = "wait second first second third third third third third wait first wait".split()
+        with tempfile.TemporaryDirectory() as directory:
+            game = Game.open(Adapter, config, None, Path(directory))
+            try:
+                for i, action in enumerate(route):
+                    game.submit({"action": action, "expected_step": i, "request_id": str(i)})
+                final = game.final
+                self.assertEqual(final["steps"], 12)
+                self.assertEqual(final["metrics"]["scene"], 4)
+                self.assertEqual(final["metrics"]["tick"], 9)
+                verdict = grade(final, config, validate_metrics)
+                self.assertTrue(verdict["result_valid"])
+                self.assertEqual(verdict["primary_score"], 0)
+                for tick in (8, 10):
+                    forged = {**final, "metrics": {**final["metrics"], "tick": tick}}
+                    with self.assertRaises(ValueError):
+                        grade(forged, config, validate_metrics)
+            finally:
+                game.close()
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:
