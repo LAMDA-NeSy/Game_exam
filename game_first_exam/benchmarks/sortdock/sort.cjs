@@ -77,6 +77,11 @@ function game(seed, level, flexible = false) {
     }
   }
   function step(a) {
+    // The survey changes only the rack view. Native dispatch time is paused.
+    if (a.startsWith("inspect")) {
+      rack = Number(a.slice(7));
+      return state();
+    }
     if (a.startsWith("rack")) rack = Number(a.slice(4));
     if (a.startsWith("pick")) by("box_"+(6*rack+Number(a.slice(4)))).click();
     if (docks.includes(a)) dispatch(a);

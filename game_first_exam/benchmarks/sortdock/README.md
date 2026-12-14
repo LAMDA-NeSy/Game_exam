@@ -2,21 +2,30 @@
 
 The image fetches the [browser release](https://play.js13kgames.com/backorder-storehouse/) and checks its SHA-256 digest. For local tests, install Node and the Python requirements, set SORTDOCK_PATH to an empty directory and run `python runtime_files.py "$SORTDOCK_PATH"` from this directory.
 
-The bridge runs the original parcel generation, level setup, selection, dock handlers and timer with fixed random streams. A minimal event and attribute host replaces A-Frame, disables sound and lets the agent focus a rack directly instead of navigating in VR. Each action spends a simulated second. The last delivery stops the native clock immediately. Replays use a schematic rack and queue view.
+The bridge runs the original parcel generation, level setup, selection, dock handlers and timer with fixed random streams. A minimal event and attribute host replaces A-Frame, disables sound and lets the agent focus a rack directly instead of navigating in VR. Replays use a schematic rack and queue view.
 
 ## Exam progression
 
-Levels 1 and 2 retain the native first-in, first-out rule. The agent sees one rack and a four-order preview. Only the first order can ship. These two scenarios use the original rack-scanning reference routes.
+Levels 1 and 2 retain the native first-in, first-out rule. The agent sees one rack and a four-order preview. Only the first order can ship. Level 3 introduces the adapter's scheduling variant with all locations shown on the manifest.
 
-The ten other scenarios use **an adapter scheduling variant**. They cover native levels 3 through 9 and three additional fixed manifests on level 9. They expose the full stock locations and timing windows so the agent can plan before moving. Any of the four visible labels may be requested. The bridge temporarily promotes the requested visible order to the front for one native dock click. The native handler checks its ID, label and country, modifies the score and consumes a successful order. A rejection restores the original queue. Other orders keep their relative order.
+Levels 4 through 9 and three additional level 9 scenarios require a **rack survey**. The first observation shows rack 0. Only the focused rack's six labels and slots are visible at once. Agents can inspect racks in any order. When all racks have been visited, selecting rack 0 starts dispatch. Before this transition the order list stays hidden, picking and dock clicks are inert, and the native timer is paused. Survey actions consume decisions and wall-clock time. After the survey the manifest contains labels and timing windows only. Remembered locations can be verified by returning to a rack.
 
-The adapter counts actual rack changes, with rack 0 as the starting location. Refocusing the current rack can be used to wait. Selecting a different rack while holding a parcel preserves the parcel, so the next pickup rack can be reached before dispatch. `queue` tests route planning. `customs` adds per-order shipping windows. From `freight` onward, repeated use of each country dock also requires spacing. The three extra manifests add scheduled closures. All bounds refer to inclusive action numbers starting at 1. Wall-clock time for the agent is separate. A violation permanently rules out success, even if the player earns the maximum native score.
+## Dispatch
 
-## Reference routes and validation
+The adapter promotes a requested order from the first four remaining labels to the front for one native dock click. The native handler checks its ID, label and country, modifies the score and consumes a successful order. A rejection restores the original queue. Other orders keep their relative order.
 
-The reference search tracks the four eligible orders, current rack, action count, number of rack changes and the next available time for each country. For each possible next parcel it accounts for a move if needed, a pick and a dispatch. It waits until the window opens and the dock is available. The search discards routes that miss a deadline or exceed the movement budget. It keeps non-dominated time and movement costs for equivalent states. Each saved route uses public actions only.
+Dispatch actions start at 1. The native clock advances by one second per live action until the final delivery, which stops it immediately. Actual rack changes count toward the movement limit. Selecting the current rack can be used to wait. A held parcel stays in hand while changing racks, so the next pickup rack can be reached before dispatch. A timing or movement violation permanently rules out success, even if the player earns the maximum native score.
 
-The verifier checks the native outcome, the ordered dispatch log and the published scheduling bounds. It tracks feasible rack positions and switch counts at each dispatch, including movement while carrying a parcel. It also checks that the remaining actions can account for any wrong dock clicks, which require a parcel in hand. Native tests include rejection rollback, the four-order limit, a perfect native score that fails the movement objective, and checks on both sides of timing boundaries.
+- Level 4 adds inclusive dispatch windows. Level 5 adds a minimum separation between successive uses of each country dock.
+- From level 6, at most two consecutive deliveries may originate on the same rack. Moving or waiting between pickups does not reset this count.
+- From level 8, specified pairs of consecutive deliveries require a minimum cleanup interval. These pairs are directional and the interval is measured between dispatch actions.
+- The three extra scenarios add scheduled closures.
+
+## Reference routes and verification
+
+Reference routes inspect the six racks before dispatch in every survey scenario. The scheduler tracks the first four remaining labels, the current rack, the previous dock and rack streak, switch usage and dock availability. It considers picking each available parcel and waiting until dispatch is permitted. It prunes missed deadlines and routes exceeding the switch limit. Reference files contain public actions only.
+
+The verifier checks the survey history, the native outcome, the ordered dispatch log and the published bounds. It tracks feasible rack positions and switch counts at each dispatch, including movement while carrying a parcel. It also checks that the remaining actions can account for any wrong dock clicks, which require a parcel in hand. Tests cover survey privacy, time accounting, rejected orders, rack changes before dispatch, repeated pickups, timing boundaries and a perfect native score that exceeds the movement limit.
 
 ## Standard evaluation
 

@@ -245,7 +245,7 @@ harbor view jobs
 
 | 游戏 | 主指标 | 同时保留的信息 |
 |---|---|---|
-| Backorder Storehouse | 按序发货或规划四单调度、装机窗口及货架路线 | 货架、订单、分数、时钟 |
+| Backorder Storehouse | 查架记忆、四单调度和装机窗口 | 包裹、订单、货架切换和计时 |
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |

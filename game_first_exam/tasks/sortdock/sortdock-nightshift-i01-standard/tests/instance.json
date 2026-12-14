@@ -12,7 +12,7 @@
   "env_id": "sortdock-nightshift",
   "family": "nightshift",
   "seed": 42,
-  "max_steps": 104,
+  "max_steps": 120,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "b0006e30cc559b2c668302fd65289d9b4f4d15f0a052d620ae771b42c4b94123"
+  "initial_state_sha256": "3b37e24567023370115836a3005b000422e1499375c8cc8024ba9abf786cc38c"
 }

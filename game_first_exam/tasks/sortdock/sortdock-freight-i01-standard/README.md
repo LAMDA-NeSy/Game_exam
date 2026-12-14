@@ -8,14 +8,14 @@
 | Simulator / robot | `sortdock` / `game-agent` |
 | Family / instance | `freight` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 52 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 72 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Adapter scheduling variant, level 5. Deliver all 20 parcels for 400 points with at most 12 rack changes. Meet every dispatch window. Respect dock spacing.
+Adapter survey and scheduling variant, level 5. Inspect all racks and return to rack 0. Deliver all 20 parcels for 400 points. Meet all time windows and change racks at most 12 times during dispatch. Respect dock spacing.
 
 ## Difficulty
-The decision budget is 57.
+The decision budget is 63.
 
 ## Reference solution
 The oracle replays a route through the public client.

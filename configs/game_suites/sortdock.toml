@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "4.0.0"
+version = "5.0.0"
 tier = "development"
-name = "games-sortdock-v4.0.0"
+name = "games-sortdock-v5.0.0"
 files_images = ["connection-files", "game-files", "sortdock-files"]
 
 [[tasks]]

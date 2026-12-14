@@ -12,7 +12,7 @@
   "env_id": "sortdock-lastcall",
   "family": "lastcall",
   "seed": 42,
-  "max_steps": 112,
+  "max_steps": 120,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "340969ac2a7709c6c191ed83b480c799a50553a479cf82e6638c15a0baf753e8"
+  "initial_state_sha256": "209b362b024d60b485b1f5fdcee4ebd71355a732572ad815ec5b0e0a6432ebca"
 }

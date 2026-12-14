@@ -12,7 +12,7 @@
   "env_id": "sortdock-rush",
   "family": "rush",
   "seed": 42,
-  "max_steps": 78,
+  "max_steps": 84,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "185c9ad158c2897266c675a9e0cb58d2e308b0a02e5911ed76c488fc9e161058"
+  "initial_state_sha256": "7b8a843c79c463aff0e7ad87d3138271187dee53c52c017130dc734a4a100649"
 }

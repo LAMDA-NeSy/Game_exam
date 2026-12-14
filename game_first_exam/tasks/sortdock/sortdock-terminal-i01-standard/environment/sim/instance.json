@@ -12,7 +12,7 @@
   "env_id": "sortdock-terminal",
   "family": "terminal",
   "seed": 42,
-  "max_steps": 92,
+  "max_steps": 100,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "77008d5635e63daff5f0de36733cb8009e43952cd52d282dd33d8473c325dd3e"
+  "initial_state_sha256": "184b70097a22af4f7597ab363781bcd9b510ff727c51ecc0a9862e8112960bdf"
 }

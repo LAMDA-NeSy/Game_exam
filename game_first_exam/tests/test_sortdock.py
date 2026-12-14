@@ -84,9 +84,12 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(view["held"], view["orders"][1])
         self.assertEqual((view["done"], view["score"]), (0, -10))
 
-    def scheduled(self, family):
+    def scheduled(self, family, survey=True):
         game = Adapter(load(TASKS / f"sortdock-{family}-i01-standard"))
         self.addCleanup(game.close)
+        if survey and game.observe().get("phase") == "survey":
+            for rack in (1, 2, 3, 4, 5, 0):
+                game.step(f"rack{rack}")
         return game
 
     def test_scheduling_preserves_order_on_rejection(self):
@@ -203,6 +206,68 @@ class NativeTests(unittest.TestCase):
         game.step("france")
         validate_metrics(self.schedule_evidence(game), config)
         self.assertEqual(game.metrics()["score"], -10)
+
+    def test_survey_hides_orders_and_pauses_dispatch(self):
+        config = load(TASKS / "sortdock-customs-i01-standard")
+        game = self.scheduled("customs", survey=False)
+        locations = {}
+        for action in ("pick0", "italy", "rack3", "rack0", "rack1", "rack4", "rack5", "rack2", "rack0"):
+            view = game.observe()
+            self.assertEqual(view["phase"], "survey")
+            self.assertEqual(view["orders"], [])
+            self.assertNotIn("manifest", view)
+            self.assertIsNone(view["held"])
+            for index, label in enumerate(view["parcels"]):
+                locations[label] = (view["rack"], index)
+            game.step(action)
+            validate_metrics(self.schedule_evidence(game), config)
+        view = game.observe()
+        self.assertEqual(view["phase"], "dispatch")
+        self.assertEqual(view["inspected"], list(range(6)))
+        self.assertEqual((view["seconds"], view["dispatch_step"], view["switches"]), (120, 0, 0))
+        self.assertEqual(len(locations), 36)
+        self.assertEqual(len(view["manifest"]), 16)
+        for label, first, last in view["manifest"]:
+            self.assertIn(label, locations)
+            self.assertLessEqual(first, last)
+        rack, slot = locations[view["orders"][0]]
+        for action in (f"rack{rack}", f"pick{slot}", "italy"):
+            game.step(action)
+        self.assertEqual(game.metrics()["deliveries"], [[0, 3]])
+        validate_metrics(self.schedule_evidence(game), config)
+        for index in (-1, 2):
+            bad = self.schedule_evidence(game)
+            bad["metrics"]["survey"][index] = "rack0" if index == 2 else "rack1"
+            with self.assertRaises(ValueError):
+                validate_metrics(bad, config)
+
+    def test_survey_and_carrying_across_racks(self):
+        config = load(TASKS / "sortdock-freight-i01-standard")
+        game = self.scheduled("freight")
+        for action in ("rack3", "pick5", "rack2", "germany", "pick3", "france"):
+            game.step(action)
+            validate_metrics(self.schedule_evidence(game), config)
+        self.assertEqual(game.metrics()["deliveries"], [[1, 4], [0, 6]])
+        self.assertEqual(game.observe()["dispatch_step"], 6)
+        self.assertEqual(game.steps, 12)
+        self.assertIsNone(game.observe()["violation"])
+
+    def test_source_rack_streak_ignores_movement(self):
+        game = self.scheduled("airbridge")
+        for action in ("rack1", "pick5", "italy", "pick2", "germany", "rack2", "rack1", "pick4"):
+            game.step(action)
+            self.assertIsNone(game.observe()["violation"])
+        game.step("france")
+        self.assertEqual(game.metrics()["score"], 60)
+        self.assertEqual(game.observe()["violation"], "rack streak")
+
+    def test_ordered_cleanup_interval(self):
+        for waits, expected in ((1, "dock cleanup"), (2, None)):
+            game = self.scheduled("lastcall")
+            for action in ["rack1", "pick2", "france"] + ["rack1"] * waits + ["pick5", "germany"]:
+                game.step(action)
+            self.assertEqual(game.metrics()["score"], 40)
+            self.assertEqual(game.observe()["violation"], expected)
 
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]

@@ -8,14 +8,14 @@
 | Simulator / robot | `sortdock` / `game-agent` |
 | Family / instance | `terminal` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 46 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 63 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Adapter scheduling variant, level 8. Deliver all 32 parcels for 640 points with at most 17 rack changes. Meet every dispatch window. Respect dock spacing.
+Adapter survey and scheduling variant, level 8. Inspect all racks and return to rack 0. Deliver all 32 parcels for 640 points. Meet all time windows and change racks at most 21 times during dispatch. Respect dock spacing. No three consecutive deliveries may come from the same rack. Follow the dock cleanup rules.
 
 ## Difficulty
-The decision budget is 92.
+The decision budget is 100.
 
 ## Reference solution
 The oracle replays a route through the public client.

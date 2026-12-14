@@ -12,7 +12,7 @@
   "env_id": "sortdock-warehouse",
   "family": "warehouse",
   "seed": 42,
-  "max_steps": 108,
+  "max_steps": 116,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "d0b21b265f72f7e4049d9e06602d1fa8aa5e79e4667bb41a285ee6d500441ffe"
+  "initial_state_sha256": "31d6f3620923cd11d367ded56db19c3eafb62f5f2d28a6d594ccf39db2104d9b"
 }

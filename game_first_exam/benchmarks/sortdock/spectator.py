@@ -15,12 +15,22 @@ def draw(s, family, steps, limit):
         x, y = 30+210*(j % 2), 126+84*(2-j//2)
         pen.rounded_rectangle((x, y, x+194, y+72), 8, "#dfae6c" if key else "#466072")
         label(x+12, y+22, f"{j}    {key or '—'}", "#13263c")
-    if "manifest" in s:
+    if s.get("phase") == "survey":
+        label(474, 78, "RACK SURVEY")
+        label(474, 128, f"Inspected   {len(s['inspected'])} / 6", "#6fe0cc")
+        label(474, 178, "Remember the labels.", size=18)
+        label(474, 210, "Visit all racks, then", size=18)
+        label(474, 242, "return to rack 0.", size=18)
+        label(30, 370, "Orders sealed     /     Dispatch clock paused", "#6fe0cc", 18)
+    elif "manifest" in s:
         rows = {row[0]: row for row in s["manifest"]}
         label(474, 78, "DISPATCH OPTIONS")
         for j, order in enumerate(s["orders"]):
-            _, rack, slot, first, last = rows[order]
-            label(474, 128+j*47, f"{order}  R{rack}/{slot}   [{first}, {last}]", "#6fe0cc", 18)
+            _, *location, first, last = rows[order]
+            source = f"R{location[0]}/{location[1]}" if location else ""
+            label(474, 128+j*47, f"{order}  {source}   [{first}, {last}]", "#6fe0cc", 18)
+        if "dispatch_step" in s:
+            label(474, 298, f"Dispatch step   {s['dispatch_step']}", size=18)
         color = "#ff9770" if s["violation"] else "#6fe0cc"
         label(30, 370, f"Rack changes   {s['switches']} / {s['switch_limit']}    {s['violation'] or ''}", color, 18)
     else:

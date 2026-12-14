@@ -12,7 +12,7 @@
   "env_id": "sortdock-transfer",
   "family": "transfer",
   "seed": 42,
-  "max_steps": 70,
+  "max_steps": 76,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "b9697adf3f3e8eecbf35e005b2b071a651976c55854196f609e6c752ddec6be2"
+  "initial_state_sha256": "924b8b2c259cea0f96de7008f3ac288a55e3f1aa7b058ccf3efdd76e35d389b5"
 }
