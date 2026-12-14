@@ -153,6 +153,14 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
         "trials": trials,
         **aggregate(trials, snapshot["tasks"]),
     }
+    slimevolley_scores = []
+    for row in trials:
+        if row["valid"] and row.get("benchmark") == "slimevolley":
+            points = row["native_metrics"]
+            scored, conceded = points.get("points_for"), points.get("points_against")
+            if type(scored) is int and type(conceded) is int:
+                row["scoreline"] = f"{scored}:{conceded}"
+                slimevolley_scores.append(f"| {row['trial']} | {row['scoreline']} | {row['primary_score']} |")
     (output_dir / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     fields = [
         "task",
@@ -217,6 +225,15 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
         "",
         f"[Episode CSV](episodes.csv) · [Full summary and evidence paths](summary.json) · [Harbor run lock]({configuration_link})",
     ]
+    if slimevolley_scores:
+        lines += [
+            "",
+            "## SlimeVolley final scores",
+            "",
+            "| Trial | Agent vs. opponent | Net points |",
+            "| --- | ---: | ---: |",
+            *slimevolley_scores,
+        ]
     (output_dir / "REPORT.md").write_text("\n".join(lines) + "\n")
     return summary
 
