@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / 'game_first_exam/runtime'))
 import files_image
 import task_conventions as tc
 from config_schema import PROTOCOL, positive, validate_instance, validate_suite
-from game_schemas import load_schema, register_schemas, schema_paths
+from game_schemas import load_schema, load_submission_schema, register_schemas, schema_paths
 sys.path.insert(0, str(ROOT / 'game_first_exam/runtime/modes'))
 from mode_config import validate_mode
 
@@ -89,7 +89,14 @@ def validate_task(row, task_path=None):
     return task, config, instance
 
 
+def is_submission_suite(suite):
+    return suite.get("schema_version") == "codingame-suite/1.0"
+
+
 def preflight(suite):
+    if is_submission_suite(suite):
+        load_submission_schema("codingame").validate(suite)
+        return {row["name"]: row for row in suite["tasks"]}
     register_schemas()
     validate_suite(suite)
     for name in suite['files_images']:

@@ -1,0 +1,34 @@
+# CodinGame 套件与评分
+
+CodinGame 共有 15 款游戏和 16 个配置项。Ants 在单 Agent 和双 Agent 套件中分别评估固定对手和独立提交之间的胜负。所有配置使用同一套原生交互协议，先练习，再提交一份 Python 策略。每名作者独立使用 600 秒。
+
+| 套件 | 待测 Agent | 配置项 |
+| --- | ---: | --- |
+| codingame-one | 1 | Selenia City、Bender Episode 4、Ants 对 Harvest、BlockOut、Minesweeper |
+| codingame-two | 2 | Ants、Seabed Security、SnakeByte、Legends of Code & Magic、Potion Brewing、Ocean of Code |
+| codingame-three | 3 | Olymbits、Mad Knights、Poker、Code à la Mode、Mean Max |
+
+## 正式赛
+
+- 单人题使用至少 20 个彼此独立、与公开练习不同的留出用例。BlockOut 和 Minesweeper 按原生通关计分。Selenia City 按每图的原生点数除以事先验证的参考点数，上限为 1，失败或回合超时得零。Bender 通关后按每图参考程序长度除以实际程序长度，上限为 1，未通关得零。四题分别对各自的用例等权平均。
+- 单 Agent Ants 使用 ants-fixed-v1 的 strong 档 Harvest。Growth 是同池的 stronger 档，可供另做难度对照。正式赛前固定独立种子，至少 10 个种子，每个种子换边打两场。固定对手原生被淘汰时，先保留裁判证据再核查该局。参见 [固定对手校准](opponents/ants/CALIBRATION.md)。
+- 双 Agent 至少用 10 个独立种子，每个种子跑完两种座次。三 Agent 至少用 4 个独立种子，每个种子跑完六种座次。每局对每名对手按胜 1、平 0.5、负 0 计分，再取平均。Code à la Mode 每种搭档组合玩一轮，各席位以自己参与的两轮总分排名。
+- 每名 Agent 先在座次和种子上平均，再对同一配置内的不同游戏等权。三个套件分别报告。不同推理档位使用独立作者试次，其成绩说明本场参赛策略的表现。
+
+## 最终评分
+
+`scripts/report_codingame_scores.py` 按套件汇总 0–100 分。单 Agent 用五题的等权均值做同条件排行。双 Agent 和三 Agent 分别报告胜负积分和可用的分差积分。每款参与分差统计的游戏事先登记与裁判版本绑定的尺度 S。原生分差为 Δ 时，积分为 `50 + 50 × Δ / (S + abs(Δ))`。只对原生分值可比较且所有座次有效的种子计算分差，同时记录覆盖范围。只表示原生名次、淘汰或判罚的结果保留胜负积分。完整场次的原始记录继续保留在竞技场产物中。
+
+## 执行与回放
+
+`scripts/run_codingame_exam.py` 在仓库外生成 Harbor 任务。Task 对照 MiniHack 的结构分别交代规则、评分、公开练习、输入输出和资源时限。作者在独立工作区调试策略，使用公开练习接口并保存 `/app/output/bot.py`。宿主截止钩子停止作者容器，随后独立裁判核验归档和练习收据。正式赛只运行冻结源码。
+
+`scripts/run_codingame_arena.py --require-cutoff` 校验宿主停止记录和策略摘要。BlockOut 与 Minesweeper 通过重复的 `--case` 传入私有用例，Selenia City 与 Bender 用 `--solo-schedule` 传入带摘要与逐图目标的私有清单。正式策略运行在无网络、只读根文件系统的独立席位，席位间只通过原生裁判交互。裁判与席位建议绑定不同物理核。
+
+正式赛保留原生回合时限，外层裁判墙钟限制为 180 秒。对回合超时的局进行替换时，逐场复用相同的冻结源码、原生裁判版本、种子或用例和座次，并记录采用的复测。汇总成绩应标明替换规则。`--viewer` 为 SDK 游戏导出回放。Mean Max 保留原生回合数据，可由操作者生成离线回放。
+
+## 原生包
+
+上游提交锁定在 `exams.json`。用 `prepare_native.py` 构建基础原生包。用 `extend_native.py --base "$NATIVE_NINE" --sources "$SOURCES" --output "$NATIVE_EXPANDED" --java-home "$JAVA_HOME" --maven "$MAVEN"` 构建 15 题扩展包。扩展构建使用 Java 17 和 Maven 3.9.9。原版检出位于 `sources/<exam>`，Mean Max 兼容参考位于 `sources/meanmax-compat`。原生包、私有用例和评测产物保存在仓库外。
+
+Minesweeper 每局由私有种子驱动，保留首点击安全检查和原有重采样，公开练习种子为 0。Potion Brewing 的编译补丁仅显式指定 Java 泛型。Mean Max 保留官方游戏逻辑，兼容层负责旧协议和原生数据导出。

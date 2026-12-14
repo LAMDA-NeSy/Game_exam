@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import task_conventions as tc
-from prepare_games import load_suite
+from prepare_games import is_submission_suite, load_suite
 
 
 def main():
@@ -17,7 +17,8 @@ def main():
     selected = set()
     for path in sorted((ROOT / "configs/game_suites").glob("*.toml")):
         suite, plans = load_suite(path.stem)
-        selected.update(plans)
+        if not is_submission_suite(suite):
+            selected.update(plans)
         print(f"{path.stem}: {len(plans)} tasks", flush=True)
     tasks = tc.iter_tasks()
     if selected != {p.name for p in tasks}:
