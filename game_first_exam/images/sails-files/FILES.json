@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:sails-files-0.2.0@sha256:8cff4330a3bae1820fe68f12ea6d987f616e1062829fdfda25fe3b0e15c9d17a",
+  "source": "game_first_exam/benchmarks/sails",
+  "files": {
+    "adapter.py": "fed1749eda7e67ab55671a853bde5185e05e07c38b9a77a267b964733c8a2a3b",
+    "instance_schema.py": "da20cb018f361d7d4e5e3daa87d70ef767515f4e248d2fb59c3b68cd07a74cf2",
+    "market.cjs": "040db8664b9760958a4ca12346a04ba0f2f4483576265a7c0301e8fa15674ec4",
+    "metric_rules.py": "1a237725e279d8c7d74e2d488d183bf6e653caaf10cbcb96107e7f717d291499",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "20539d57fd686ab8c4fc729b7d7d8b2ac8dca751d4f2d32707f43c5df5065b96",
+    "spectator.py": "4f55b8a0a6f4ef658c48ab5f8c4d25aa73bc2fe8ab7be29fd362a8d9db44a350"
+  }
+}
