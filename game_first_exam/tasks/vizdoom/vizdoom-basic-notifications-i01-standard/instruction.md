@@ -1,17 +1,14 @@
 # ViZDoom · Basic Notifications
 
-Three monsters appear in the room. An in-game notification names the target.
-
-**Task.** Read the notification and defeat the named monster. Killing a different monster ends the episode. Use the Python client below.
+**Task.** Read the in-game notification and shoot the named monster among the three in the room. Killing any other monster ends the episode immediately.
 
 ## Rules
-- **Drive the game with a program.** You may read observations and run multiple actions in a loop.
-- **One episode.** There is no reset or undo. Stop submitting actions when `done` is true.
-- **Use the public client and its observations.** Save the control scripts you execute under `/app/output/`.
-- **Limits.** The native episode limit is 300 tics. The separate wall-clock budget is described under Time limit.
+- One episode, no reset or undo. Stop when `done` is true. At most 300 game tics. See Time limit for the separate wall clock.
+- Control the live game through the public Python client. You may loop over actions. Save the control scripts you run under `/app/output/`.
+- The game advances only on actions, at 35 tics per game second. Each action holds its inputs for `tics` (positive integer, default 1). You get only the last snapshot. An episode end or deadline can cut an action short.
 
 ## Scoring
-You score 1 for killing the named monster and 0 otherwise. The run also records the native return.
+Kill the named monster to score **1** (success). Any other outcome scores **0**. The report also records the native return.
 
 ## Client (`/app/game_client.py`)
 ```python
@@ -19,38 +16,29 @@ from game_client import GameClient
 
 game = GameClient()
 spec = game.spec()
-print(spec["actions"])                     # valid button combinations, including "noop"
-obs = game.observe()                       # current snapshot without advancing the game
-print(obs["step"], obs["done"])
+print(spec["actions"])                     # exact commands, including combinations
+obs = game.observe()                       # spends no tics
+print(obs["step"], obs["done"], obs["time_left_s"])
 data = obs["observation"]
 if data["frame_available"]:
-    print(data["game_variables"])         # values from the same snapshot
+    print(data["game_variables"])
+    print(data["notifications"])
     game.save_image(obs, "/app/output/view.png")
-    print(data["notifications"])           # latest in-game notification, initially possibly empty
 
-# Syntax example. Choose an action from the current observation.
+# Example only. This would spend one action and one game tic.
 # if not obs["done"]:
-#     obs = game.step(action, expected_step=obs["step"], tics=1)
-#     game.save_image(obs, "/app/output/view.png")
+#     obs = game.step("noop", expected_step=obs["step"], tics=1)
 ```
 
 ### Observations
-When `observation["frame_available"]` is true, `observation["image_png_base64"]` contains one 320×240 first-person RGB frame encoded as a PNG. Save it with `game.save_image()` to view the PNG with an image tool or analyze it in your program. Frames are returned to your program and do not appear in your context automatically. The engine may return no frame when the episode ends.
-
-`observation["notifications"]` contains the latest in-game text the simulator has seen. If it is empty, advance the game and read the text before choosing a target.
-
-The same snapshot's `game_variables` contains the native player variables listed in
-`spec()["game_variable_names"]`. A scene with no configured variables returns an empty
-dictionary. If the native episode ends without a new frame, there is no new variable snapshot.
+When `frame_available` is true, `image_png_base64` holds one 320×240 first-person RGB PNG. Inspect the saved image or process it in code. `game_variables["AMMO2"]` gives your remaining ammunition. A shot can take several tics to register. The latest `notifications` text may start empty. Only advancing game time can reveal a new message. A terminal observation may contain only `frame_available: false`.
 
 ### Actions and feedback
-Choose a command from `spec["actions"]`. A combination is written in the listed button order, with names joined by `+`. Use `"noop"` to advance without pressing any buttons.
+Choose a string from `spec["actions"]`. Buttons joined by `+` are held together in the listed order. Move sideways or fire. Holding `ATTACK` can fire repeatedly.
 
-Pass a positive integer as `tics` to hold the action. It defaults to 1. The engine can stop an action early at episode end or the server's time limit. The game stays still between actions.
+`"noop"` presses no buttons but spends tics. Both `observe()` and `step()` return the fields above and `steps_remaining` (always `None`). `step` counts accepted actions, not tics. `done` signals the end of play. Rewards and success are omitted.
 
-`observe()` and `step()` return `observation`, `step`, `done`, `steps_remaining` and `time_left_s`. `step` counts accepted actions. `steps_remaining` is `None` because the service adds no action-count limit. `time_left_s` measures the service clock. Per-action rewards are not returned.
-
-Pass the current `step` as `expected_step`. If the step is stale or a response is lost, call `observe()` before choosing another action.
+Pass the latest `step` as `expected_step`. An invalid command or stale step raises `ValueError` without advancing play. If a reply is lost, call `observe()` before acting again.
 
 ## External material
 You may read the public client and use general-purpose libraries. Network access follows the run's allowlist, including for package installation. Solve the task using the live episode. Do not access scenario assets or maps, hidden engine state, other game instances, or solutions, rollouts or trained policies specific to this task.

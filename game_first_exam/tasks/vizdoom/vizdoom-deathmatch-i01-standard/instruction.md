@@ -1,17 +1,16 @@
 # ViZDoom · Deathmatch
 
-You play in a single-player arena where monsters spawn and resources are available.
-
-**Task.** Defeat monsters to earn as much native return as you can before death or the native tic limit. Use the Python client below.
+**Task.** Earn as much native return as possible in a single-player arena. Monsters spawn during play. Move over supplies to collect them. Death ends the episode.
 
 ## Rules
-- **Drive the game with a program.** You may read observations and run multiple actions in a loop.
-- **One episode.** There is no reset or undo. Stop submitting actions when `done` is true.
-- **Use the public client and its observations.** Save the control scripts you execute under `/app/output/`.
-- **Limits.** The native episode limit is 4200 tics. The separate wall-clock budget is described under Time limit.
+- One episode, no reset or undo. Stop when `done` is true. At most 4200 game tics. See Time limit for the separate wall clock.
+- Control the live game through the public Python client. You may loop over actions. Save the control scripts you run under `/app/output/`.
+- The game advances only on actions, at 35 tics per game second. Each action holds its inputs for `tics` (positive integer, default 1). You get only the last snapshot. An episode end or deadline can cut an action short.
 
 ## Scoring
-Your score is the native return. The reward for a kill depends on the monster.
+Each kill adds a monster-specific reward to the native return. The kill count alone does not determine your score.
+
+The suite uses `R / (R + (7/3) * 6.40)`, where `R = max(0, native return)`. A return of 6.40 gives 0.30 (30 on a 100-point scale).
 
 ## Client (`/app/game_client.py`)
 ```python
@@ -19,36 +18,37 @@ from game_client import GameClient
 
 game = GameClient()
 spec = game.spec()
-print(spec["binary_buttons"], spec["delta_buttons"])  # button names in native order
-obs = game.observe()                       # current snapshot without advancing the game
-print(obs["step"], obs["done"])
+print(spec["binary_buttons"], spec["delta_buttons"])
+obs = game.observe()                       # spends no tics
+print(obs["step"], obs["done"], obs["time_left_s"])
 data = obs["observation"]
 if data["frame_available"]:
-    print(data["game_variables"])         # values from the same snapshot
+    print(data["game_variables"])
     game.save_image(obs, "/app/output/view.png")
 
-# Syntax example. Choose an action from the current observation.
+# Example only. This would spend one action and one game tic.
 # if not obs["done"]:
 #     obs = game.step("noop", expected_step=obs["step"], tics=1,
 #                     deltas={"TURN_LEFT_RIGHT_DELTA": 3.0})
-#     game.save_image(obs, "/app/output/view.png")
 ```
 
 ### Observations
-When `observation["frame_available"]` is true, `observation["image_png_base64"]` contains one 320×240 first-person RGB frame encoded as a PNG. Save it with `game.save_image()` to view the PNG with an image tool or analyze it in your program. Frames are returned to your program and do not appear in your context automatically. The engine may return no frame when the episode ends.
-
-The same snapshot's `game_variables` contains the native player variables listed in
-`spec()["game_variable_names"]`. A scene with no configured variables returns an empty
-dictionary. If the native episode ends without a new frame, there is no new variable snapshot.
+When `frame_available` is true, `image_png_base64` holds one 320×240 first-person RGB PNG. Inspect the saved image or process it in code. `game_variables` gives `HEALTH`, `ARMOR`, `KILLCOUNT`, the current weapon ID (`SELECTED_WEAPON`) and its ammo (`SELECTED_WEAPON_AMMO`). A terminal observation may contain only `frame_available: false`.
 
 ### Actions and feedback
-Choose buttons from `spec["binary_buttons"]` and join them in the listed order with `+`. Use `"noop"` to press no binary buttons. The optional `deltas` dictionary maps names from `spec["delta_buttons"]` to finite numbers for look, turn and sideways movement. Omitted axes are zero. The engine applies those values on each tic.
+Join buttons from `binary_buttons` with `+` in the listed order. `SPEED` modifies movement. With `STRAFE`, turn buttons move sideways. Weapon selection depends on inventory and can take time. Movement and turning may initially be delayed.
 
-Pass a positive integer as `tics` to hold the action. It defaults to 1. The engine can stop an action early at episode end or the server's time limit. The game stays still between actions.
+Optional `deltas` apply every tic, even with `"noop"`. Supply finite numbers, with omitted axes defaulting to zero.
 
-`observe()` and `step()` return `observation`, `step`, `done`, `steps_remaining` and `time_left_s`. `step` counts accepted actions. `steps_remaining` is `None` because the service adds no action-count limit. `time_left_s` measures the service clock. Per-action rewards are not returned.
+| Axis | Positive | Negative | Input per tic |
+|---|---|---|---|
+| `LOOK_UP_DOWN_DELTA` | Up | Down | Degrees, limited by pitch |
+| `TURN_LEFT_RIGHT_DELTA` | Right | Left | Degrees |
+| `MOVE_LEFT_RIGHT_DELTA` | Right | Left | Sideways movement input, affected by momentum and obstacles |
 
-Pass the current `step` as `expected_step`. If the step is stale or a response is lost, call `observe()` before choosing another action.
+`"noop"` presses no buttons but spends tics. Both `observe()` and `step()` return the fields above and `steps_remaining` (always `None`). `step` counts accepted actions, not tics. `done` signals the end of play. Rewards and success are omitted.
+
+Pass the latest `step` as `expected_step`. An invalid command or stale step raises `ValueError` without advancing play. If a reply is lost, call `observe()` before acting again.
 
 ## External material
 You may read the public client and use general-purpose libraries. Network access follows the run's allowlist, including for package installation. Solve the task using the live episode. Do not access scenario assets or maps, hidden engine state, other game instances, or solutions, rollouts or trained policies specific to this task.
