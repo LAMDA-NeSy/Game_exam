@@ -45,3 +45,18 @@ protocol = "game-standard/2.2"
 name = "sails-fleet-i01-standard"
 source_task = "Sails-fleet"
 protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-convoy-i01-standard"
+source_task = "Sails-convoy"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-charter-i01-standard"
+source_task = "Sails-charter"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-admiral-i01-standard"
+source_task = "Sails-admiral"
+protocol = "game-standard/2.2"

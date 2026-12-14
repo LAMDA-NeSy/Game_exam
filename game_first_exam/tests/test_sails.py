@@ -72,6 +72,38 @@ class NativeTests(unittest.TestCase):
         game.step("Tools:-99")
         self.assertEqual(game.observe()["cash"], 2000)
 
+    def test_delivery_deadline(self):
+        config = load(TASKS / "sails-bay-i01-standard")
+        game = Adapter(config)
+        self.addCleanup(game.close)
+        due = game.observe()["due"]
+        for turn in range(1, due + 1):
+            self.assertEqual(game.step("sail0").terminated, turn == due)
+        self.assertFalse(game.success())
+        with self.assertRaises(ValueError):
+            game.step("sail1")
+
+    def test_ordered_sales_ledger(self):
+        task = TASKS / "sails-passage-i01-standard"
+        config = load(task)
+        game = Adapter(config)
+        self.addCleanup(game.close)
+        actions = json.loads((task / "solution/route.json").read_text())
+        for action in actions:
+            game.step(action)
+        self.assertTrue(game.success())
+        self.assertEqual(game.observe()["delivery_steps"], [10, 14, 16])
+        final = dict(metrics=game.metrics(), steps=len(actions), success=True,
+                     terminated=True, truncated=False, **{"return": 1})
+        validate_metrics(final, config)
+        final["metrics"]["delivery_steps"].reverse()
+        with self.assertRaises(ValueError):
+            validate_metrics(final, config)
+        final["metrics"] = game.metrics()
+        final["metrics"]["cash"] += 1
+        with self.assertRaises(ValueError):
+            validate_metrics(final, config)
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:
@@ -90,7 +122,7 @@ class NativeTests(unittest.TestCase):
 
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 9)
+        self.assertEqual(len(cases), 12)
         cases.append((CONTROL, EXAM / "tests/benchmarks/sails/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:

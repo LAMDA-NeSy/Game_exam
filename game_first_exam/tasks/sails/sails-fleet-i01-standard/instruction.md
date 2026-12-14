@@ -1,6 +1,6 @@
 # Sails · fleet
 
-Visit at least 4 distinct ports. Finish at port 2 with at least 3074 cash and exactly 4 Spices, 6 Tools. Full completion scores 1. Any other outcome scores 0.
+Complete these sales in order. Each step window and cash range is inclusive. Count decisions from 1, including travel. The entire hold must match immediately before the sale. Sell the named good using its -99 order. The cash check comes immediately after that sale. Other trades are allowed. A sale only counts toward the next open contract. Missing its deadline ends the voyage. The observation shows delivery_steps for completed sales and due for the next deadline. 1. Steps 5-9, port 7. Sell 1 Spices from a hold of 9 Cotton, 1 Spices, 18 Wheat. Cash after sale 4426-4490. 2. Steps 9-13, port 6. Sell 19 Cotton from a hold of 19 Cotton, 3 Spices, 18 Wheat. Cash after sale 1887-1951. 3. Steps 14-18, port 7. Sell 5 Spices from a hold of 5 Spices. Cash after sale 21974-22038. Visit at least 5 distinct ports overall. After the contracts, finish at port 2 with 20492-20524 cash and exactly 6 Tools, 10 Wheat. Full completion scores 1. Any other outcome scores 0.
 
 ## Rules and controls
 
@@ -10,7 +10,7 @@ Every action costs one decision. sail0, sail1 and so on travel directly to the i
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 19 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 22 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient
@@ -34,6 +34,6 @@ The network is open. You may install packages (pip, apt), and you may search for
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
-You have 21 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+You have 90 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
 This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

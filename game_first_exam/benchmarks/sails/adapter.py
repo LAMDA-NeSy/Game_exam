@@ -6,13 +6,9 @@ import subprocess
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import TARGETS, qualifies
+from metric_rules import ACTIONS, CONTRACTS, TARGETS, deadline, qualifies, record_sale
 from runtime_files import validate
 from spectator import draw
-
-ACTIONS = [f"sail{i}" for i in range(9)] + [
-    f"{good}:{qty}" for good in ("Wheat", "Cotton", "Tools", "Spices", "Gold") for qty in (99, -99)]
-
 
 class Adapter:
     def __init__(self, instance, assets=None):
@@ -24,6 +20,9 @@ class Adapter:
         self.history = state_hash([self.family, instance["seed"]])
         self.page = validate(Path(os.environ.get("SAILS_PATH", "/opt/sails")))
         self._start()
+        self.opening = self.state["ports"]
+        self.deliveries = []
+        self.orders = []
 
     def _start(self):
         self.proc = subprocess.Popen(
@@ -43,24 +42,37 @@ class Adapter:
         return qualifies(self.observe(), self.family)
 
     def observe(self):
-        return deepcopy({**self.state, "goal": self.goal, "visited": sorted(self.visited),
-                         "destination": self.destination})
+        data = {**self.state, "goal": self.goal, "visited": sorted(self.visited),
+                "destination": self.destination}
+        if self.family in CONTRACTS:
+            data.update(delivery_steps=self.deliveries, due=deadline(self.family, len(self.deliveries)))
+        return deepcopy(data)
+
+    def expired(self):
+        due = deadline(self.family, len(self.deliveries))
+        return due is not None and self.steps >= due
 
     def step(self, action):
         if (type(action) is not str or action not in ACTIONS or self.success()
-                or self.steps >= self.limit):
+                or self.expired() or self.steps >= self.limit):
             raise ValueError("Invalid order or closed episode")
+        previous = self.state
         print(action, file=self.proc.stdin, flush=True)
         self.state = json.loads(self.proc.stdout.readline())
         self.visited.add(self.state["port"])
         self.steps += 1
+        self.orders.append(action)
+        record_sale(self.family, self.deliveries, self.steps, action, previous, self.state)
         self.history = state_hash([self.history, action])
-        return Transition(int(self.success()), self.success())
+        return Transition(int(self.success()), self.success() or self.expired())
 
     def metrics(self):
-        return {"family": self.family, "win": int(self.success()),
-                "port": self.state["port"], "visited": sorted(self.visited),
-                "cash": self.state["cash"], "hold": dict(self.state["hold"])}
+        result = {"family": self.family, "win": int(self.success()),
+                  "port": self.state["port"], "visited": sorted(self.visited),
+                  "cash": self.state["cash"], "hold": dict(self.state["hold"])}
+        if self.family in CONTRACTS:
+            result.update(opening=self.opening, orders=self.orders, delivery_steps=self.deliveries)
+        return deepcopy(result)
 
     def fingerprint(self):
         return state_hash([self.history, self.steps, self.level, self.state])

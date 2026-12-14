@@ -19,6 +19,9 @@ def draw(s, family, steps, limit):
         for j, name in enumerate(goods, 1):
             v = market.get(name)
             pen.text((32+125*j, y), f"{v['p']} x {v['q']}" if v else "-", "white", font=font)
+    if "delivery_steps" in s:
+        info = f"Deliveries   {len(s['delivery_steps'])}         Next deadline   {s['due'] or 'Complete'}"
+        pen.text((32, 404), info, "#79efcf", font=font)
     for j, text in enumerate(["HOLD"]+[str(s["hold"].get(k, 0)) for k in goods]):
         pen.text((32+125*j, 433), text, "#ffcb75", font=font)
     return np.asarray(im)

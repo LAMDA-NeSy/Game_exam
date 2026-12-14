@@ -8,14 +8,14 @@
 | Simulator / robot | `sails` / `game-agent` |
 | Family / instance | `harbors` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 27 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 105 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Visit at least 4 distinct ports. Finish at port 1 with at least 5825 cash and exactly 23 Wheat, 14 Tools.
+Complete these sales in order. Each step window and cash range is inclusive. Count decisions from 1, including travel. The entire hold must match immediately before the sale. Sell the named good using its -99 order. The cash check comes immediately after that sale. Other trades are allowed. A sale only counts toward the next open contract. Missing its deadline ends the voyage. The observation shows delivery_steps for completed sales and due for the next deadline. 1. Steps 4-9, port 0. Sell 14 Cotton from a hold of 14 Cotton, 1 Spices. Cash after sale 2952-3192. 2. Steps 8-13, port 5. Sell 3 Spices from a hold of 3 Spices. Cash after sale 9327-9567. Visit at least 6 distinct ports overall. After the contracts, finish at port 2 with 1985-2105 cash and exactly 1 Gold, 14 Tools, 23 Wheat.
 
 ## Difficulty
-The decision budget is 13.
+The decision budget is 18.
 
 ## Reference solution
 The oracle replays a route through the public client.

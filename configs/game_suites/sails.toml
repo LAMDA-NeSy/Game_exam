@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "5.0.0"
+version = "6.0.0"
 tier = "development"
-name = "games-sails-v5.0.0"
+name = "games-sails-v6.0.0"
 files_images = ["connection-files", "game-files", "sails-files"]
 
 [[tasks]]
@@ -48,3 +48,18 @@ family = "passage"
 name = "sails-fleet-i01-standard"
 benchmark = "sails"
 family = "fleet"
+
+[[tasks]]
+name = "sails-convoy-i01-standard"
+benchmark = "sails"
+family = "convoy"
+
+[[tasks]]
+name = "sails-charter-i01-standard"
+benchmark = "sails"
+family = "charter"
+
+[[tasks]]
+name = "sails-admiral-i01-standard"
+benchmark = "sails"
+family = "admiral"
