@@ -1,0 +1,45 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-technitilt-v1.0.0"
+files_images = ["connection-files", "game-files", "technitilt-files"]
+
+[[tasks]]
+name = "technitilt-prism-i01-standard"
+benchmark = "technitilt"
+family = "prism"
+
+[[tasks]]
+name = "technitilt-arc-i01-standard"
+benchmark = "technitilt"
+family = "arc"
+
+[[tasks]]
+name = "technitilt-glow-i01-standard"
+benchmark = "technitilt"
+family = "glow"
+
+[[tasks]]
+name = "technitilt-flare-i01-standard"
+benchmark = "technitilt"
+family = "flare"
+
+[[tasks]]
+name = "technitilt-pulse-i01-standard"
+benchmark = "technitilt"
+family = "pulse"
+
+[[tasks]]
+name = "technitilt-corona-i01-standard"
+benchmark = "technitilt"
+family = "corona"
+
+[[tasks]]
+name = "technitilt-nova-i01-standard"
+benchmark = "technitilt"
+family = "nova"
+
+[[tasks]]
+name = "technitilt-spectrum-i01-standard"
+benchmark = "technitilt"
+family = "spectrum"

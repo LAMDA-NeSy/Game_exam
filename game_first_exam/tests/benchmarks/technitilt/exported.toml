@@ -1,0 +1,42 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "technitilt-prism-i01-standard"
+source_task = "Technicolor Tilt-prism"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "technitilt-arc-i01-standard"
+source_task = "Technicolor Tilt-arc"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "technitilt-glow-i01-standard"
+source_task = "Technicolor Tilt-glow"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "technitilt-flare-i01-standard"
+source_task = "Technicolor Tilt-flare"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "technitilt-pulse-i01-standard"
+source_task = "Technicolor Tilt-pulse"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "technitilt-corona-i01-standard"
+source_task = "Technicolor Tilt-corona"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "technitilt-nova-i01-standard"
+source_task = "Technicolor Tilt-nova"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "technitilt-spectrum-i01-standard"
+source_task = "Technicolor Tilt-spectrum"
+protocol = "game-standard/2.2"
