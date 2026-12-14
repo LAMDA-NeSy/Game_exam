@@ -59,6 +59,8 @@ else:
     # without having acted; one that adds a host opens what the others close)
     m = re.search(r"(?s)^HOSTS = \[(.*?)\]", (root / "scripts/set_agent_egress.py").read_text(), re.M)
     hosts = re.findall(r'"([^"]+)"', m.group(1)) if m else []
+    if md.get("protocol") == "llm-racing-program/1.0":
+        hosts = ["api.openai.com"]
     if not hosts: fail("cannot read HOSTS from scripts/set_agent_egress.py (the allowlist every task must have)")
     elif sorted(ag["allowed_hosts"]) != sorted(hosts):
         fail(f"[agent].allowed_hosts differs from scripts/set_agent_egress.py HOSTS (missing {sorted(set(hosts) - set(ag['allowed_hosts']))}, extra {sorted(set(ag['allowed_hosts']) - set(hosts))})")

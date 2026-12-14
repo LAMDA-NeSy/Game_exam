@@ -72,6 +72,7 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
 # benchmark's game_first_exam/benchmarks/<folder>/; BENCHMARKS and BENCHMARK_DIRS below are views of this table, and
 # ci_checks/ci_scope.py --check holds its UNITS / FILES_IMAGE to it. A new benchmark adds one row here.
 BENCHMARK_TABLE = [
+    ("llm-racing-", "LLM Racing", "llm_racing"),
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
@@ -206,6 +207,9 @@ assert set(CUTOFF_NOTE) == set(MODE_REGISTRY), "every mode of MODE_REGISTRY need
 # A benchmark whose service counts the limit its own way has a note of its own (PROTOCOL §5).
 CUTOFF_NOTE_OWN = {}   # (benchmark label, mode) -> its note
 CUTOFF_NOTE_TASK = {}
+CUTOFF_NOTE_OWN["LLM Racing", "standard"] = (
+    "Harbor times development and practice together. Check status for remaining wall time. "
+    "Save /app/output/driver.js before the cutoff. Official laps run after collection.")
 CUTOFF_NOTE_TASK["crafter-survival-i01-realtime"] = (
     "The wall-clock budget starts with your session and includes startup, planning and tool execution. "
     "At the cutoff the live episode is sealed and graded. The simulator starts advancing only after the first "
@@ -368,7 +372,7 @@ def check_layout(tasks_dir: Path | None = None) -> list[str]:
     bad += [f"BENCHMARK_DIRS {b!r}: not a BENCHMARKS label" for b in sorted(set(BENCHMARK_DIRS) - labels)]
     folders = collections.Counter(BENCHMARK_DIRS.values())
     bad += [f"BENCHMARK_DIRS: folder {f!r} given to {k} labels" for f, k in folders.items() if k > 1]
-    bad += [f"BENCHMARK_DIRS: folder {f!r} is not a lowercase slug" for f in folders if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", f)]
+    bad += [f"BENCHMARK_DIRS: folder {f!r} is not a lowercase slug" for f in folders if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", f)]
     roots = (tasks_dir,)
     for p in sorted(p for root in roots for p in root.iterdir()):
         if p.name in TASKS_TOP_FILES and p.is_file():
@@ -820,6 +824,12 @@ def render_external(task: "Path | str" = "") -> str:
         text = external_paragraph(read_text(task / "instruction.md") or "") or EXTERNAL_TEXT_OPEN
     # the words above are the baseline every task carries; a task may add STRICTER requirements of
     # its own on top (never looser), as `[metadata.honour] stricter = "..."` in its task.toml, rendered after them
+    if isinstance(task, Path) and metadata_of(task).get("protocol") == "llm-racing-program/1.0":
+        text = ("You may use the supplied starter, the driving kit, the listed practice circuits and the practice service. "
+                "For each official circuit, your frozen driver may use the inputs supplied to its callbacks. "
+                "Use no outside drivers, reference replays, external search tools or other task-specific materials. "
+                "Do not seek track files outside the supplied kit, private simulator state, verifier data or other trial artifacts. "
+                "The trial allows the configured model API only.")
     stricter = ((metadata_of(task).get("honour") or {}).get("stricter", "")) if isinstance(task, Path) else ""
     if stricter:
         text = text.rstrip() + "\n\nAdditional rules for this task (stricter than the above): " + str(stricter).strip()
