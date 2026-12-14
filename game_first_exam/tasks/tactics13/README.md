@@ -8,8 +8,8 @@ Each exam has one fixed instance. The full objective earns 1, any other valid ou
 | 2. [angle](tactics13-angle-i01-standard/) | On board 3, capture at least 1 of the 1 rival pieces and retain at least one ally. | 15 | 176 | [Win](../../../docs/demos/tactics13/angle-win.mp4) |
 | 3. [turn](tactics13-turn-i01-standard/) | On board 1, capture at least 1 of the 1 rival pieces and retain at least one ally. | 16 | 167 | [Win](../../../docs/demos/tactics13/turn-win.mp4) |
 | 4. [fork](tactics13-fork-i01-standard/) | On board 5, capture at least 3 of the 3 rival pieces and retain at least one ally. | 16 | 158 | [Win](../../../docs/demos/tactics13/fork-win.mp4) |
-| 5. [pass](tactics13-pass-i01-standard/) | On board 6, capture at least 3 of the 3 rival pieces and retain at least one ally. | 19 | 149 | [Win](../../../docs/demos/tactics13/pass-win.mp4) |
-| 6. [flank](tactics13-flank-i01-standard/) | On board 4, capture at least 2 of the 2 rival pieces and retain at least one ally. | 21 | 140 | [Win](../../../docs/demos/tactics13/flank-win.mp4) |
+| 5. [pass](tactics13-pass-i01-standard/) | On board 6, capture at least 3 of the 3 rival pieces and retain at least one ally. | 19 | 65 | [Win](../../../docs/demos/tactics13/pass-win.mp4) |
+| 6. [flank](tactics13-flank-i01-standard/) | On board 4, capture at least 2 of the 2 rival pieces and retain at least one ally. | 21 | 62 | [Win](../../../docs/demos/tactics13/flank-win.mp4) |
 | 7. [path](tactics13-path-i01-standard/) | On board 8, capture at least 1 of the 1 rival pieces and retain at least one ally. | 33 | 131 | [Win](../../../docs/demos/tactics13/path-win.mp4) |
 | 8. [lure](tactics13-lure-i01-standard/) | On board 9, capture at least 1 of the 2 rival pieces and retain at least one ally. | 32 | 122 | [Win](../../../docs/demos/tactics13/lure-win.mp4) |
 | 9. [bridge](tactics13-bridge-i01-standard/) | On board 10, capture at least 2 of the 3 rival pieces and retain at least one ally. | 33 | 113 | [Win](../../../docs/demos/tactics13/bridge-win.mp4) |
