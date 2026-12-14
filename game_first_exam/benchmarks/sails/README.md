@@ -6,7 +6,7 @@ These exams isolate outpost trading. The bridge invokes the original outpost inv
 
 ## Standard evaluation
 
-Version 4.0.0 sets the agent deadlines to 140 / 120 / 85 / 80 / 75 / 37 / 36 / 35 / 34 seconds in exam order. The simulator retains the same challenges, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
+Version 5.0.0 sets the agent deadlines to 140 / 120 / 34 / 31 / 29 / 27 / 25 / 23 / 21 seconds in exam order. The simulator retains the same challenges, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
 
 Each of the [9 exams](../../tasks/sails/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes 1/9 of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
