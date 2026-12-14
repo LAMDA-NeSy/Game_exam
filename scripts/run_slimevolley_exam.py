@@ -62,7 +62,7 @@ def stage_task(output, smoke):
     metadata = metadata.replace("slimevolley-pixel-vs-baseline-i01-standard", "slimevolley-practice")
     metadata = metadata.replace("Win the native pixel match against the built-in SlimeVolley opponent.",
                                 "Practice native pixel matches and submit a standalone controller.")
-    metadata = metadata.replace('protocol = "game-standard/2.2"', 'protocol = "slimevolley-exam/3"')
+    metadata = metadata.replace('protocol = "game-standard/2.2"', 'protocol = "slimevolley-exam/4"')
     metadata = metadata.replace("instance_seed = 2117382936\n", "").replace("/data/final.json", "/data/practice.json")
     if smoke:
         metadata = metadata.replace("[agent]\ntimeout_sec = 1200.0", "[agent]\ntimeout_sec = 18.0")

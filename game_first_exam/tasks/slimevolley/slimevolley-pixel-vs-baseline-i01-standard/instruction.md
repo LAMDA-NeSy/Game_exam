@@ -1,14 +1,13 @@
 # SlimeVolleyGym · Pixel match
 
-You control the player on the right. Make the ball land on the left side of the court. The computer controls the left player. Both start with five lives.
+You control the right slime against the computer on the left. Make the ball land in the left court. Each side starts with five lives.
 
 ## Rules
-- Play through the Python client. A program may call it in a loop. Save your main control script at `/app/output/gen.py` for the record.
-- You get one match, with no reset or undo. A point costs the side where the ball landed one life. The game serves a new ball between points.
-- Each accepted action advances one frame. The world waits for your next action. Play ends when either side runs out of lives or you reach 3000 frames. Stop when `done` is true.
+- One live match, no reset or undo. Your Python program may play in a loop. Save your main script at `/app/output/gen.py` for the record.
+- Play advances only on actions. Stop when `done` is true. A match ends at zero lives on either side or 3,000 frames. The last frame counts.
 
 ## Scoring
-A point won on the left counts as +1. A point conceded on the right counts as −1. Your score is points won minus points conceded, from −5 to +5. Your current score counts at the time limit. A native match ending with a positive score counts as a win.
+Each landing costs that side one life. Add +1 for a left landing and −1 for a right landing (total −5 to +5). To win, finish the match ahead. Ending your session early or timing out preserves the current score but earns no win.
 
 ## Client (`/app/game_client.py`)
 ```python
@@ -16,18 +15,26 @@ from game_client import GameClient
 
 game = GameClient()
 print(game.spec()["action_schema"]["enum"])
-obs = game.observe()                          # current frame, no action spent
-game.save_image(obs, "/app/output/view.png")  # save the RGB frame for inspection
+obs = game.observe()  # current frame, no action spent
+print(obs["step"], obs["done"])  # 0 False at the start
+game.save_image(obs, "/app/output/view.png")
 
-# Choose an action from the image. "left" illustrates the call.
-# obs = game.step("left", expected_step=obs["step"])
+# Example only. One accepted action spends one frame.
+# if not obs["done"]:
+#     obs = game.step("left", expected_step=obs["step"])
 ```
 
-`observe()` and `step()` return one 168×84 RGB PNG in `observation["image_png_base64"]`, along with `step`, `done` and `time_left_s`. Use the returned step number in your next call. If the response is lost or your step is stale, call `observe()` to recover the current frame and step.
+### Observations
+`observe()` and `step()` each return one 168×84 RGB PNG in `obs["observation"]["image_png_base64"]`. Inspect the saved image or decode it in your program. No numeric score or reward is returned.
 
-The coins at the upper right show your remaining lives. The coins at the upper left show the computer's. Five lives show four coins. One life and zero lives both show zero coins.
+Coins show spare lives (yours upper right, opponent's upper left). Four coins mean five lives. Zero coins can mean one life left or elimination. A scoring frame already shows the ball back at center.
 
-Use `left` toward the net or `right` toward the outside wall. `left_jump` and `right_jump` combine movement and jump. `jump` moves vertically, and `idle` advances a frame with no input.
+### Actions and feedback
+- `left` moves toward the net and `right` toward the outer wall. Horizontal input lasts one frame and works in midair. You stay on your half.
+- `jump` jumps straight up. `left_jump` and `right_jump` combine movement and jump. You can only take off from the ground. Contact hits the ball automatically.
+- `idle` gives no input. The ball stays still for the first 30 frames of each serve, including the opening. Players can move and frames count.
+
+Reuse the returned `step` (actions taken). `steps_remaining` is `None` even with the frame cap. An unknown action or stale step raises `ValueError` without spending a frame. After a stale step or lost response, call `observe()` before acting again.
 
 ## External material
 You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.

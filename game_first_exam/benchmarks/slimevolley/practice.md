@@ -1,56 +1,55 @@
 # SlimeVolleyGym · Pixel match with practice
 
-You control the slime on the right. The computer controls the left slime. Both players start with five lives.
-
-**Task.** Use practice matches to learn SlimeVolley and build a controller. Your saved controller plays the scored match after practice. Make the ball land in the left court to score.
+You control the right slime against the computer on the left. Make the ball land in the left court. Each side starts with five lives.
 
 ## Rules
-- **Drive the player with a program.** Your program may call the client in a loop.
-- **Two practice scenarios.** You start in `A`. You may restart either `A` or `B` with the client within the same practice budget.
-- **Save a practice controller early.** Save a working script at `/app/output/practice_gen.py` and improve it during practice. Both controller files must run on a fresh match with the public observe and action calls. Restart practice with the client before running a controller.
-- **One scored match.** Save your final controller at `/app/output/gen.py`. After practice the evaluator selects `gen.py`, or `practice_gen.py` if the final file is missing. It copies only the selected file into a fresh container and runs it once with `python3 /app/gen.py`. The scored match uses a hidden seed different from both practice seeds, so the serve and ball paths may differ. The scored match cannot be restarted.
-- **Match limit.** A match ends when either side runs out of lives or reaches 3,000 frames. Stop when `done` is true.
+- **Practice** starts in A. Restart A or B as often as you like within one shared budget. Each slot repeats its opening. Use the practice call below even though `spec()` lists zero standard resets.
+- **Submit** a standalone Python script at `/app/output/gen.py`. Save a working copy at `/app/output/practice_gen.py` during practice. It is used only if `gen.py` is absent.
+- **One scored match** runs only the selected file as `python3 /app/gen.py` in a fresh container. Its seed differs from both practice seeds, so serves and trajectories may differ. Have the script observe and act in a loop until `done`. No scored resets. Keep practice restarts outside the script.
+- Play advances only on actions. Stop when `done` is true. A match ends at zero lives on either side or 3,000 frames. The last frame counts.
 
 ## Scoring
-When the ball lands in the left court, the computer loses one life and you score +1. When it lands in the right court, you lose one life and score −1. Your score is the sum of those points, from −5 to +5. Only the scored match counts.
+Only the scored match counts. Each landing costs that side one life. Add +1 for a left landing and −1 for a right landing (total −5 to +5). Finish ahead to win.
 
 ## Client (`/app/game_client.py`)
-
 ```python
 from game_client import GameClient
 
 game = GameClient()
-print(game.spec()["action_schema"]["enum"])       # accepted action names
-obs = game.observe()                             # current frame without spending an action
-game.save_image(obs, "/app/output/view.png")       # save the frame for inspection
+print(game.spec()["action_schema"]["enum"])
+obs = game.observe()  # current frame, no action spent
+print(obs["step"], obs["done"])  # 0 False at the start
+game.save_image(obs, "/app/output/view.png")
 
-# During practice, restart either "A" or "B" and get its opening frame.
+# Practice only. Discard the current match and start A or B at step 0.
 # obs = game.request("/practice/start", {"slot": "B"})
 
-# Choose an action from the frame. "left" illustrates the call.
+# Example only. One accepted action spends one frame.
 # if not obs["done"]:
 #     obs = game.step("left", expected_step=obs["step"])
 ```
 
 ### Observations
-`observe()` and `step()` return one 168×84 RGB PNG in `observation["image_png_base64"]`.
+`observe()` and `step()` each return one 168×84 RGB PNG in `obs["observation"]["image_png_base64"]`. Inspect the saved image or decode it in your program. No numeric score or reward is returned.
 
-The coins in the upper right show **your** remaining lives. The coins in the upper left show the **computer's**. Five lives show four coins. Each life lost removes one coin until none remain. One life and zero lives both show zero coins.
+Coins show spare lives (yours upper right, opponent's upper left). Four coins mean five lives. Zero coins can mean one life left or elimination. A scoring frame already shows the ball back at center.
 
 ### Actions and feedback
-Use `left` to move toward the net or `right` to move toward the outer wall. `left_jump` and `right_jump` add a jump to those moves. `jump` jumps vertically and `idle` advances a frame without player input.
+- `left` moves toward the net and `right` toward the outer wall. Horizontal input lasts one frame and works in midair. You stay on your half.
+- `jump` jumps straight up. `left_jump` and `right_jump` combine movement and jump. You can only take off from the ground. Contact hits the ball automatically.
+- `idle` gives no input. The ball stays still for the first 30 frames of each serve, including the opening. Players can move and frames count.
 
-Each accepted action advances one frame and returns the updated `step` and `done`. The game waits between actions. Pass the current `step` as `expected_step`. If a response is lost or your step is stale, call `observe()` before choosing your next action.
+Reuse the returned `step` (actions taken). `steps_remaining` is `None` even with the frame cap. An unknown action or stale step raises `ValueError` without spending a frame. After a stale step or lost response, call `observe()` before acting again.
 
 ## External material
-Use the live matches and general-purpose tools. Do not look up or use ready-made controllers, reference trajectories, recorded demonstrations, or pretrained SlimeVolley weights. The practice network reaches model APIs and approved package registries.
+Use live play and general-purpose tools. No ready-made controllers, reference trajectories, demonstrations or pretrained SlimeVolley weights. Practice allows model APIs and approved package registries.
 
 ## Resources
-Your practice container has **1 CPU**, **1 GiB of memory**, **256 processes and threads**, and **2 GiB of disk** for new files under `/app`, `/tmp`, and `/root`. It has no GPU. The simulator runs separately. Check `/run/rcb-limits/usage.json` for usage and caps.
+Both phases allow 1 CPU, 1 GiB RAM, 256 processes and threads, and no GPU. Practice allows 2 GiB for new files under `/app`, `/tmp` and `/root`.
 
-The scored container has Python's standard library, NumPy, and Pillow. Each controller file can be up to 256 KiB. Include all helper code and parameters in the file. The script can reach the game service only.
+Each submission must be a regular Python file up to 256 KiB. Bundle all helpers and parameters. The scored container provides the client, standard library, NumPy and Pillow. Only the game is reachable. Write temporary files in `/tmp` or `/app/output` (64 MiB each).
 
 ## Time limit
-You have **1,200 seconds** of wall-clock time to learn in practice and save your controller. Save a working version before long experiments. Waiting and tool execution count. Check `time_left_s` and `deadline_utc` in `/run/rcb-limits/usage.json` for your session deadline.
+Practice ends when you finish or after **1,200 seconds**, including waiting and tools. Check `/run/rcb-limits/usage.json` for the session deadline. The controller gets **240 seconds**. Client `time_left_s` tracks the individual simulator session and can exceed either budget.
 
-Your controller has **240 seconds** in the scored match. If there is no selected script, the selected script is invalid, or it stops early, the game uses `idle` for the remaining frames.
+If the selected file is invalid, neither file exists, or the controller stops or times out, `idle` completes the match.

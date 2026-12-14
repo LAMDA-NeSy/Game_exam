@@ -19,7 +19,7 @@ Run `harbor run --game-suite slimevolley --standard --list` to view the frozen t
 
 Scores are shown as agent–opponent. The primary metric is points won minus points conceded. The standard GameRecords report puts the scoreline in `game-report/REPORT.md` and `summary.json`. The two-phase runner records it in `exam.json` as `official.scoreline`.
 
-These DeepSeek Flash runs used Codex and the budgets above. Each row represents one trial. The two modes used different scored seeds.
+Suite 1.2.0 and two-phase protocol 4 clarify serve timing, controls, feedback and deadlines. The DeepSeek Flash runs below used Codex with earlier instructions and the same budgets. Each row represents one trial. The two modes used different scored seeds.
 
 | Mode | Final score | Net points | Scored frames | Outcome |
 | --- | ---: | ---: | ---: | --- |
