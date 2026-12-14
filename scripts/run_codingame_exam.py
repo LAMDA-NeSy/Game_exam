@@ -130,13 +130,18 @@ def load_schedule(path, selected):
     return schedule
 
 
+def manual_path(exam):
+    return GAME / "manuals" / f"{exam}.md"
+
+
 def render_instruction(exam, condition, *, fixed_opponents=False):
     if condition!="practice":
         raise ValueError("Only practice followed by submission is supported")
     directory = GAME / "instructions"
     instructions = (directory / f"{exam}.md").read_text()
     if exam == "ants":
-        schedule = ("Play both seat orders against the fixed strong opponent on each scheduled seed."
+        schedule = ("Play both seat orders against the fixed strong opponent on each scheduled seed. "
+                    "The practice opponent may differ from the formal opponent."
                     if fixed_opponents else "Play both seat orders on each scheduled seed.")
         scoring = ("Average the seat-balanced credits across the scheduled seeds."
                    if fixed_opponents else "Average the credits over the scheduled matches.")
@@ -144,6 +149,21 @@ def render_instruction(exam, condition, *, fixed_opponents=False):
             "{{scoring}}", "A win, draw or loss earns 1, 0.5 or 0. " + scoring)
     condition_text = (directory / "practice.inc").read_text().strip()
     client = (directory / "client.inc").read_text().strip()
+    points = {
+        "selenia": "`points` gives the raw transport score.",
+        "bender": "`points` gives the output length. Check the success flag in `scores` first.",
+        "blockout": "`points` is 1 for success and 0 otherwise.",
+        "minesweeper": "`points` is 1 for success and 0 otherwise.",
+    }
+    client = client.replace("{{points}}", points.get(exam, "`points` is null in multiplayer games."))
+    manual = manual_path(exam)
+    if manual.is_file():
+        title = manual.read_text().splitlines()[0].removeprefix("# ")
+        instructions = instructions.replace(
+            "## Rules",
+            f"Read the offline **{title}** with `cat /app/manual.md` during authoring. "
+            "This starts no match.\n\n## Rules",
+        )
     shared = (directory / "shared.inc").read_text().strip()
     return instructions.replace("{{condition}}", condition_text).replace("{{client}}", client) + "\n" + shared + "\n"
 
@@ -196,6 +216,11 @@ def make_task(task, native, exam, condition, options):
             "COPY practice-launcher /usr/local/bin/codingame-practice\n"
             "RUN chmod 755 /usr/local/bin/codingame-practice\n"
         )
+    manual = manual_path(exam)
+    if manual.is_file():
+        copied(manual, env / "manual.md")
+        (env / "manual.md").chmod(0o444)
+        extras += "COPY manual.md /app/manual.md\n"
     agent_base = options.agent_base or BASE
     write(env / ".dockerignore", "judge/\nseat/\npractice/\n")
     write(env / "Dockerfile", f"FROM {agent_base}\nWORKDIR /app\nRUN mkdir -p /app/output\n" + extras)

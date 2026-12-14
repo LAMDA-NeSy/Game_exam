@@ -15,7 +15,7 @@ def validate(suite):
     if type(track) is not str or track not in tracks:
         raise ValueError("Unknown CodinGame track")
     if (suite["schema_version"], suite["name"], suite["version"], suite["scoring"]) != (
-        SUITE_SCHEMA, f"codingame-{track}", "1.4.0" if track == "one" else "1.3.0", "native-seat-credit/1.0"
+        SUITE_SCHEMA, f"codingame-{track}", "1.5.0" if track == "one" else "1.4.0", "native-seat-credit/1.0"
     ):
         raise ValueError("Unsupported CodinGame suite identity or scoring")
     exams = json.loads((GAME / "exams.json").read_text())

@@ -7,6 +7,7 @@ You control a colony on a graph of hexagonal cells. Crystals score points. Eggs 
 ## Rules
 
 - **League 3.** {{schedule}} The match stops when crystals run out, when the remaining crystals cannot change the lead, or when the referee reaches its turn limit of 100.
+- Beacons last one turn. Relative strength allocates ants among targets. Ants move at most one edge, then harvest eggs before crystals. A resource needs a continuous chain of your ants to a base. The strongest chain carries up to its smallest ant count, limited by remaining resources. At a contested cell, the weaker connection to base cannot carry through it. Eggs add ants at your bases.
 {{condition}}
 
 ## Scoring
@@ -30,7 +31,7 @@ Cell IDs start at zero. A neighbour ID of -1 means that direction is missing. Re
 
 ### Actions and feedback
 
-- `BEACON cell strength` sets a beacon on one cell. Ants follow connected beacon paths.
+- `BEACON cell strength` sets a beacon on one cell. Ants take shortest paths to assigned beacons.
 - `LINE start end strength` places beacons on the referee's shortest path between those cells.
 - `WAIT` issues no commands.
 

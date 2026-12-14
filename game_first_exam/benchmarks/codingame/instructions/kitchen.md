@@ -4,12 +4,12 @@
 
 ## Rules
 
-- Work with the partner currently in the kitchen. Take a dish, assemble ingredients, and deliver a matching order through the window. Both chefs share each round's points. Ingredient crates, the chopping board and the oven serve both chefs. Oven items can burn if left too long.
+- Work with the partner currently in the kitchen. Take a dish, assemble ingredients, and deliver a matching order through the window. Both chefs share each round's points. Ingredient crates, the chopping board and the oven serve both chefs. The window consumes even an unmatched dish. Check the current orders first. See the kitchen reference for recipes, transfers and oven timers.
 {{condition}}
 
 ## Scoring
 
-The referee sums your two shared kitchen scores for the native ranking. A disqualified chef is ranked by the native result. Compare your native score separately against each other chef, earning 1 for a win, 0.5 for a tie and 0 for a loss. Average over both comparisons and all six seat orders.
+The referee sums your two shared kitchen scores for the native ranking. A disqualified chef is ranked by the native result. Compare your native score separately against each other chef, earning 1 for a win, 0.5 for a tie and 0 for a loss. Average over both comparisons and all six seat orders per seed, then over the scheduled seeds.
 
 {{client}}
 
@@ -21,4 +21,4 @@ For each action, read the current round’s turns remaining, your `x y item`, yo
 
 ### Actions and feedback
 
-Print `MOVE x y`, `USE x y`, or `WAIT`. `USE` interacts with a nearby station or moves toward it. Only the active chef receives input on a given turn. The first reply has 1,000 ms and subsequent replies have 50 ms.
+Print `MOVE x y`, `USE x y`, or `WAIT`. `USE` interacts with a table or station one square away, including diagonally. From farther away it only moves you closer. Check your next hand and table state. Only the active chef receives input on a given turn. The first reply has 1,000 ms and subsequent replies have 50 ms.

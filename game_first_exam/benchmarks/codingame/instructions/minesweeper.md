@@ -19,4 +19,4 @@ Read 16 lines on each turn, each with 30 space-separated cells. A `?` is hidden,
 
 ### Actions and feedback
 
-Print `x y` to reveal one cell. Extra coordinate pairs place visual flags. The game ends once every safe cell has been revealed or the referee reports failure. The first reply has 1,000 ms and subsequent replies have 50 ms.
+Print `x y` to reveal one cell. Extra `x y` pairs place visual flags only. They do not open cells or count toward winning. Read the next board to see all cells exposed by the reveal. The game ends once every safe cell has been revealed or the referee reports failure. The first reply has 1,000 ms and subsequent replies have 50 ms.

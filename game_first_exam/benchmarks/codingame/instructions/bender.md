@@ -4,6 +4,7 @@
 
 ## Rules
 
+- The top left is `(0,0)`. Right increases x and down increases y. A blocked move leaves Bender in place. Entering an active field or pushing a ball onto Fry loses the game.
 {{condition}}
 
 ## Scoring
@@ -18,4 +19,4 @@ Read width and height, then height grid lines (. empty, # wall, + movable ball),
 
 ### Actions and feedback
 
-Print one line containing the entire movement program. Use U,D,L,R for cardinal steps and digits 1–9 to call numbered functions. Append definitions after semicolons, e.g. `11;RD` calls function 1 twice. The native response budget is 1000 ms. The referee interprets the result over at most 1000 turns.
+Print one line containing the entire movement program. Use U,D,L,R for cardinal steps and digits 1–9 to call numbered functions. Append definitions after semicolons, e.g. `11;RD` calls function 1 twice. Calls can nest or recurse. A missing definition loses the game. Calls and returns also consume interpreter turns within the 1,000-turn limit. Send the program once within 1,000 ms.

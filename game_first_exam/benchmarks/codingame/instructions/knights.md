@@ -9,7 +9,7 @@
 
 ## Scoring
 
-The referee ranks players by survival order. An illegal move or timeout disqualifies the player with a score of −1. In the formal tournament you play all six seat assignments on the same map. Each comparison with an opponent earns 1 for a higher native score, 0.5 for a tie and 0 for a lower score. Average over both opponents and all six matches.
+The referee ranks players by survival order. An illegal move or timeout disqualifies the player with a score of −1. In the formal tournament you play all six seat assignments on each scheduled map. Each comparison with an opponent earns 1 for a higher native score, 0.5 for a tie and 0 for a lower score. Average over both opponents and the six seat orders and all maps.
 
 {{client}}
 
@@ -25,4 +25,4 @@ First read your color on one line, either `r`, `g` or `b`. On each decision read
 
 ### Actions and feedback
 
-Print a listed destination such as `e3`, or `random` to let the referee choose a legal move. Flush stdout after each line. The first response has 1,000 ms and later responses have 100 ms.
+Print one of the listed destinations, or `random` to let the referee choose a legal move. Flush stdout after each line. The first response has 1,000 ms and later responses have 100 ms.

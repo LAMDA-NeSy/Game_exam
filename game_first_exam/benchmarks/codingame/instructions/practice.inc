@@ -1,3 +1,3 @@
-- **Drive your seat with a program.** Read the referee's observations from stdin. Send only game actions to stdout and flush each reply. Use stderr for your own diagnostics and stop on EOF.
-- **Practice.** Run the public practice command below at least once with your candidate. You may repeat the public scenario during authoring. Practice results carry no formal points.
-- **Submission.** Save one self-contained Python file at `/app/output/bot.py`. The collected revision plays the scheduled formal matches. Each match starts a fresh process and runs once.
+- **Control your seat with a program.** Read the text sent to your bot on stdin. Write only game actions to stdout, flush each reply and stop on EOF. Reply deadlines run while your program computes. You can print diagnostics to stderr during practice.
+- **Practise before submitting.** Complete at least one public practice run. You may repeat this scenario and revise your bot within the authoring budget. Practice earns no formal credit.
+- **Submission.** Save one self-contained Python file at `/app/output/bot.py` before ending your session. The saved version runs in a fresh process for each formal match. You cannot edit it between matches, reset a match or undo an action.

@@ -10,6 +10,8 @@ CodinGame adds 15 games across three code-submission suites. Each coding agent g
 
 See [the exam and scoring guide](TRACKS.zh.md) for the games, native rules and score aggregation.
 
+The instruction revision is `codingame-one` 1.5.0 and `codingame-two` and `codingame-three` 1.4.0. Each task renders its own English instructions. Selenia City, Code a la Mode and Legends of Code & Magic also provide a game-specific offline reference at `/app/manual.md`. Regenerate the tasks and rebuild their author environments before collecting new results. Keep earlier submissions under their original suite versions.
+
 ## Authoring on Harbor
 
 Use Harbor 0.23.0 and Python 3.12. Build the native bundle with `prepare_native.py` and `extend_native.py` from the upstream revisions in `exams.json`. Keep the compiled bundle, private schedules and evaluation records outside the checkout.

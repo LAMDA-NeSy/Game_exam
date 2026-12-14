@@ -19,4 +19,4 @@ Each placement starts with a line describing the current well. It begins with wi
 
 ### Actions and feedback
 
-Print `rotationId x z` for one supplied orientation and an in-bounds horizontal placement. The referee calculates the vertical position. Clear animations in the replay can add frames without an input turn. The first reply has 1,000 ms. Subsequent placements have 150 ms.
+Print `rotationId x z` for one supplied orientation and an in-bounds horizontal placement. Use `0 <= x <= well_width - block_width` and `0 <= z <= well_depth - block_depth`. The next well reflects the drop and layer clears. Invalid rotation, out-of-bounds placement, overflow or timeout loses the sequence. The first reply has 1,000 ms. Subsequent placements have 150 ms.

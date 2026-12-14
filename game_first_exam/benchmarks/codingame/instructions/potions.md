@@ -9,14 +9,14 @@
 
 ## Scoring
 
-The referee uses earned rupees and the end-game bonus for higher-tier ingredients. The match ends when a witch has brewed six potions, at the native turn limit, or on a terminal error. A win, draw or loss earns 1, 0.5 or 0. The formal schedule averages over both seat orders.
+Add one rupee per remaining tier-1, tier-2 or tier-3 ingredient to your earned rupees. The match ends when a witch has brewed six potions, after 100 rounds, or on a terminal error. A win, draw or loss earns 1, 0.5 or 0. The formal schedule averages over both seat orders.
 
 {{client}}
 
 ### Observations
 
-Read the action count, then that many lines of `id type delta0 delta1 delta2 delta3 price tomeIndex taxCount castable repeatable`. `BREW` rows are potion orders, `CAST` rows are your spells, `OPPONENT_CAST` rows belong to the other player, and `LEARN` rows are learnable spells. For recipes, the two tome fields carry the urgency bonus and its remaining uses. Read your inventory and score, then the opponent's inventory and score, each as four ingredient counts followed by rupees.
+Read the action count, then that many lines of `id type delta0 delta1 delta2 delta3 price tomeIndex taxCount castable repeatable`. `BREW` rows are potion orders, `CAST` rows are your spells, `OPPONENT_CAST` rows belong to the other player, and `LEARN` rows are learnable spells. For recipes, `price` already includes the urgency bonus. The two tome fields give that bonus and its remaining uses. Both players may claim the same order on the same turn. For `LEARN`, pay `tomeIndex` tier-0 ingredients and gain up to `taxCount` back. A 1 in `castable` or `repeatable` means the property holds. Read your inventory and score, then the opponent's inventory and score, each as four ingredient counts followed by rupees.
 
 ### Actions and feedback
 
-Print one of `BREW id`, `CAST id`, `CAST id times`, `LEARN id`, `REST`, or `WAIT`. Multiple casts require a repeatable spell and enough inventory capacity and ingredients at every cast. The first reply has 1,000 ms and subsequent replies have 50 ms.
+Print one of `BREW id`, `CAST id`, `CAST id times`, `LEARN id`, `REST`, or `WAIT`. Use the current action ID. A cast needs a ready spell. Multiple casts require a repeatable spell and enough inventory capacity and ingredients at every cast. The first reply has 1,000 ms and subsequent replies have 50 ms.

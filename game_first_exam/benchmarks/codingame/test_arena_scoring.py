@@ -8,6 +8,7 @@ import os
 import socket
 import subprocess
 import sys
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import practice_client
@@ -125,12 +126,47 @@ class Tests(unittest.TestCase):
                 self.assertEqual(re.findall(r"^#{2,3} .+$", text, re.MULTILINE), headings)
                 self.assertIn("**Task.**", text)
                 self.assertNotIn("{{", text)
-                self.assertEqual(text.count("codingame-practice /app/output/bot.py"), 1)
+                self.assertEqual(text.count("# codingame-practice /app/output/bot.py"), 1)
+                self.assertIn("command -v codingame-practice", text)
+                self.assertIn("scores[submission_seat]", text)
+                has_manual = exam in {"selenia", "kitchen", "locm"}
+                self.assertEqual("cat /app/manual.md" in text, has_manual)
+                self.assertEqual(runner.manual_path(exam).is_file(), has_manual)
+                if has_manual:
+                    text += runner.manual_path(exam).read_text()
+                self.assertNotIn("{{", text)
                 for private_path in ("/opt/codingame", "/submission/", "/tests/", "/wire/",
                                      "/practice-wire/", "docker.sock", "formal_seed", "judging.json"):
                     self.assertNotIn(private_path, text)
+        fixed = runner.render_instruction("ants", "practice", fixed_opponents=True)
+        self.assertIn("fixed strong opponent", fixed)
+        self.assertNotIn("fixed strong opponent", runner.render_instruction("ants", "practice"))
         with self.assertRaises(ValueError):
-            runner.render_instruction("knights","direct")
+            runner.render_instruction("knights", "direct")
+
+    def test_offline_manual_packaging(self):
+        root = Path(__file__).resolve().parents[3]
+        spec = importlib.util.spec_from_file_location("codingame_runner", root / "scripts/run_codingame_exam.py")
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(runner, "package_engine"):
+            for exam, config in runner.EXAMS.items():
+                with self.subTest(exam=exam):
+                    task = Path(tmp) / exam
+                    options = SimpleNamespace(
+                        tournament_authors=True, freeze_solo=True, agent_config=True,
+                        agent_base=None, allow_agent_host=None, seabed_cpus=None,
+                        formal_schedule={exam: {"styles": config["styles"], "seed": 1}},
+                    )
+                    runner.make_task(task, Path(tmp), exam, "practice", options)
+                    env = task / "environment"
+                    manual = env / "manual.md"
+                    expected = exam in {"selenia", "kitchen", "locm"}
+                    self.assertEqual(manual.exists(), expected)
+                    self.assertEqual("COPY manual.md /app/manual.md" in (env / "Dockerfile").read_text(), expected)
+                    if expected:
+                        self.assertEqual(manual.read_bytes(), runner.manual_path(exam).read_bytes())
+                        self.assertEqual(manual.stat().st_mode & 0o777, 0o444)
 
     def test_practice_child_uses_minimal_environment(self):
         control, referee = socket.socketpair()

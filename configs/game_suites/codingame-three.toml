@@ -1,6 +1,6 @@
 schema_version = "codingame-suite/1.0"
 name = "codingame-three"
-version = "1.3.0"
+version = "1.4.0"
 track = "three"
 scoring = "native-seat-credit/1.0"
 

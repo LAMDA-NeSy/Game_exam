@@ -4,11 +4,12 @@
 
 ## Rules
 
+- Each battle reply describes your full turn. Commands resolve in order. A parsed but illegal action is skipped. Malformed output or a timeout can lose the match.
 {{condition}}
 
 ## Scoring
 
-Both seat orders count equally. A win, draw or loss earns 1, 0.5 or 0. The draft and battle belong to the same match.
+Average both seat orders on each scheduled seed, then average the seeds. A win, draw or loss earns 1, 0.5 or 0. The draft and battle belong to the same match.
 
 {{client}}
 
@@ -18,4 +19,4 @@ Every decision begins with two rows (your player first): health, mana, cards in 
 
 ### Actions and feedback
 
-For the first 30 decisions choose `PICK 0`, `PICK 1` or `PICK 2` from three offers. In battle print a semicolon-separated list of SUMMON id, USE id target, ATTACK id target, or PASS. Use instance IDs and target -1 for the opposing player when permitted. Pay mana for cards, keep at most six friendly creatures in play and attack guards before unguarded targets. A creature normally waits one turn after being summoned. Ability letters B,C,D,G,L,W mean Breakthrough, Charge, Drain, Guard, Lethal and Ward. The opening draft and opening battle response have 1000 ms, other decisions 100 ms.
+For the first 30 decisions choose `PICK 0`, `PICK 1` or `PICK 2` from three offers. In battle print a semicolon-separated list of SUMMON id, USE id target, ATTACK id target, or PASS. Use instance IDs. Green items target your creatures, red items target enemy creatures and blue items can target enemy creatures or the opposing player (`-1`). Pay mana for cards, keep at most six friendly creatures in play and attack guards before unguarded targets. A creature normally waits one turn after being summoned. See the battle reference for abilities, runes and combat. The opening draft and opening battle response have 1000 ms, other decisions 100 ms.
