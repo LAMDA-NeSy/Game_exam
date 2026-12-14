@@ -76,6 +76,7 @@ BENCHMARK_TABLE = [
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
     ("textworld-", "TextWorld", "textworld"),
+    ("pogema-", "POGEMA", "pogema"),
     ("minigrid-", "MiniGrid", "minigrid"),
 ]
 BENCHMARKS = [(p, label) for p, label, _ in BENCHMARK_TABLE]   # (directory prefix, label): the first matching prefix wins
@@ -205,7 +206,13 @@ CUTOFF_NOTE["realtime"] = CUTOFF_NOTE["standard"]
 assert set(CUTOFF_NOTE) == set(MODE_REGISTRY), "every mode of MODE_REGISTRY needs its CUTOFF_NOTE (PROTOCOL §5)"
 # A benchmark whose service counts the limit its own way has a note of its own (PROTOCOL §5).
 CUTOFF_NOTE_OWN = {}   # (benchmark label, mode) -> its note
-CUTOFF_NOTE_TASK = {}
+CUTOFF_NOTE_TASK = {
+    f"pogema-practice{n}-i01-standard": (
+        "Your practice, coding and registration share this wall-clock budget. Check the trial clock in "
+        "/run/rcb-limits/usage.json. On expiry the last registered candidate is sealed. "
+        "All ten formal games use a separate execution budget after your session ends."
+    ) for n in (16, 32)
+}
 CUTOFF_NOTE_TASK["crafter-survival-i01-realtime"] = (
     "The wall-clock budget starts with your session and includes startup, planning and tool execution. "
     "At the cutoff the live episode is sealed and graded. The simulator starts advancing only after the first "

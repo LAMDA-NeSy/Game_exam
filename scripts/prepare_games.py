@@ -18,7 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def load_suite(name):
     if name == "all":
-        suites = [tomllib.loads(p.read_text()) for p in sorted((ROOT / "configs/game_suites").glob("*.toml"))]
+        # Explicit regression suites are runnable by name and validated by CI. They do not
+        # contribute obsolete exam configurations to a scoring run.
+        suites = [tomllib.loads(p.read_text()) for p in sorted((ROOT / "configs/game_suites").glob("*.toml"))
+                  if not p.stem.endswith("-regression")]
         rows = {row["name"]: row for suite in suites for row in suite["tasks"]}
         suite = {"schema_version": "game-suite/2.1", "version": "1.0.0", "tier": "development",
                  "name": "games-all-v1.0.0", "files_images": sorted({x for s in suites for x in s["files_images"]}),
