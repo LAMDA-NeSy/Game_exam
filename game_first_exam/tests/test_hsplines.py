@@ -14,6 +14,7 @@ import imageio.v2 as imageio
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / path) for path in ("scripts", "game_first_exam/runtime",
                                                "game_first_exam/benchmarks/hsplines")]
+import files_image
 from adapter import Adapter
 from city_tools import buildable, tiles
 from game_schemas import register_schemas
@@ -70,6 +71,26 @@ class CityTests(unittest.TestCase):
         engine.step("advance 10")
         self.assertEqual(engine.observe()["history"]["money"][1:], first[:-1])
 
+    def test_shared_city_manual(self):
+        source = ROOT / "game_first_exam/benchmarks/hsplines"
+        book = source / "city_manual.md"
+        manual = book.read_text()
+        chapters = re.findall(r"^## (\d+) ", manual, re.M)
+        self.assertEqual(chapters, list("1234567"))
+        for verb in ("place", "batch", "line", "rect", "tax", "budget", "advance"):
+            self.assertIn(f"| `{verb} ", manual)
+        for family in ("starter", "waterfront"):
+            with self.subTest(family=family):
+                directory = task(family)
+                prompt = (directory / "instruction.md").read_text()
+                self.assertIn("/app/city_manual.md", prompt.split("## Rules")[0])
+                self.assertTrue(set(re.findall(r"§(\d+)", prompt)) <= set(chapters))
+                copied, errors = files_image.copied_from(directory / "environment/Dockerfile")
+                self.assertFalse(errors)
+                public = {k: v for k, v in copied.items() if v.is_relative_to(source)}
+                self.assertEqual(public, {"/app/city_tools.py": source / "city_tools.py",
+                                          "/app/city_manual.md": book})
+
     def test_public_instructions(self):
         templates = []
         for family in ("starter", "waterfront"):
@@ -85,12 +106,13 @@ class CityTests(unittest.TestCase):
             self.assertIn(months, text)
             self.assertIn(commands, text)
             self.assertIn(f"{budget:g} seconds", text)
-            self.assertNotRegex(text, r"(?i)\b(seed|oracle|fingerprint|rng|sha256)\b|/srv/|/tests/|/solution/")
-            self.assertNotIn(config["initial_state_sha256"], text)
-            self.assertNotIn(config["engine_commit"], text)
+            public = text + "\n" + (ROOT / "game_first_exam/benchmarks/hsplines/city_manual.md").read_text()
+            self.assertNotRegex(public, r"(?i)\b(seed|oracle|fingerprint|rng|sha256)\b|/srv/|/tests/|/solution/")
+            self.assertNotIn(config["initial_state_sha256"], public)
+            self.assertNotIn(config["engine_commit"], public)
             for command in json.loads((directory / "solution/actions.json").read_text()):
                 if command.startswith(("place ", "batch ", "line ", "rect ")):
-                    self.assertNotIn(command, text)
+                    self.assertNotIn(command, public)
             example, = re.findall(r"~~~python\n(.*?)~~~", text, re.DOTALL)
             compile(example, "instruction.md", "exec")
             templates.append(text.replace(family, "FAMILY").replace(months, "MONTHS").replace(commands, "STEPS"))

@@ -7,4 +7,5 @@ COPY --from=ghcr.io/mll-lab-nu/efe:connection-files-0.1.0@sha256:6d1002dea6ca507
 ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app
 RUN mkdir -p /app/output
 WORKDIR /app
-COPY --from=ghcr.io/mll-lab-nu/efe:hsplines-files-1.1.1@sha256:56a6a4fe319609fa555569541cfea30f7ccf4dd4f0eafc9c2703b1ce481e8a08 /city_tools.py /app/city_tools.py
+COPY --from=ghcr.io/mll-lab-nu/efe:hsplines-files-1.2.0@sha256:1ec7b7ed371122991c802be9631f68f7670896b7d6b6193c8dc7c775963325cf /city_tools.py /app/city_tools.py
+COPY --from=ghcr.io/mll-lab-nu/efe:hsplines-files-1.2.0@sha256:1ec7b7ed371122991c802be9631f68f7670896b7d6b6193c8dc7c775963325cf /city_manual.md /app/city_manual.md

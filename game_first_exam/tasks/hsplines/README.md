@@ -9,6 +9,12 @@ This suite runs one offline city per standard episode. The two frozen tasks are 
 
 The reference policy is a deterministic integration test. The budgets are provisional until model calibration. A batch of up to 50 placements counts as one command, as does a line or rectangle. A failed placement costs a command. A syntax rejection costs no command. Each city starts with 20000 funds. No paid model or external game account is required for these tests.
 
+## Agent reference
+
+Each instruction gives the task limits, scoring, a read-only example and a lookup command. Both agent images copy the same [city manual](../../benchmarks/hsplines/city_manual.md) to `/app/city_manual.md`. It documents the offline command set, public observations and game mechanics. Reading it requires no network or game action and uses wall time. The manual is optional and is not injected into the prompt.
+
+Edit the shared source once. A manual change requires a new `hsplines-files` version and digest, updated Dockerfile references and regenerated task digests. Compare results only within matching frozen tasks.
+
 ## Native behavior and adaptation
 
 The simulator builds [DunnWithAI/hallucinating-splines at bd2ba29](https://github.com/DunnWithAI/hallucinating-splines/tree/bd2ba292f3b73721b0b09b0aab7e2671742bd90c) from a SHA-256 checked archive on Linux x86-64. It retains the upstream source, LICENSE and ATTRIBUTION.md in /opt/hsplines/source. The engine derives from Micropolis and micropolisJS under GPLv3 with EA additional terms. The worker and other TypeScript code use the upstream MIT terms. This integration adds an offline bridge and is independent of the hosted service. Node 22.16.0 and esbuild 0.25.12 archives are pinned in [build_engine.py](../../benchmarks/hsplines/build_engine.py).
