@@ -12,7 +12,7 @@
   "env_id": "robotcoder-fullsquare",
   "family": "fullsquare",
   "seed": 42,
-  "max_steps": 20,
+  "max_steps": 51,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "9f206efb124d7cbc1279c4db554ec3285cef337e09785811811744bcddecf102"
+  "initial_state_sha256": "47004dd73f9a720823a970850e82b72d2e48e088cfcba93f1d2dfa870f7ac325"
 }

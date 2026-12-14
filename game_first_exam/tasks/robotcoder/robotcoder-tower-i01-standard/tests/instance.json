@@ -12,7 +12,7 @@
   "env_id": "robotcoder-tower",
   "family": "tower",
   "seed": 42,
-  "max_steps": 43,
+  "max_steps": 61,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "4648e445d3c3a413496d7f6a2aa47689e926afbf5c3d435ae64d303c90bb36d1"
+  "initial_state_sha256": "8ba026f2c11a88b1d7fd82997c799bb7db447f4c58069e737ae6b727f0961c7c"
 }

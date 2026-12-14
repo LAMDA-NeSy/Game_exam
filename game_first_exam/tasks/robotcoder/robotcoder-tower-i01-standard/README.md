@@ -8,14 +8,14 @@
 | Simulator / robot | `robotcoder` / `game-agent` |
 | Family / instance | `tower` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 41 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 76 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Clear Upside down (map 20) using at most 42 symbols, 60 ticks and 2 loops. Reserve one run decision per map.
+Clear these maps in order. Deliver all parcels on each map. From the second map onward, also return to the starting cell and face the starting direction. Five (map 8) allows 11 symbols, 32 ticks and 1 loop. Upside down (map 20) allows 48 symbols, 70 ticks and 3 loops. Reserve one run decision per map.
 
 ## Difficulty
-The decision budget is 43.
+The decision budget is 61.
 
 ## Reference solution
 The oracle replays a route through the public client.

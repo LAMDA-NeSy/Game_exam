@@ -10,6 +10,6 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI, MiniHack/NLE and Robot Coder. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
-[Robot Coder integration notes](game_first_exam/benchmarks/robotcoder/README.md) — Seventeen exams cover all 21 published non-tutorial maps exactly once. Program a courier offline under per-map source, execution and loop budgets. Three exams require successive maps with a shared deadline. The build downloads and checks the js13kGames release. Replays use schematic tiles.
+[Robot Coder integration notes](game_first_exam/benchmarks/robotcoder/README.md) — Seventeen exams cover all 21 published non-tutorial maps. Three introductory exercises precede fourteen sequences of two or three maps. Selected maps recur across exams. After the opening map, the courier must also return to the starting pose within the program, interpreter and loop budgets. The build downloads and checks the js13kGames release. Replays use schematic tiles.
 
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.

@@ -27,6 +27,9 @@ def draw(s, family, steps, limit):
             color = {"_": "#28455b", "F": "#516983", "G": "#159387"}.get(
                 letter, "#b36b16" if letter.islower() else "#784ab2")
             tile(x, y, color, "" if letter in "_F" else letter)
+    dock = s["dock"]
+    if dock and dock[:2] != s["robot"][:2] and s["grid"][dock[1]][dock[0]] == "_":
+        tile(dock[0], dock[1], "#287040", "^>v<"[dock[2]])
     x, y, direction = s["robot"]
     tile(x, y, "#101c28", "^>v<"[direction])
     state = "PASS" if s["won"] else ("FAIL" if s["done"] or steps == limit else "EDIT")
@@ -40,9 +43,10 @@ def draw(s, family, steps, limit):
     for i, line in enumerate(lines):
         pen.text((480, 14+i*34), line, "#71e5ce" if i < 2 else "#ffffff",
                  font=font(27 if not i else 18))
-    pen.line((480, 190, 775, 190), fill="#516983")
+    leg = f"Return to {dock}" if dock else "Deliver all parcels"
+    pen.text((480, 181), leg, "#98e8ab", font=font(17))
     for i, token in enumerate(code):
-        x, y = i % 20, i // 20
+        x, y = i % 21, i // 21
         pen.text((485+x*15, 215+y*23), token, "#ffcb81" if token in "23456789)" else "#ffffff",
                  font=font(19), anchor="mm")
     return np.asarray(im)

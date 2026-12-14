@@ -8,14 +8,14 @@
 | Simulator / robot | `robotcoder` / `game-agent` |
 | Family / instance | `corridor` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 39 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 70 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Solve the maps in order. Clear One (map 4) using at most 10 symbols, 12 ticks and 0 loops. Clear J (map 14) using at most 17 symbols, 31 ticks and 2 loops. Clear S (map 15) using at most 30 symbols, 72 ticks and 4 loops. Reserve one run decision per map.
+Clear these maps in order. Deliver all parcels on each map. From the second map onward, also return to the starting cell and face the starting direction. One (map 4) allows 10 symbols, 12 ticks and 0 loops. J (map 14) allows 29 symbols, 52 ticks and 3 loops. S (map 15) allows 33 symbols, 78 ticks and 4 loops. Reserve one run decision per map.
 
 ## Difficulty
-The decision budget is 60.
+The decision budget is 75.
 
 ## Reference solution
 The oracle replays a route through the public client.

@@ -12,7 +12,7 @@
   "env_id": "robotcoder-clock",
   "family": "clock",
   "seed": 42,
-  "max_steps": 19,
+  "max_steps": 52,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "f7bbdb767dcaae79a74f1d8414021b8eed35ab257a05023048ab9be5bd85df6c"
+  "initial_state_sha256": "76bb118d3a616f2e5b02efd8647baf692b2421b593397af6a75e90a7f14a8a5c"
 }

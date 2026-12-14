@@ -8,14 +8,14 @@
 | Simulator / robot | `robotcoder` / `game-agent` |
 | Family / instance | `race` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 38 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 68 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Clear Race Course (map 22) using at most 43 symbols, 88 ticks and 4 loops. Reserve one run decision per map.
+Clear these maps in order. Deliver all parcels on each map. From the second map onward, also return to the starting cell and face the starting direction. Stairs (map 19) allows 8 symbols, 26 ticks and 1 loop. Race Course (map 22) allows 71 symbols, 174 ticks and 8 loops. Reserve one run decision per map.
 
 ## Difficulty
-The decision budget is 44.
+The decision budget is 81.
 
 ## Reference solution
 The oracle replays a route through the public client.

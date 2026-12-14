@@ -64,13 +64,42 @@ class NativeTests(unittest.TestCase):
             validate_instance(config)
 
     def test_map_coverage(self):
-        from metric_rules import LEVELS, LIMITS, TARGETS
+        from metric_rules import LEVELS, OPENING, RETURN, TARGETS
 
-        levels = sorted(level for maps in LEVELS.values() for level in maps)
-        self.assertEqual(levels, list(range(3, 24)))
-        self.assertEqual(levels, sorted(LIMITS))
-        self.assertEqual(levels, sorted(TARGETS))
-        self.assertEqual(sorted(len(maps) for maps in LEVELS.values() if len(maps) > 1), [2, 2, 3])
+        self.assertEqual(len(LEVELS), 17)
+        self.assertEqual({seq[0] for seq in LEVELS.values()}, set(OPENING))
+        self.assertEqual({n for seq in LEVELS.values() for n in seq[1:]}, set(RETURN))
+        self.assertEqual(set(OPENING) | set(RETURN), set(range(3, 24)))
+        self.assertEqual(set(TARGETS), set(range(3, 24)))
+        self.assertEqual({f for f, seq in LEVELS.items() if len(seq) == 1},
+                         {"parcel", "pair", "stairs"})
+        for seq in LEVELS.values():
+            self.assertLessEqual(len(seq), 3)
+            self.assertEqual(len(seq), len(set(seq)))
+
+    def test_dock_position_and_direction(self):
+        task = TASKS / "robotcoder-rows-i01-standard"
+        route = json.loads((task / "solution/route.json").read_text())
+        for wrong in (route[:-2], route[:-1] + ["right"]):
+            game = Adapter(load(task))
+            self.addCleanup(game.close)
+            self.assertIsNone(game.observe()["dock"])
+            for action in wrong:
+                self.assertFalse(game.step(action).terminated)
+            dock = game.observe()["dock"]
+            self.assertIsNotNone(dock)
+            self.assertEqual(game.observe()["robot"], dock)
+            self.assertTrue(game.step("run").terminated)
+            last = game.metrics()["runs"][-1]
+            self.assertFalse(last["crashed"])
+            self.assertEqual("".join(last["grid"]).count("G"), 3)
+            if wrong[-1] == "right":
+                self.assertEqual(last["robot"][:2], dock[:2])
+                self.assertNotEqual(last["robot"][2], dock[2])
+            else:
+                self.assertNotEqual(last["robot"][:2], dock[:2])
+            self.assertEqual(game.metrics()["cleared"], 1)
+            self.assertFalse(game.success())
 
     def test_queue_and_crash(self):
         game = Adapter(load(CONTROL))

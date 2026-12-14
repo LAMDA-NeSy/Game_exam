@@ -8,14 +8,14 @@
 | Simulator / robot | `robotcoder` / `game-agent` |
 | Family / instance | `fullsquare` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 40 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 73 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Clear Full Square (map 11) using at most 19 symbols, 76 ticks and 1 loop. Reserve one run decision per map.
+Clear these maps in order. Deliver all parcels on each map. From the second map onward, also return to the starting cell and face the starting direction. Welcome! (map 3) allows 15 symbols, 14 ticks and 0 loops. Four (map 7) allows 13 symbols, 52 ticks and 1 loop. Full Square (map 11) allows 20 symbols, 80 ticks and 1 loop. Reserve one run decision per map.
 
 ## Difficulty
-The decision budget is 20.
+The decision budget is 51.
 
 ## Reference solution
 The oracle replays a route through the public client.

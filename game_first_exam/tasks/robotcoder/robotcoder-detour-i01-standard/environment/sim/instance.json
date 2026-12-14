@@ -12,7 +12,7 @@
   "env_id": "robotcoder-detour",
   "family": "detour",
   "seed": 42,
-  "max_steps": 49,
+  "max_steps": 112,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "653c0b93ebca30f23f2eca9162813ffdbaaad45cb34d21bd657a131dd9c56ea5"
+  "initial_state_sha256": "04e98094b688cae15431cf7ee8f39a34f8e2ecd7fd5ba200459bf186dfcd05f0"
 }

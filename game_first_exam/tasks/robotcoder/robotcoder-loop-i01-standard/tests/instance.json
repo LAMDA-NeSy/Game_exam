@@ -12,7 +12,7 @@
   "env_id": "robotcoder-loop",
   "family": "loop",
   "seed": 42,
-  "max_steps": 54,
+  "max_steps": 80,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "52f51ed6d736daa7517354d4cd766cf4a5b3735e65c14e37654a1f46be430098"
+  "initial_state_sha256": "ac7d3e675bccc6b9c0487277e7afce15c7a4c0db45d0d74915ad6f675ff93d13"
 }

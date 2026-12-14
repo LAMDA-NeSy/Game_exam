@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/robotcoder-race-i01-standard"
-description = "Clear Race Course (map 22) using at most 43 symbols, 88 ticks and 4 loops. Reserve one run decision per map."
+description = "Clear these maps in order. Deliver all parcels on each map. From the second map onward, also return to the starting cell and face the starting direction. Stairs (map 19) allows 8 symbols, 26 ticks and 1 loop. Race Course (map 22) allows 71 symbols, 174 ticks and 8 loops. Reserve one run decision per map."
 keywords = ["game", "robotcoder", "puzzle", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 38.0
+timeout_sec = 68.0
 network_mode = "public"
 
 [environment]

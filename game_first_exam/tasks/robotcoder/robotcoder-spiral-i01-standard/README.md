@@ -8,14 +8,14 @@
 | Simulator / robot | `robotcoder` / `game-agent` |
 | Family / instance | `spiral` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 36 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 64 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Solve the maps in order. Clear 1 (map 16) using at most 34 symbols, 52 ticks and 2 loops. Clear 3 (map 17) using at most 35 symbols, 52 ticks and 3 loops. Reserve one run decision per map.
+Clear these maps in order. Deliver all parcels on each map. From the second map onward, also return to the starting cell and face the starting direction. Welcome! (map 3) allows 15 symbols, 14 ticks and 0 loops. 1 (map 16) allows 44 symbols, 74 ticks and 3 loops. 3 (map 17) allows 44 symbols, 70 ticks and 4 loops. Reserve one run decision per map.
 
 ## Difficulty
-The decision budget is 71.
+The decision budget is 106.
 
 ## Reference solution
 The oracle replays a route through the public client.

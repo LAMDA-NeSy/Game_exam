@@ -12,7 +12,7 @@
   "env_id": "robotcoder-shelves",
   "family": "shelves",
   "seed": 42,
-  "max_steps": 12,
+  "max_steps": 31,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "f0ac16d7d34d631cd8a01ebcc4c560dcb13f1ecbc2b8375783201ccae03865ae"
+  "initial_state_sha256": "6f0e0d05c63d15161269967ca2f4da432c7e43ac96fbfe9989393b6733492d6e"
 }

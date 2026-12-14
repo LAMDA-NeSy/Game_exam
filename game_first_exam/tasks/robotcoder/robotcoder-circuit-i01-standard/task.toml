@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/robotcoder-circuit-i01-standard"
-description = "Clear Still Easy (map 10) using at most 13 symbols, 52 ticks and 1 loop. Reserve one run decision per map."
+description = "Clear these maps in order. Deliver all parcels on each map. From the second map onward, also return to the starting cell and face the starting direction. One (map 4) allows 10 symbols, 12 ticks and 0 loops. Easy Square (map 9) allows 14 symbols, 50 ticks and 1 loop. Still Easy (map 10) allows 13 symbols, 56 ticks and 1 loop. Reserve one run decision per map."
 keywords = ["game", "robotcoder", "puzzle", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 43.0
+timeout_sec = 79.0
 network_mode = "public"
 
 [environment]

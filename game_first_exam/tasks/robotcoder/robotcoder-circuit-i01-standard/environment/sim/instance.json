@@ -12,7 +12,7 @@
   "env_id": "robotcoder-circuit",
   "family": "circuit",
   "seed": 42,
-  "max_steps": 14,
+  "max_steps": 40,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "46d836e28fb7dd3b5964c9db146aedc3d0c13b9d0bec2c92feaa9b76cfdbb3c6"
+  "initial_state_sha256": "39e7da48f83e5966d100a878b8f495758f143e31482bd045adb2bc25fb045c5d"
 }

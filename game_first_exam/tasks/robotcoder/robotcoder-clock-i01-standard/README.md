@@ -8,14 +8,14 @@
 | Simulator / robot | `robotcoder` / `game-agent` |
 | Family / instance | `clock` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 34 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 58 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Clear Clock (map 21) using at most 18 symbols, 144 ticks and 2 loops. Reserve one run decision per map.
+Clear these maps in order. Deliver all parcels on each map. From the second map onward, also return to the starting cell and face the starting direction. Five (map 8) allows 11 symbols, 32 ticks and 1 loop. Full Square (map 11) allows 20 symbols, 80 ticks and 1 loop. Clock (map 21) allows 18 symbols, 160 ticks and 3 loops. Reserve one run decision per map.
 
 ## Difficulty
-The decision budget is 19.
+The decision budget is 52.
 
 ## Reference solution
 The oracle replays a route through the public client.

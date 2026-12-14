@@ -6,7 +6,7 @@ import subprocess
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import LEVELS, LIMITS, fits
+from metric_rules import LEVELS, fits, limits
 from runtime_files import validate
 from spectator import draw
 
@@ -27,13 +27,15 @@ class Adapter:
         self._start()
 
     def _start(self):
-        self.level = self.levels[self.cleared]
+        self.stage = self.cleared
+        self.level = self.levels[self.stage]
         self.program = ""
         self.proc = subprocess.Popen(
             ["node", str(Path(__file__).with_name("robot.cjs")), str(self.page), str(self.level)],
             text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         try:
             self.state = json.loads(self.proc.stdout.readline())
+            self.start = list(self.state["robot"])
         except Exception:
             self.close()
             raise
@@ -46,8 +48,9 @@ class Adapter:
         return self.cleared == len(self.levels)
 
     def observe(self):
-        size, cost, loops = LIMITS[self.level]
+        size, cost, loops = limits(self.level, self.stage)
         return deepcopy({**self.state, "level": self.level, "program": self.program,
+                         "dock": self.start if self.stage else None,
                          "cleared": self.cleared, "maps": len(self.levels),
                          "limits": {"length": size, "ticks": cost, "loops": loops},
                          "done": self.done, "won": self.success()})
@@ -61,8 +64,9 @@ class Adapter:
             self.state = json.loads(self.proc.stdout.readline())
             cost = self.state["executed"]
             self.runs.append({"level": self.level, "program": self.program, "executed": cost,
+                              "start": self.start, "robot": list(self.state["robot"]),
                               "grid": list(self.state["grid"]), "crashed": self.state["error"] is not None})
-            if self.state["won"] and fits(self.level, self.program, cost):
+            if self.state["won"] and fits(self.level, self.stage, self.runs[-1]):
                 self.cleared += 1
                 self.done = self.success()
                 if not self.done:
@@ -81,7 +85,7 @@ class Adapter:
                 "runs": deepcopy(self.runs), "queue": "" if self.done else self.program}
 
     def fingerprint(self):
-        return state_hash([self.history, self.steps, self.level, self.program, self.state, self.runs])
+        return state_hash([self.history, self.steps, self.level, self.start, self.program, self.state, self.runs])
 
     def frame(self):
         return draw(self.observe(), self.family, self.steps, self.limit)
