@@ -1,65 +1,54 @@
 # Billiards · Three-cushion · question 13
 
-**Task.** Play one stroke with the cue ball. Use the cushions to reach the second object ball.
+**Task.** Bring the cue ball close to the second object ball after at least three cushion contacts.
 
 ## Rules
-
-- Use the Python client to read the table and submit your shot. You may read it repeatedly without spending the shot.
-- You have one accepted stroke on this table. The stroke runs until the balls settle; stop when `done` is true. The table has no reset or practice shot.
-- The live shot is your submission. No file submission is required.
+- Use the Python client. Read the table as often as needed. Only a shot moves the balls.
+- **One accepted shot, no practice, undo or reset.** Even a miss ends the episode. Stop when `done` is true.
+- The live shot is graded. No file is required. Finishing or timing out without a shot scores zero.
 
 ## Scoring
-
-Earn up to 3 proximity points by reaching the second object ball after the cue ball has hit three cushions. Once the native proximity condition is active, the closest recorded center distance to the second object ball determines the points. At most 2 ball radii earns 3 points, over 2 and at most 3 earns 2, over 3 and at most 4 earns 1. No qualifying approach earns 0. This question's scoring maximum is 3. The primary score is the total divided by 3 and capped at 1. A primary score of 1 marks full success.
+- When just the cue ball and one object ball are moving, the other (stationary) object ball becomes the target. Either object ball can be first.
+- Count all cue-ball cushion hits from the start, including repeats and hits before the first object ball. The three hits must register before contact with the target. An early target hit rules out proximity points for this stroke.
+- Once qualified, a target hit earns 3 points. For a near miss use the closest recorded center distance in ball radii: up to 2 earns 3, over 2 through 3 earns 2, over 3 but strictly below 4 earns 1. No qualifying approach earns 0.
+- Your score is `min(raw_points / 3, 1)`. A score of 1 means full success.
 
 ## Client (`/app/game_client.py`)
-
 ```python
 from game_client import GameClient
 
 game = GameClient()
-spec = game.spec()           # geometry and valid action pattern
-scene = game.observe()      # current positions and remaining shot count
-print(spec["geometry"], scene["observation"])
+spec = game.spec()
+obs = game.observe()                     # read only
+print(spec["geometry"], obs["step"], obs["done"], obs["observation"])
 
-def submit(angle, power, side, vertical, elevation):
-    # Pass your chosen integer fields. This submits the only permitted stroke.
-    obs = game.observe()
-    if not obs["done"]:
-        action = f"shoot {angle:08d} {power:07d} {side:+07d} {vertical:+07d} {elevation:07d}"
-        return game.step(action, expected_step=obs["step"])
+# Supply five integers of your choice. Uncommenting submits your ONLY shot.
+# if not obs["done"]:
+#     action = f"shoot {angle:08d} {power:07d} {side:+07d} {vertical:+07d} {elevation:07d}"
+#     result = game.step(action, expected_step=obs["step"])
+#     print(result["done"], result["observation"]["score"])
 ```
 
-`observe()` and a successful `step()` return `step`, `done`, `steps_remaining`,
-`time_left_s`, and `observation`. If a response is lost or an action is rejected,
-call `observe()` before deciding what to do. A rejected action does not use the
-stroke. `status()` reads just `step` and `done`.
-
 ### Observations
+Distances are in meters from table center. `geometry` gives `ball_radius`, ball-center limits ±`x_limit`, ±`y_limit` along straight cushions and `pockets` (empty here).
 
-`spec()["geometry"]` gives `x_limit`, `y_limit`, `ball_radius`, and the
-`pockets` list of center coordinates (empty on a carom table). Table dimensions
-and coordinates use meters, with origin at the table center.
-`observation` gives `paper`, `safety_task`, the `cue_ball` ID, and the
-`balls` list. Each ball has `id`, `x`, `y`, and `on_table`. Use balls
-still on the table when aiming. `target_zones` gives each ellipse as `x`, `y`,
-`rx`, `ry`, and the eligible ball `ids`. `score` is null before a
-stroke and shows the original point breakdown, `raw_points`, `max_points`,
-`exam_fraction`, and `full_points` after a stroke.
+`observation` is a dictionary, with no image. It includes `paper`, `safety_task`, the `cue_ball` ID and `balls` with `id`, center `x`, `y` and `on_table`. Ball 0 is white, 1 yellow and the rest red. This question has no `target_zones` to score.
 
+### Actions and feedback
+Use single spaces and zero padding as above. All ranges are inclusive.
 
-On the carom table, 0 is white, 1 yellow, and higher IDs red.
+| Integer | Range | Effect |
+| --- | --- | --- |
+| `angle` | 0–6283185 | Microradians from +x toward +y. |
+| `power` | 1–5240000 | Strike speed in millionths of m/s. Off-center hits and elevation reduce initial table speed. |
+| `side`, `vertical` | −450001 to +450001 each | Tip offsets in millionths of a ball radius. Include a sign even for zero. With a level cue, positive side gives clockwise spin viewed from above. Positive vertical gives topspin, negative gives backspin. |
+| `elevation` | 0–1256637 | Microradians above the table, 0 for a level cue. |
 
-### Actions
+If the offset vector length exceeds 450001, it is scaled to 450000. **This still spends the shot.**
 
-Send `shoot ANGLE POWER SIDE VERTICAL ELEVATION` with single spaces.
+`observe()` and `step()` return one snapshot with `time_left_s`, `step`, `steps_remaining`, `done` and `observation`. Before shooting, `step=0`, `steps_remaining=1` and `score` is `None`. After the balls settle, `step=1`, `steps_remaining=0` and `done=True` even on failure. Read `observation["score"]` for the point breakdown, `raw_points`, `max_points`, `exam_fraction` and `full_points`.
 
-| Field | Integer range and meaning |
-| --- | --- |
-| `ANGLE` | 0–6283185 microradians. Zero points toward +x and increasing angles turn toward +y. |
-| `POWER` | 1–5240000 in millionths of a meter per second. This is the cue-strike speed parameter. Tip offset and elevation affect the resulting velocity. |
-| `SIDE`, `VERTICAL` | Signed tip offsets from -450001 to +450001 in millionths of a ball radius. Use the explicit sign and six digits. Positive values move the contact to the positive side and upward, respectively. The combined offset is limited to approximately 0.45 ball radii. |
-| `ELEVATION` | 0–1256637 microradians above the table. Zero holds the cue level. |
+Invalid format, out-of-range fields or a stale step raise `ValueError` without spending a shot. After rejection or a lost reply, call `observe()`. Submit only if still at step 0 and not done.
 
 ## External material
 You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
@@ -72,4 +61,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
+The wall-clock budget starts with your session and includes service startup, waiting and tool execution. At the cutoff, the episode is graded as it stands. Use `deadline_utc` and `time_left_s` in `/run/rcb-limits/usage.json` to plan around the agent deadline. The client's `time_left_s` counts from the first `observe()` or accepted action, whichever comes first. `spec()` does not start that clock.

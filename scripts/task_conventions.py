@@ -213,12 +213,14 @@ CUTOFF_NOTE_TASK["crafter-survival-i01-realtime"] = (
     "accepted action plan; its `time_left_s` counts from the first request, including `spec()`, so preparation after that "
     "request counts toward the service budget. Use `/run/rcb-limits/usage.json` for the outer session deadline. "
     "After the clock starts, waiting and model thinking do not pause the game.")
-CUTOFF_NOTE_TASK["minihack-room-i01-standard"] = (
+STANDARD_OBSERVE_CLOCK = (
     "The wall-clock budget starts with your session and includes service startup, waiting and tool execution. "
     "At the cutoff, the episode is graded as it stands. Use `deadline_utc` and `time_left_s` in "
     "`/run/rcb-limits/usage.json` to plan around the agent deadline. The client's `time_left_s` counts from the "
     "first `observe()` or accepted action, whichever comes first. `spec()` does not start that clock."
 )
+CUTOFF_NOTE_TASK["minihack-room-i01-standard"] = STANDARD_OBSERVE_CLOCK
+CUTOFF_NOTE_OWN[("Billiards", "standard")] = STANDARD_OBSERVE_CLOCK
 CUTOFF_NOTE_START = "This is wall-clock time from the start of your session;"   # how an earlier note is recognised
 WALL_CLOCK_ENV = "RCB_WALL_CLOCK_S"              # the standard modes' sim service: what its /spec budget and time_left_s report
 CUTOFF_CAP = 14400                               # PROTOCOL §2, no benchmark excepted (ci_checks/check-cutoffs.py)
