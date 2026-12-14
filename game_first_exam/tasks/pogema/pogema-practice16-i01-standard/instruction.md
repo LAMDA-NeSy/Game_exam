@@ -1,51 +1,51 @@
 # POGEMA · 16-role navigation
 
-Write one Python controller for 16 roles on a 16×16 grid. Practice on up to 64 different layouts and submit one controller for ten unseen layouts.
+Write one Python policy for 16 roles on a 16×16 grid. Get as many roles as possible to their own goals.
 
 ## Rules
+- Save `/app/output/policy.py` (1–8,192 UTF-8 bytes). Define `Policy()` with `act(self, obs)`. Each role has private memory, no messaging and a fresh instance each game.
+- Practice as often as time allows on maps 0–63. **Register your candidate separately.** Saving or practicing alone earns zero.
+- You may replace the candidate until you finish or your session ends. Either event seals the last accepted candidate and stops practice. After the session, that code automatically plays ten unseen maps once each, without edits or restarts.
 
-- Save your code at `/app/output/policy.py`. Submit a nonempty UTF-8 source file of at most **8,192 bytes**. Saving it locally alone does not register it.
-- Define `Policy()` and `act(self, obs)`. Each role runs its own instance, remembers only its own history and has no message channel. Every new game starts with fresh instances.
-- You can register a candidate immediately and replace it until the deadline. Registration checks its size and calls it once on a synthetic local view. A rejected update preserves the previous candidate. Early finish or the end of your session seals the last registered candidate. An empty submission scores zero.
-- During the timed window you can run any practice index from 0 to 63 repeatedly. There is no limit on the number of practice games. Starting a new one replaces the active practice game. It runs automatically. Practice code and candidate registration are independent.
-- The evaluator runs the sealed code automatically on all ten formal maps after your session. Each game ends after 64 steps or when all roles arrive. You cannot change code or request feedback between formal games.
+## Scoring
+Maximize mean ISR over the ten formal games. Each game ends at 64 steps or when all roles arrive. Roles disappear on arrival. ISR is arrivals divided by 16, including step 64. CSR is 1 if all 16 arrive and 0 otherwise. A policy error or invalid action scores zero for that formal game. Practice scores do not count.
 
 ## Client (`/app/game_client.py`)
-
 ```python
 from pathlib import Path
 from game_client import GameClient
 
 game = GameClient()
-raw = Path("/app/output/policy.py").read_bytes()
-assert 1 <= len(raw) <= 8192, len(raw)
-source = raw.decode("utf-8")
-print(game.request("/candidate", {"source": source})["candidate_sha256"])
-print(game.request("/practice", {"index": 0, "source": source}))
-print(game.status())  # poll again later for the completed practice result
+print(game.spec())    # roles, practice_maps, formal_games
+print(game.status())  # reads status without starting a game
+
+# Once the policy exists, run only the calls you intend.
+# raw = Path("/app/output/policy.py").read_bytes()
+# assert 1 <= len(raw) <= 8192
+# source = raw.decode("utf-8")
+# game.request("/practice", {"index": 0, "source": source})  # replaces active practice
+# game.request("/stop", {})                        # ends practice early
+# game.request("/candidate", {"source": source})  # replaces the candidate on acceptance
+# game.request("/finish", {})                     # irrevocably seals a registered candidate
 ```
 
-Use `game.request("/stop", {})` to stop a practice game. After registering your final version, call `game.request("/finish", {})` to seal it early. Status includes the candidate digest, `sealed`, remaining seconds and the most recent practice game's index, state and steps. A stopped or completed practice game also reports arrived, ISR and CSR. No rehearsal result enters the grade.
+Both source requests test construction and one action on a synthetic view. A rejected request raises `ValueError` and preserves the candidate. If a reply is lost, check `game.status()` for `sealed`, `time_left_s` and `candidate_sha256` (`None` until registered). Compare the digest with `hashlib.sha256(raw).hexdigest()` after importing `hashlib`.
 
-## Scoring
+Practice advances automatically. Poll the status field `practice` (initially `None`) for `index`, `attempt`, `steps` and `state`. When `running` ends, read `arrived`, `ISR` and `CSR`. Only `completed` gives a full result. `stopped`, `sealed` and `policy_error` show progress through the last completed step. Formal games give no live feedback.
 
-The primary score is the mean ISR over ten formal games. In each game ISR is the number reaching their own goals divided by 16. CSR is 1 when all 16 arrive and 0 otherwise. Arrived roles disappear. Arrivals on step 64 count. A policy execution error or invalid action scores zero for that game.
+### Observations
+Each active role gets only its own `obs[channel][row][column]`, a 3×11×11 nested list of zeros and ones. The role is at `[5][5]`. Rows increase down, columns right.
 
-## Role observations
+| Channel | Where the value is 1 |
+|---|---|
+| `obs[0]` | Obstacles, including the border. Padding beyond it may contain zeros. |
+| `obs[1]` | Occupied cells, including your own. |
+| `obs[2]` | Your goal, clipped independently on each axis. An edge marker may mean the goal is farther away. |
 
-Each call to `act` receives one `3×11×11` nested list in `[channel][row][column]` order. The role is at `[5][5]`. Rows increase down and columns increase right.
+### Actions and feedback
+Return one integer per step. Use `0` to wait, `1` up, `2` down, `3` left, `4` right. All roles choose from the same pre-move state, each using its own view. Moves resolve in fixed order. A blocked or still-occupied cell leaves you in place and costs the step.
 
-- `obs[0]` has 1 for obstacles and 0 elsewhere. The native border is an obstacle and the padding beyond it can contain zeros.
-- `obs[1]` has 1 at cells occupied by a role, including the current role.
-- `obs[2]` contains one 1 for this role's goal. Either axis of a goal outside the window is clipped to the edge, so an edge marker may indicate a goal farther away.
-
-The local tensor is the role's only input. The coding agent can read practice summaries through the client.
-
-## Actions
-
-Return one integer from `act`. Use `0` to wait, `1` for up, `2` for down, `3` for left and `4` for right. All active roles choose from views of the same pre-step state. The native engine processes their moves in its fixed priority order. A move into an obstacle or a cell still occupied when it is processed leaves the role in place.
-
-Role code runs in a restricted Python interpreter. Initialization and each decision have a 0.5-second execution limit and an 8 MB allocation limit. The guest cannot access files, the network, the real clock or packages installed by the coding agent.
+Role code runs in restricted Python. Initialization and each decision have a 0.5 s limit, 8 MB allocation limit and recursion limit of 128. Files, network, real time and packages installed in your coding container are unavailable to roles.
 
 ## External material
 Use the documented practice client and your own policy. Report external material used. Network access follows the run configuration.

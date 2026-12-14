@@ -1,50 +1,50 @@
 # POGEMA · 4-role navigation
 
-Guide 4 roles to their individual goals in an 8×8 grid. Write one Python policy that each role runs independently.
+Guide four roles to their own goals on an 8×8 grid with one Python policy.
 
 ## Rules
-
-- Save `/app/output/policy.py` as a nonempty UTF-8 source file of at most **8,192 bytes**. Check the byte count with `wc -c /app/output/policy.py`. The first successful upload seals the source for the episode. An upload rejected for size does not advance the game or seal the source.
-- Define `Policy` with a zero-argument constructor and `act(self, obs)`. Each role has its own policy instance and may keep private state between calls. Role policies cannot exchange messages or read each other's state.
-- Play one live episode with no reset. The game waits for a valid advance request. Stop when `done` is true. The episode ends when every role has arrived, after 64 native steps, or when run time, policy failure, or your session ends play.
+- Save `/app/output/policy.py` (1–8,192 UTF-8 bytes). Define `Policy()` with `act(self, obs)`. Each role has private memory and no messaging.
+- **Upload before advancing.** The first accepted upload locks the code for this single game. It does not run your code. Advancing without code or with a failing policy ends play. No reset or undo.
+- The game waits between advances. Stop at `done`: all roles arrived, 64 steps elapsed, a policy failed or time ran out. Ending your session also ends play.
 
 ## Scoring
-
-A role earns one arrival when it first reaches its goal, then leaves the grid. **ISR** is the number of roles that arrived divided by 4. **CSR** is 1 if all 4 arrive and 0 otherwise. If play ends early, arrivals from completed steps still count, including arrivals on step 64.
+Maximize ISR, the number of arrivals divided by 4. Roles disappear on arrival. CSR is 1 if all four arrive, otherwise 0. Completed steps count even on early termination, including arrivals on step 64.
 
 ## Client (`/app/game_client.py`)
-
 ```python
 from pathlib import Path
 from game_client import GameClient
 
-source = Path("/app/output/policy.py").read_bytes()
-if not 1 <= len(source) <= 8192:
-    raise ValueError(f"Policy is {len(source)} bytes. The maximum is 8192.")
 game = GameClient()
-game.request("/policy", {"source": source.decode("utf-8")})  # seals the policy
-state = game.observe()                                      # reads progress
-while not state["done"]:
-    state = game.step("advance", expected_step=state["step"])  # one native step
+print(game.spec()["action_schema"])
+state = game.observe()  # read without moving
+print(state["step"], state["done"])
+
+# Once the policy exists, upload once and run until done.
+# raw = Path("/app/output/policy.py").read_bytes()
+# assert 1 <= len(raw) <= 8192
+# game.request("/policy", {"source": raw.decode("utf-8")})  # locks code
+# while not state["done"]:
+#     state = game.step("advance", expected_step=state["step"])  # one joint step
 ```
 
-`spec()` describes the public interface. `observe()` and a successful `step()` report `step`, `done`, `time_left_s` and `observation["tick"]`. The public observation contains only the tick. Use `observe()` to recover the current step after a lost response or a stale step error. Read the session time from `/run/rcb-limits/usage.json`.
+A rejected upload raises `ValueError`. If too large, shorten it and retry. After a lost upload reply, resend identical code before advancing. The first advance initializes the policy. An invalid action or runtime error ends play before that step counts.
 
-## Role observations
+`observe()` and `step()` return `step`, `done`, `time_left_s`, `steps_remaining` (None) and `observation["tick"]`. After a stale step or missing step reply, call `observe()` before continuing. The client shows progress only. Role views and scores stay private.
 
-Each call to `act` receives one `3×11×11` nested list in `[channel][row][column]` order. The role is at `[5][5]`. Rows increase down and columns increase right.
+### Observations
+Each active role gets only its own `obs[channel][row][column]`, a 3×11×11 nested list of zeros and ones. The role is at `[5][5]`. Rows increase down, columns right.
 
-- `obs[0]` has 1 for obstacles and 0 elsewhere. The native border is an obstacle and the padding beyond it can contain zeros.
-- `obs[1]` has 1 at cells occupied by a role, including the current role.
-- `obs[2]` contains one 1 for this role's goal. Either axis of a goal outside the window is clipped to the edge, so an edge marker may indicate a goal farther away.
+| Channel | Where the value is 1 |
+|---|---|
+| `obs[0]` | Obstacles, including the border. Padding beyond it may contain zeros. |
+| `obs[1]` | Occupied cells, including your own. |
+| `obs[2]` | Your goal, clipped independently on each axis. An edge marker may mean the goal is farther away. |
 
-The role receives this tensor as its only game input. The coding agent sees public progress through the client. Role views, maps, images, rewards and final scores are unavailable through the public client.
+### Actions and feedback
+Return one integer per step. Use `0` to wait, `1` up, `2` down, `3` left, `4` right. All roles choose from the same pre-move state, each using its own view. Moves resolve in fixed order. A blocked or still-occupied cell leaves you in place and costs the step.
 
-## Actions
-
-Return one integer from `act`. Use `0` to wait, `1` for up, `2` for down, `3` for left and `4` for right. All active roles choose from views of the same pre-step state. The native engine processes their moves in its fixed priority order. A move into an obstacle or a cell still occupied when it is processed leaves the role in place.
-
-The role policy runs in a restricted Python interpreter. The source is initialized on the first advance, then each role's decision is evaluated separately. Each evaluation has a 0.5-second budget and an 8 MB interpreter allocation limit. Role code has no access to the host filesystem, network, real clock or packages installed in the coding-agent container. A policy that fails to initialize or return a valid action ends play at the last completed native step.
+Role code runs in restricted Python. Initialization and each decision have a 0.5 s limit, 8 MB allocation limit and recursion limit of 128. Files, network, real time and packages installed in your coding container are unavailable to roles.
 
 ## External material
 You may use the public client and general-purpose libraries. Network access follows the run's configuration. Report the external material you used. Solve this task using the live episode and your own policy.
