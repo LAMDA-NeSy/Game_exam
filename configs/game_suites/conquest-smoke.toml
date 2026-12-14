@@ -1,5 +1,6 @@
 schema_version = "game-suite/2.1"
-version = "2.0.0"
+version = "2.0.1"
+# Revised bot instructions and practice example. Gameplay and scoring are unchanged.
 tier = "smoke"
 name = "conquest-smoke-v2"
 files_images = ["connection-files", "conquest-files"]

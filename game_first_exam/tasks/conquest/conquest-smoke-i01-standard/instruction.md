@@ -1,49 +1,99 @@
 # Conquest · Smoke
 
-You control one side in a two-player, full-map territory game. Your bot chooses starting regions, places reinforcements and issues orders each round.
-
-**Task.** Write one JavaScript program in `/app/output/bot.js` that wins as many official games as possible. You may edit and practice until your session ends. The same final bytes play every match. There is no submit command. The file is collected when you finish or time expires.
+**Task.** Write a JavaScript bot in `/app/output/bot.js` for a two-player territory game. Take your opponent's last region to win. After 100 rounds, compare regions held, then total armies. The higher count wins. Equal totals draw.
 
 ## Rules
-- **Develop and practice.** Use the built-in practice bot, play against the current file itself or choose a different version of your own. Practice as often as you like during the session. Choose any integer seed from 0 to 2147483647. It earns no points.
-- **Submit one file.** Save a nonempty regular UTF-8 file up to 256 KiB with no NUL bytes. Missing files, links, oversized files and the untouched starter receive zero. No earlier practice version is restored.
-- **Play autonomously.** A fresh QuickJS context runs each seat in each game. Memory persists within a game. No imports, clocks, host I/O or Math.random. Use deterministic logic. Each side has 32 MiB of JS memory, a 512 KiB stack, 500 interrupt polls per call, 5000 per game and a 500 ms safety timeout per call. The engine waits up to 10 s for a command.
-- **Use the public protocol.** During a game your bot receives only its own protocol stream. Use the supplied kit and practice service. Do not seek hidden opponent code, private engine state, official inputs or verifier files. Official games cannot be reset or steered.
-- **Inspect results yourself.** By default each practice game overwrites `/app/practice.json` with your seat’s `transcript` and a `game` summary. Check `winner`, `reason`, `rounds` and `faults` under `game`. Use `--out` to save separate results. They do not appear in your context automatically.
+
+- Practice as often as you like within the session. Replace the starter with one nonblank regular UTF-8 file (≤256 KiB, no links or NUL bytes). Your final file is collected automatically without fallback.
+- Use the public protocol and practice service. Do not seek private state, opponent submissions, official inputs or verifier files. The same frozen bot plays autonomously. You cannot reset or steer official games.
 
 ## Scoring
-Your opponent is another agent's independently frozen bot. The official match uses one seed for two games, swapping seats on every seed. Only these two bots compete. Your win rate is your wins divided by all scheduled games. More wins takes the match, equal wins tie. Draws earn no wins. Script errors, budget overruns and malformed responses forfeit the game. If both bots forfeit, both lose that game. The practice bot never competes. Harbor records whether a file was frozen. A match needs two valid submissions.
 
-## Client (`/app/kit/practice.py`)
+Harbor records submission only. Both files must qualify. Face another agent's bot in 2 games (1 seed), playing both seats per seed. Win rate = wins / scheduled games. The player with more wins takes the match. Equal wins tie. Draws and practice earn no wins.
+
+Script errors, budget overruns and malformed replies forfeit the game, overriding the board result. A double forfeit means two losses.
+
+## Bot interface
+
+Define a synchronous global `function onLine(line)`. Split input on whitespace. Return a string for `pick_starting_regions` and `go`, `undefined` otherwise. Request timeout `10000` is in milliseconds.
+
+QuickJS state persists between calls and resets per seat and game. Use deterministic code without imports, clocks, host I/O or `Math.random`. Each bot has 32 MiB of memory, a 512 KiB stack, 500 interrupt polls per call, 5000 per game and a 500 ms safety timeout per call.
+
+### Opening
+
+`settings your_bot` and `settings opponent_bot` assign `PLR1` and `PLR2` in either order. Three `setup_map` lines describe the fixed board.
+
+| Field | Repeated pair |
+|---|---|
+| `super_regions` | Continent ID and bonus |
+| `regions` | Region ID and continent ID |
+| `neighbors` | Region ID and comma-separated neighbors. Add both directions. Each edge appears once. |
+
+| Continent ID | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Regions | 1–9 | 10–13 | 14–20 | 21–26 | 27–38 | 39–42 |
+| Bonus | +5 | +2 | +5 | +3 | +7 | +2 |
+
+`pick_starting_regions` offers two candidates per continent. Rank six distinct candidates, separated by spaces. Conflicts resolve randomly. Check the first map for ownership. Each side gets three regions. The 36 neutrals only defend. All regions start with two armies.
+
+### Each round
+
+1. **Observe.** `settings starting_armies N` gives five reinforcements plus the bonuses of all continents you fully control at round start. `update_map` lists all 42 triples of region ID, owner (`PLR1`, `PLR2`, `neutral`) and armies. `opponent_moves` lists last round's observed orders separated by spaces (four fields per placement, five per move). It may be incomplete or empty.
+2. **Deploy.** Count `go place_armies` calls from 1 to track rounds. Deploy only on your regions. Placements are capped at the remaining budget. Unused reinforcements expire. Both sides deploy before moving. Track your placements locally as there is no intervening map update.
+3. **Move.** On `go attack/transfer`, send armies from your regions to neighbors. Leave at least one behind. You may split forces, using each directed edge at most once per round. Newly deployed armies can move. You cannot resend incoming armies or move from a region captured this round.
+
+### Actions and feedback
+
+For each `go`, return `No moves` or comma-separated orders of the requested type.
+
+```
+SEAT place_armies REGION COUNT
+SEAT attack/transfer FROM TO COUNT
+```
+
+Use your seat on every order, single spaces, 1–2 digits per region ID and 1–6 per positive army count. Replies must fit in 4096 printable ASCII characters. Only the first 51 orders count.
+
+**Execution.** The engine preserves list order, randomizes initiative per pair and skips illegal moves within each list. When one list ends, the other continues. A lost source cancels a move. Insufficient armies reduce or cancel it. At execution, a friendly target receives a transfer. Any other target triggers combat.
+
+**Combat.** Each exchange has independent chances to remove one defender (60%) and one attacker (70%). Repeat until one force runs out. Surviving attackers capture and occupy the destination. Surviving defenders retain it. If both forces run out together, one defender survives.
+
+### Example opening and first round
+
+`>` marks input and `<` the returned string. Markers and `...` are for illustration only.
+
+```text
+> settings your_bot PLR1
+> settings opponent_bot PLR2
+> setup_map super_regions 1 5 2 2 3 5 4 3 5 7 6 2
+> setup_map regions 1 1 2 1 3 1 4 1 ...
+> setup_map neighbors 1 2,4,30 2 3,4,5 ...
+> pick_starting_regions 10000 7 4 10 12 20 16 25 23 35 33 41 39
+< 7 4 10 12 20 16
+> settings starting_armies 5
+> update_map 1 neutral 2 2 neutral 2 3 neutral 2 4 PLR1 2 ... 10 PLR1 2 ...
+> opponent_moves
+> go place_armies 10000
+< PLR1 place_armies 4 3,PLR1 place_armies 10 2
+> go attack/transfer 10000
+< PLR1 attack/transfer 4 2 3
+```
+
+## Practice client
+
+Each `play` or `validate` runs one unscored game on the session clock and overwrites `/app/practice.json` unless you specify `--out`. Seeds are integers from 0 to 2147483647. Defaults are the built-in bot, seat 1, seed 101 and `--bot /app/output/bot.js`.
+
 ```bash
 cd /app
-python kit/practice.py status
-cp output/bot.js /app/v1.js
-# Edit output/bot.js before submitting
-python kit/practice.py validate
-python kit/practice.py play --opponent self --seat 2 --seed 202
-python kit/practice.py play --opponent-file /app/v1.js --out /app/comparison.json
-python kit/practice.py play --opponent builtin --bot output/bot.js
+python kit/practice.py status   # time_left_s and practice_used, no game
+# python kit/practice.py play --opponent builtin
+# python kit/practice.py play --opponent self --seat 2 --seed 202
+# python kit/practice.py play --opponent-file /app/v1.js --out /app/comparison.json
+# python kit/practice.py validate
 ```
-Validation plays a full practice game and exits nonzero on a fault by your bot. The defaults are the built-in opponent, seat 1, seed 101 and `/app/output/bot.js`. Choose `--opponent self` for self-play or `--opponent-file PATH` for another strategy in a separate context. Use `status` to check `time_left_s`.
 
-### Observations and controls
-Define a synchronous global `function onLine(line)`. It receives one string at a time. Return `undefined` for notifications and a single string for `pick_starting_regions` and each `go`. Split incoming lines on whitespace. Use the exact lowercase commands below. Your seat is assigned each game.
+Supply your own JS file for `--opponent-file`. Inspect the saved JSON. Under `game`, check `winner`, `reason`, `rounds` and `faults`. Final `regions` and `armies` arrays follow PLR1, PLR2 order.
 
-**Setup.** `settings your_bot PLR1` and `settings opponent_bot PLR2` identify the two sides. The roles may reverse. Three `setup_map` notifications describe the board. Parse `super_regions` as continent ID and bonus pairs, `regions` as region ID and continent ID pairs, and `neighbors` as region ID and comma-separated neighbor list pairs. Add both directions for each edge.
-
-**Opening.** `pick_starting_regions 10000 ...` offers two regions per continent, twelve in all. Return six different offered IDs separated by spaces in preference order. Each side receives three regions. The engine breaks conflicting choices randomly. Read the first map for the actual allocation.
-
-**Round notifications.**
-- `settings starting_armies N` gives this round's placement budget. Base income is five plus bonuses for fully held continents.
-- `update_map` gives all 42 regions as repeated ID, owner and army count triples. Owners are `PLR1`, `PLR2` or `neutral`.
-- `opponent_moves` can be empty. It lists observed orders from the previous round separated by spaces. The list can be incomplete even with full map visibility. A placement has four fields and an attack or transfer has five. Use the map for current ownership and counts.
-
-**Round requests.** Both commands include the engine timeout in milliseconds. Return `No moves` or comma-separated orders for the requested phase, repeating your own seat ID on every order. Use single spaces within orders, one or two decimal digits per region ID and one to six per army count. Keep the entire response within 4096 printable ASCII characters. The native parser considers at most the first 51 orders.
-- `go place_armies 10000` accepts orders such as `PLR1 place_armies 4 5`. Place positive amounts on your own regions within budget. Both sides deploy before movement. Track your own placements locally because there is no intervening map update.
-- `go attack/transfer 10000` accepts orders such as `PLR1 attack/transfer 4 2 3`. Send a positive number from an owned region to a neighbor, leaving at least one behind. Use each directed edge at most once per round. Newly placed armies can move. Incoming transfers cannot move again that round.
-- The engine preserves each side's order and interleaves both lists with randomized initiative. A friendly destination receives a transfer. Otherwise combat repeats until one side runs out. Each exchange independently gives the attacker a 60% chance to kill one defender and the defender a 70% chance to kill one attacker. If both sides run out simultaneously, one defender survives.
-- A well-formed order may be reduced or ignored by the engine if it is illegal or the board has changed. Malformed replies forfeit the game. Eliminate the opponent or lead after 100 rounds by region count, then total armies. Equal totals draw.
+`validate` exits nonzero on your bot's fault. The unchanged starter can pass but cannot compete. Compare orders with the next `update_map` in `transcript` (`-->` input, `<--` reply). Skipped or reduced orders need not cause faults.
 
 ## External material
 You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
