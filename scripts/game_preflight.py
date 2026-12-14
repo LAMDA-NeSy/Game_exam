@@ -21,11 +21,15 @@ def validate_task(row, task_path=None):
     config = tomllib.loads((task / 'task.toml').read_text())
     instance = json.loads((task / 'tests/instance.json').read_text())
     validate_instance(instance)
-    if json.loads((task / 'environment/sim/instance.json').read_text()) != instance:
-        raise ValueError(f'{task.name}: simulator/verifier instances differ')
     if (instance['benchmark'], instance['family']) != (row['benchmark'], row['family']):
         raise ValueError(f'{task.name}: suite and instance disagree')
     mode = tc.mode_of(task)
+    if instance.get('program_protocol') in {'soccer-arena-program/1.0', 'soccer-arena-live/1.0'}:
+        from soccer_preflight import validate_program_task
+        validate_program_task(task, config, instance, mode)
+        return task, config, instance
+    if json.loads((task / 'environment/sim/instance.json').read_text()) != instance:
+        raise ValueError(f'{task.name}: simulator/verifier instances differ')
     expected_protocol = {'standard': PROTOCOL, 'realtime': 'game-realtime/1.0', 'privileged': None}[mode]
     if config['metadata'].get('protocol') != expected_protocol or config['metadata']['instance_seed'] != instance['seed']:
         raise ValueError(f'{task.name}: task metadata differs from instance')
