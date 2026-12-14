@@ -32,13 +32,13 @@ import run_games
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+                                (["--all", "--standard", "--list"], 43)):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
+            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-", "rts-arena-"))
                                 for name in names))
             launch.assert_not_called()
             pull.assert_not_called()
@@ -165,6 +165,33 @@ class GameSelection(unittest.TestCase):
                 self.assertEqual(resolved.retry.max_retries, 0)
                 shutil.rmtree(Path(tmp) / "tasks.tasks")
                 (Path(tmp) / "tasks.json").unlink()
+
+    def test_program_clock_only_for_selected_program_trials(self):
+        for suite, enabled in (("rts-arena", True), ("minihack", False)):
+            with (
+                self.subTest(suite=suite),
+                patch("efe.prepull"),
+                patch("prepare_games.prepare", return_value="job.json"),
+                patch("efe.harbor", return_value=0) as launch,
+            ):
+                self.assertEqual(efe.run(["--game-suite", suite, "--standard"]), 0)
+                args = launch.call_args.args[0]
+                self.assertEqual(args.count("program_clock:ProgramClock"), int(enabled))
+
+    def test_contest_requires_matching_task_checksums(self):
+        import rts_contest
+
+        with tempfile.TemporaryDirectory() as tmp:
+            trials = [Path(tmp) / x for x in ("first", "second")]
+            for t in trials:
+                t.mkdir()
+                (t / "result.json").write_text(json.dumps({"task_checksum": "a" * 64}))
+            rts_contest.require_same_task(trials)
+            (trials[1] / "result.json").write_text(json.dumps({"task_checksum": "f" * 64}))
+            with self.assertRaisesRegex(ValueError, "task checksum"):
+                rts_contest.ranking(trials)
+            with self.assertRaisesRegex(ValueError, "task checksum"):
+                rts_contest.pair(trials, Path(tmp) / "games", "unused")
 
     def test_native_agent_flag_replaces_policy_and_profiles_append(self):
         profile = str(ROOT / "configs/harbor/codex-deepseek.json")

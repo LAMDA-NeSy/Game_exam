@@ -27,6 +27,12 @@ def validate_task(row, task_path=None):
         raise ValueError(f'{task.name}: suite and instance disagree')
     mode = tc.mode_of(task)
     expected_protocol = {'standard': PROTOCOL, 'realtime': 'game-realtime/1.0', 'privileged': None}[mode]
+    schema = load_schema(row['benchmark'])
+    program = getattr(schema, "PROGRAM", None)
+    if program:
+        if mode != "standard" or config["agent"]["timeout_sec"] != instance["development_s"]:
+            raise ValueError("invalid program execution mode or clock")
+        expected_protocol = program
     if config['metadata'].get('protocol') != expected_protocol or config['metadata']['instance_seed'] != instance['seed']:
         raise ValueError(f'{task.name}: task metadata differs from instance')
     positive(config['agent']['timeout_sec'], 'agent timeout')
@@ -72,9 +78,11 @@ def validate_task(row, task_path=None):
             paths['environment/Dockerfile']['/app/realtime_client.py'] = modes_root / 'realtime_client.py'
             paths['environment/sim/Dockerfile']['/srv/realtime_server.py'] = modes_root / 'realtime_server.py'
             paths['environment/sim/Dockerfile']['/srv/mode_config.py'] = modes_root / 'mode_config.py'
+    if program:
+        paths = schema.bindings(schema_paths()[row["benchmark"]].parent, ROOT)
     for file, expected in paths.items():
         copied, errors = files_image.copied_from(task / file)
-        if errors or any(copied.get(target) != source for target, source in expected.items()):
+        if (program and copied != expected) or errors or any(copied.get(target) != source for target, source in expected.items()):
             raise ValueError(f'{task.name}: missing/stale public service binding in {file}: {errors}')
     collectors = config['verifier']['collect']
     services = [item['service'] for item in collectors]

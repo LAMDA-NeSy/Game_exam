@@ -72,6 +72,7 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
 # benchmark's game_first_exam/benchmarks/<folder>/; BENCHMARKS and BENCHMARK_DIRS below are views of this table, and
 # ci_checks/ci_scope.py --check holds its UNITS / FILES_IMAGE to it. A new benchmark adds one row here.
 BENCHMARK_TABLE = [
+    ("rts-arena-", "RTS Arena", "rtsarena"),
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
@@ -206,6 +207,9 @@ assert set(CUTOFF_NOTE) == set(MODE_REGISTRY), "every mode of MODE_REGISTRY need
 # A benchmark whose service counts the limit its own way has a note of its own (PROTOCOL §5).
 CUTOFF_NOTE_OWN = {}   # (benchmark label, mode) -> its note
 CUTOFF_NOTE_TASK = {}
+CUTOFF_NOTE_OWN["RTS Arena","standard"] = (
+    "Harbor times coding and practice together. Check status() for remaining seconds. "
+    "Call submit() before the deadline. The last accepted program is sealed for official games.")
 CUTOFF_NOTE_TASK["crafter-survival-i01-realtime"] = (
     "The wall-clock budget starts with your session and includes startup, planning and tool execution. "
     "At the cutoff the live episode is sealed and graded. The simulator starts advancing only after the first "
@@ -820,6 +824,9 @@ def render_external(task: "Path | str" = "") -> str:
         text = external_paragraph(read_text(task / "instruction.md") or "") or EXTERNAL_TEXT_OPEN
     # the words above are the baseline every task carries; a task may add STRICTER requirements of
     # its own on top (never looser), as `[metadata.honour] stricter = "..."` in its task.toml, rendered after them
+    if isinstance(task, Path) and metadata_of(task).get("protocol") == "rts-arena-program/1.0":
+        text = ("Use only the supplied client, manual, public catalogs, practice observations and your own code. "
+                "Only the configured model API is allowed. Do not look up opponents, engine files or solutions.")
     stricter = ((metadata_of(task).get("honour") or {}).get("stricter", "")) if isinstance(task, Path) else ""
     if stricter:
         text = text.rstrip() + "\n\nAdditional rules for this task (stricter than the above): " + str(stricter).strip()
