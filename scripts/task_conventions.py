@@ -75,6 +75,7 @@ BENCHMARK_TABLE = [
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
+    ("conquest-", "Conquest", "conquest"),
     ("textworld-", "TextWorld", "textworld"),
     ("minigrid-", "MiniGrid", "minigrid"),
 ]
@@ -205,6 +206,10 @@ CUTOFF_NOTE["realtime"] = CUTOFF_NOTE["standard"]
 assert set(CUTOFF_NOTE) == set(MODE_REGISTRY), "every mode of MODE_REGISTRY needs its CUTOFF_NOTE (PROTOCOL §5)"
 # A benchmark whose service counts the limit its own way has a note of its own (PROTOCOL §5).
 CUTOFF_NOTE_OWN = {}   # (benchmark label, mode) -> its note
+CUTOFF_NOTE_OWN["Conquest", "standard"] = (
+    "The session clock includes planning, tool use and practice. Check time_left_s with the status command. "
+    "Save your bot early. Only /app/output/bot.js at session end is graded, even on timeout. "
+    "Formal matches run after collection and use a separate clock.")
 CUTOFF_NOTE_TASK = {}
 CUTOFF_NOTE_TASK["crafter-survival-i01-realtime"] = (
     "The wall-clock budget starts with your session and includes startup, planning and tool execution. "

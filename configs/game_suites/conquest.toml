@@ -1,0 +1,11 @@
+schema_version = "game-suite/2.1"
+version = "2.0.1"
+# Revised bot instructions and practice example. Gameplay and scoring are unchanged.
+tier = "evaluation"
+name = "conquest-championship-v2"
+files_images = ["connection-files", "conquest-files"]
+
+[[tasks]]
+name = "conquest-championship-i01-standard"
+benchmark = "conquest"
+family = "championship"

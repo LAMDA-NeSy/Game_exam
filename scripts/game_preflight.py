@@ -27,6 +27,10 @@ def validate_task(row, task_path=None):
         raise ValueError(f'{task.name}: suite and instance disagree')
     mode = tc.mode_of(task)
     expected_protocol = {'standard': PROTOCOL, 'realtime': 'game-realtime/1.0', 'privileged': None}[mode]
+    if row["benchmark"] == "conquest":
+        if mode != "standard" or config["agent"]["timeout_sec"] != instance["development_s"]:
+            raise ValueError("invalid Conquest mode or clock")
+        expected_protocol = instance["program_protocol"]
     if config['metadata'].get('protocol') != expected_protocol or config['metadata']['instance_seed'] != instance['seed']:
         raise ValueError(f'{task.name}: task metadata differs from instance')
     positive(config['agent']['timeout_sec'], 'agent timeout')
@@ -72,8 +76,27 @@ def validate_task(row, task_path=None):
             paths['environment/Dockerfile']['/app/realtime_client.py'] = modes_root / 'realtime_client.py'
             paths['environment/sim/Dockerfile']['/srv/realtime_server.py'] = modes_root / 'realtime_server.py'
             paths['environment/sim/Dockerfile']['/srv/mode_config.py'] = modes_root / 'mode_config.py'
+    if row["benchmark"] == "conquest":
+        root = schema_paths()["conquest"].parent
+        kit = {"/app/kit/" + p.name: p for p in (root / "kit").glob("*") if p.is_file()}
+        kit["/app/kit/service_connection.py"] = ROOT / "shared/connection/service_connection.py"
+        image = files_image.image("conquest-files").split("@sha256:")[-1]
+        initial = json.dumps([instance["official_seeds"], instance["entrants"], image]).encode()
+        if instance["initial_state_sha256"] != hashlib.sha256(initial).hexdigest():
+            raise ValueError("Conquest event does not match the engine release")
+        paths = {"environment/Dockerfile": kit}
+        for file, prefix, extra in (("environment/sim/Dockerfile", "/srv/", ["practice.py", "practice_bot.js"]),
+                                   ("tests/Dockerfile", "/tests/", ["grader.py", "metric_rules.py",
+                                                                    "event.py", "render.py", "match.py",
+                                                                    "ReplayFrames.java", "replay.py", "replay.html.in"])):
+            names = ["adapter.py", "instance_schema.py", "package.json", "package-lock.json", "SOURCE.json"]
+            names += [str(p.relative_to(root)) for p in (root / "native").rglob("*") if p.is_file()]
+            names += ["kit/starter.js"]
+            paths[file] = {prefix + n: root / n for n in names + extra}
     for file, expected in paths.items():
         copied, errors = files_image.copied_from(task / file)
+        if row["benchmark"] == "conquest" and file == "environment/Dockerfile" and copied != expected:
+            raise ValueError("unexpected Conquest agent files")
         if errors or any(copied.get(target) != source for target, source in expected.items()):
             raise ValueError(f'{task.name}: missing/stale public service binding in {file}: {errors}')
     collectors = config['verifier']['collect']
