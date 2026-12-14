@@ -4,7 +4,7 @@ FIELDS = set()
 PROFILES = {"native-state-v1"}
 METRICS = {"win"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'duet': (42, 15), 'relay': (42, 17), 'switchback': (42, 19), 'crossroads': (42, 29), 'marathon': (42, 39)}
+SCENARIOS = {'duet': (42, 15), 'relay': (42, 17), 'switchback': (42, 19), 'crossroads': (42, 29), 'marathon': (42, 39), 'pivot': (42, 41), 'cascade': (42, 48), 'vault': (42, 49), 'labyrinth': (42, 52), 'gauntlet': (42, 51), 'endurance': (42, 56)}
 
 
 def validate(value):

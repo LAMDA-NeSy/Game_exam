@@ -25,3 +25,33 @@ protocol = "game-standard/2.2"
 name = "ronikira-marathon-i01-standard"
 source_task = "Roni and Kira-marathon"
 protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ronikira-pivot-i01-standard"
+source_task = "Roni and Kira-pivot"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ronikira-cascade-i01-standard"
+source_task = "Roni and Kira-cascade"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ronikira-vault-i01-standard"
+source_task = "Roni and Kira-vault"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ronikira-labyrinth-i01-standard"
+source_task = "Roni and Kira-labyrinth"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ronikira-gauntlet-i01-standard"
+source_task = "Roni and Kira-gauntlet"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ronikira-endurance-i01-standard"
+source_task = "Roni and Kira-endurance"
+protocol = "game-standard/2.2"
