@@ -1,60 +1,60 @@
-# Meow Tank · 1v1 bot submission
+# Tank Battle · 1v1 bot submission
 
-**Task.** Write a C++20 bot that wins as many games as possible against another submitted bot. Your bot controls the fast, fire and armor tanks on one side of a 15×15 board. Protect your base and destroy the other side's base.
+**Task.** Write a C++20 bot to outscore another submission over 30 games. Control three tanks on a 15×15 board. Protect your base and destroy theirs.
+
+**Offline rules** for all styles: `grep -n '^## ' /app/kit/RULES_en.md` lists sections on terrain, timing, respawns, upgrades and examples. Follow this task for practice and submission.
 
 ## Rules
-
-- Use the practice kit in `/app/kit`. You may replay games, change practice maps and play against the baseline through the practice service or against your own bots. Practice results do not count.
-- Practice seeds must satisfy `0 <= seed < 2^32`. The judge uses a separate private schedule. Play starts after both submissions are sealed. The series has one rated game in each seat on each of 15 maps, with results released when the series ends.
-- Submit one regular source file, `/app/output/submission/bot.cpp` (up to 1 MiB). Use the standard C++ library and `tank.hpp`. The judge supplies its own header and main program. Keep a buildable file at the submission path by writing a temporary file in the same directory and renaming it into place.
+- **Practice freely** against the isolated baseline or your own bots. Practice is unscored. Use `0 <= seed < 2^32`.
+- **Submit one file** at `/app/output/submission/bot.cpp` (regular file, 1–1,048,576 bytes). Only this file is collected. Use the standard library and `tank.hpp`. The judge supplies the header and main, then rebuilds with `g++ -std=c++20 -O2 -static -pthread`. A missing, invalid or uncompilable submission loses the series against a valid one.
+- **After collection**, the bots play both seats on each of 15 private maps with separate seeds. No resets, mid-series feedback or revisions.
 
 ## Scoring
+Win **1**, draw **0.5**, loss **0**. Higher total wins the series. Equal totals draw.
 
-A win earns 1 point, a draw 0.5 and a loss 0. The series compares total points. Equal totals draw. An absent, invalid or uncompilable submission forfeits the series if the other submission is valid.
+Each base starts at 24 HP and loses at most 1 HP per turn, including friendly hits. Finish the whole turn before checking victory. A sole surviving base wins. If both fall together or both survive turn 300, compare `base_hp`, then `kills`, then `stars_eaten`. Higher wins at the first difference. All equal means a draw.
 
-The surviving base wins. If both bases fall in the same turn, or both survive through turn 300, the judge compares remaining base HP, then tanks destroyed, then stars collected. If all three tie, the game is a draw.
+## Client (`/app/kit`)
+```bash
+cd /app/kit
+tank-practice --help                  # read only
+cat starter.cpp                       # buildable example
 
-## Bot interface
+# Optional practice costs development time. Use fresh names to avoid overwrites.
+# cp starter.cpp candidate.cpp         # edit your copy
+# tank-practice play candidate.cpp baseline --seed 8 --out first
+# tank-practice batch candidate.cpp baseline --seed 100 --games 8
 
-Include `tank.hpp` and implement these two functions. See `/app/kit/starter.cpp` for a buildable example.
+# To submit, replace the previous submission atomically with your tested source.
+# dst=/app/output/submission
+# cp candidate.cpp "$dst/bot.tmp" && mv "$dst/bot.tmp" "$dst/bot.cpp"
+```
+
+A practice game starts fresh. `play` puts the left bot in seat 0. Inspect `replays/first.html` or read `result` (winner, reason, turns), `orders` and `faults` in `replays/first.json`. A winner of −1 means a draw. The batch swaps seats per seed across all four styles (`open`, `brick`, `water`, `steel`). Use `--style` to select one.
 
 ```cpp
 #include "tank.hpp"
-
-void init(const tank::State& state, int me);            // once per game
-tank::Orders decide(const tank::State& state, int me);  // once before each turn
+void init(const tank::State& s, int me);            // once per game
+tank::Orders decide(const tank::State& s, int me);  // before each turn
 ```
 
 ### Observations
+`me` is 0 (bottom) or 1 (top). Both bots see the same public state. `s.turn` counts completed turns, initially 0. Read terrain at `s.grid[tank::cell_of(x,y)]` (0–14, right/down from top left). Look up tanks separately with `s.tank[tank::tank_id(me,type)]`. The snapshot also includes both bases, bullets, supplies and stars. To simulate one turn, copy `s` to `next` and call `tank::step(next, seat0, seat1)` with both orders.
 
-`me` is your seat, 0 or 1. `state` is the native public board state. It includes terrain, both bases and their HP, both sides' tanks, bullets, supply points and stars, and the current turn. You may copy it and call `tank::step` for local lookahead with orders you choose for both sides.
+### Actions and feedback
+Return one command per `Orders.cmd` slot (fast, fire, armor). Use `tank::STAY`, `tank::cmd_move(d)`, `tank::cmd_fire(d)` or fast-only `tank::cmd_move2(d1,d2)`. Use `tank::UP`, `tank::DOWN`, `tank::LEFT` or `tank::RIGHT`.
 
-### Actions and limits
+Both sides act simultaneously. A blocked first step still allows the fast tank's second step from its actual position. A shot while reloading or at bullet capacity becomes a stay for that tank. Check `tank::can_fire(s,i)` with the tank ID and inspect the next snapshot or replay.
 
-Return one command per tank in `Orders.cmd`, in fast, fire and armor order. Use `tank::STAY`, `tank::cmd_move(d)`, `tank::cmd_fire(d)` or, for the fast tank only, `tank::cmd_move2(d1, d2)`. Both sides submit orders from the same snapshot. The referee resolves the turn after receiving both sides' orders. `RULES_en.md` describes the resolution order and direction constants.
-
-The bot has 2,000 CPU milliseconds for startup, `init` and the first decision, then 50 CPU milliseconds per decision. The corresponding wall-clock caps for the first and subsequent replies are 4 seconds and 2 seconds. A timeout or invalid reply makes that side's tanks stay for the turn. Three consecutive failures or a process exit forfeits the game.
-
-## Practice
-
-From `/app/kit`:
-
-```bash
-cp starter.cpp candidate.cpp
-tank-practice play candidate.cpp baseline --seed 8 --out first
-tank-practice batch candidate.cpp baseline --seed 100 --games 32
-```
-
-`play` writes a replay under `/app/kit/replays`. An even-sized batch swaps seats on each map. The batch above covers seeds 100–115, including open, brick-heavy, water-heavy and steel-heavy maps. The baseline runs in a separate service. You can play it and inspect the resulting replay. A second batch starting at seed 200 with 16 games covers all four styles on separate practice maps.
+A timeout or illegal reply (including two steps for fire or armor) makes all three stay. A valid reply resets the failure count. Three consecutive failures or process exit forfeit the game before resolving that turn. Simultaneous forfeits draw.
 
 ## External material
-
-Use the supplied rules, SDK, starter and your own strategy code. You may play the bundled baseline and analyze your practice replays. Do not inspect, disassemble or extract the baseline's implementation, obtain other contestants' source or binaries, consult ready-made solutions or task-specific hints, or seek official seeds, schedules or judge data. Network access follows the run's allowlist.
+Use the supplied kit and your own code. You may play the baseline and inspect practice replays. Do not inspect, disassemble or extract the baseline implementation, obtain opponents' code or binaries, seek private schedules or judge data, or consult ready-made solutions or task-specific hints. Network access follows the run's allowlist.
 
 ## Resources
-
-The development container has 2 CPUs, 2 GiB of memory and a limit of 256 processes and threads. The configured storage budget is 4 GiB.
+Development has 2 CPUs, 2 GiB RAM, 256 processes and threads combined and 4 GiB configured storage. Each official bot runs offline with 512 MiB RAM and 64 processes and threads combined.
 
 ## Time limit
+Development ends when you finish or after **1,800 wall-clock seconds**, including model calls, editing, compilation and practice. Keep a buildable submission in place until collection.
 
-You have 1,800 seconds of wall-clock time for model calls, editing, compilation and practice. The file at the submission path is collected when your development session ends or reaches the cutoff.
+Official replies have **2,000 CPU ms** for startup, `init` and the first decision together, then **50 CPU ms** per reply. Wall limits are 4 s then 2 s. All threads count. `tank::budget_left()` estimates remaining milliseconds on the calling thread only.
