@@ -1,5 +1,5 @@
-LEVELS = {'parcel': 3, 'pair': 5, 'cluster': 7, 'circuit': 10, 'detour': 18}
-TARGETS = dict(parcel=1, pair=2, cluster=4, circuit=4, detour=3)
+LEVELS = {'parcel': 3, 'pair': 5, 'stairs': 19, 'corridor': 14, 'rows': 6, 'cluster': 7, 'shelves': 8, 'square': 9, 'loop': 12, 'spiral': 16, 'circuit': 10, 'tower': 20, 'race': 22, 'detour': 18}
+TARGETS = {'parcel': 1, 'pair': 2, 'stairs': 1, 'corridor': 1, 'rows': 3, 'cluster': 4, 'shelves': 5, 'square': 4, 'loop': 4, 'spiral': 2, 'circuit': 4, 'tower': 5, 'race': 4, 'detour': 3}
 
 
 def validate_metrics(final, instance):

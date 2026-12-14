@@ -1,10 +1,10 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:robotcoder-files-0.1.0@sha256:9fe465427abf23ebe873f2040bbd1e0514f9e3acacedf115b9d975d032097b42",
+  "image": "ghcr.io/mll-lab-nu/efe:robotcoder-files-0.2.0@sha256:3b5fd91d19f87a130f8b0241c4885ace09acd7f0dbbcf73dc0e33f9148b0970f",
   "source": "game_first_exam/benchmarks/robotcoder",
   "files": {
     "adapter.py": "d3bd25297a3d44abb20d2d92cb6222b38b97ff8737315bdf3ec3ede55289b479",
-    "instance_schema.py": "2a53f8df050ed42e1038c1bb4b9e73fe16a31839b24002116cb47290e8a93384",
-    "metric_rules.py": "dccb12cb65fa1284be17c5954a015cb50c2f9dbde81236623e550d1a6994c0df",
+    "instance_schema.py": "d245c0ec1abd709a4f67dd45f8090792bea7ea7c8cd56ef989cffa32b2cdcddc",
+    "metric_rules.py": "1b37884dc8897b28b91597dbb4bc00062e0528f07e45959f6d890b3923d7495a",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "robot.cjs": "ad0f9b47bf570daf1d0e1ffa2f83d7d5d51eba2aa9ceb55cad040eec56715bec",
     "runtime_files.py": "312f3b0f86847c22ef074d59da6ca3f0674721e3feb76db33a7e40e359be75b2",

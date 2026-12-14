@@ -1,0 +1,6 @@
+[
+  "go", "go", "go", "go", "left", "take", "left", "go", "left", "go",
+  "go", "right", "go", "go", "go", "go", "drop", "left", "left", "go",
+  "go", "left", "go", "right", "go", "go", "go", "left", "go", "go",
+  "take", "left", "left", "go", "go", "drop", "run"
+]
