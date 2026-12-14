@@ -1,96 +1,106 @@
 # LSY Drone Racing · Level 2
 
-**Task.** Write a Python controller for a simulated drone. Fly through five directed gate crossings in order as fast as possible. You can practice on Level 0 and on courses you make yourself. Your final program runs in 20 separate Level 2 races.
+**Task.** Write a Python controller for a simulated Crazyflie quadrotor. Take off from near the ground, avoid four vertical poles and fly through four square gates as fast as possible in the order **1 → 2 → 3 → 4 → 2**. No landing is required.
 
-## Rules
+## Rules and scoring
 
-- **Practice freely.** Restart as often as you like within the time budget. You may generate maps, vary dynamics, build your own simulator, train models, test and tune offline. Practice runs earn no points.
-- **Expect variation.** Level 0 has a fixed nominal course and vehicle parameters, with action and dynamics noise. Level 2 keeps the nominal layout and crossing order. Starting position and orientation, mass, inertia, gate positions and orientations, and obstacle positions can change between races. The course is not regenerated from scratch.
-- **Use public information.** Do not use web search or retrieval tools. You may use any data you generate yourself. For the provided game, use only the published configuration and client feedback. Do not access hidden simulator state, private seeds, evaluation data or the grader.
-- **Save your entry.** Put `controller.py` in `/app/output/submission/` along with any local modules and data files it needs. The entire directory is captured when you finish or time runs out, whichever comes first. No submit command is required. An absent or unloadable entry cannot qualify.
-- **One entry for all 20 races.** Each race starts a fresh process using the same read-only submission. Use paths relative to `__file__` for bundled data. You may keep state during a race. Use only regular files and directories. You cannot retry a scored race, change your entry or share state between races.
+- **Practice** with unlimited resets on Level 0. Its default layout and vehicle parameters are fixed, with action and dynamics noise. You may edit courses, simulate and train offline. Use only the game's public configuration and client feedback. Do not access hidden state, private seeds or the grader.
+- **Submit** `/app/output/submission/controller.py` with exactly one `Controller` subclass defined there. Include local modules and data in that directory (regular files and directories only). Resolve paths relative to `__file__`. The directory is captured automatically when you finish or time expires.
+- **Evaluation** runs the same read-only entry in 20 Level 2 races, each in a fresh process. No retries or shared state between races. The nominal layout and order stay fixed. Start pose, mass, inertia, gate poses and obstacle positions can vary.
+- **Primary score** = finishes / 20 (completion rate). Finish at least **10/20** to qualify. Lower mean simulated time over successful races wins. Equal means tie. The first action is timestamped at zero, so a race ending after N actions takes `(N - 1) / 50` seconds. Practice and failed races contribute no time.
 
-## Scoring
+## Observations
 
-Finish at least **10 of 20** races to qualify. Among qualifying entries, lower **mean simulated time over finished races** wins. A failed race reduces your finish count and contributes no time to the mean. Ties share a rank.
+Reset and step supply `obs`, a dictionary of NumPy values. Print what you need. Positions (m) and linear velocities (m/s) use world coordinates with z up. Quaternions `[x, y, z, w]` rotate local vectors into world coordinates. `info` is always empty.
 
-A race finishes successfully if the controller completes its callbacks without errors and the final observation has `n_gates_passed == len(gate_sequence)`. Each accepted action advances simulation by 0.02 seconds. The first action is timestamped at zero. If the race ends after N actions, its recorded time is `(N - 1) / 50` seconds. Practice time and wall-clock execution speed do not enter this mean.
+| Key | Meaning on the supplied course |
+|---|---|
+| `pos`, `quat`, `vel`, `ang_vel` | Drone position (3), orientation (4), velocity (3, m/s), body angular velocity (3, rad/s) |
+| `n_gates_passed` | Completed crossings (0–5). Also the next sequence index while unfinished |
+| `gate_sequence`, `gate_sequence_direction` | Zero-based gate IDs `[0, 1, 2, 3, 1]` and five direction signs |
+| `gates_pos`, `gates_quat`, `gates_visited` | Centres (4×3), orientations (4×4), detection flags (4) |
+| `obstacles_pos`, `obstacles_visited` | Pole positions (4×3), detection flags (4) |
 
-## Client (`/app/game_client.py`)
+Object poses are nominal until the drone is **strictly within 0.7 m horizontally** of the object. Its actual pose then stays visible for the race. Detection alone never counts as a crossing.
 
-```python
-import numpy as np
-from game_client import GameClient
+## Flight and progress
 
-game = GameClient()
-print(game.spec())                         # practice options, frequency and limits
-course = game.level0()                     # editable copy of the public practice configuration
-print(course["track"]["gate_order"])       # [1, 2, 3, 4, 2]
-# course["track"]["gates"][0]["pos"][0] += 0.03  # optional map edit in metres
-obs, info = game.reset(course, seed=77)    # optional practice seed, new run
-print(obs["gate_sequence"], obs["pos"])    # zero-based gate IDs and current position
-print(obs["gates_visited"])                # which gate poses have been observed
-
-# One example command using the observed pose, with zero rates.
-action = np.zeros(16, dtype=np.float32)
-action[:3], action[9:13] = obs["pos"], obs["quat"]
-obs, reward, terminated, truncated, info = game.step(action)
-print(obs["n_gates_passed"], reward, terminated, truncated)
-```
-
-The practice service holds one active run shared by all clients. `game.reset()` starts a new Level 0 run. `game.reset(course)` replaces the active run with your edited course. Call `reset` before the first step. The first reset or step after a layout change may take longer. Edit `track.gates` (pos, rpy), `track.obstacles` (pos) and `track.gate_order` in this dictionary. Angles in rpy are roll, pitch and yaw in radians. The service accepts 1–32 gates, 1–64 obstacles and 1–128 crossings. You can change the single starting pose and velocity in `track.drones`. Leave `randomize` and the course bounds unchanged. Pose, velocity and offset components must be finite with absolute value at most 100.
-
-For custom randomization use `course["offsets"][field] = [lower, upper]`. The lower and upper lists give additive uniform bounds per component. Use one component for `drone_mass` (kg), three for `drone_inertia` (kg m², per column), `drone_pos`, `gate_pos`, `obstacle_pos` (m), `drone_rpy` or `gate_rpy` (rad). Choose physically valid values. The practice request must fit in 64 KiB.
-
-The track uses signed, one-based gate numbers. Zero is invalid. A negative number requests a reverse crossing. A configuration rejected by the practice service raises `ValueError`. The service does not check whether a course is feasible. You can also run your own simulations independently. Pass a positive integer below 2³¹ as `seed` or omit it for a random run. Only what you print or inspect is shown to you.
-
-### Observations
-
-Practice returns `(obs, info)` on reset and `(obs, reward, terminated, truncated, info)` on a step. The controller receives a dictionary of NumPy values. Positions (m) and linear velocities (m/s) use the world frame with z up. Angular velocities (rad/s) use the body frame. Quaternions use `[x, y, z, w]` order and rotate local vectors into the world frame. Shapes below are for the supplied course.
-
-| Field | Meaning |
-| --- | --- |
-| `pos`, `quat`, `vel`, `ang_vel` | Drone position (3), orientation (4), linear velocity (3) and angular velocity (3). |
-| `n_gates_passed` | Number of completed crossings, from 0 to 5. |
-| `gate_sequence`, `gate_sequence_direction` | Five zero-based IDs `[0, 1, 2, 3, 1]` and five signs. The second gate counts twice at different points in the sequence. |
-| `gates_pos`, `gates_quat`, `gates_visited` | Gate centres (4×3), orientations (4×4) and detection flags (4). |
-| `obstacles_pos`, `obstacles_visited` | Obstacle positions (4×3) and detection flags (4). Each vertical obstacle extends downwards from its reported position. |
-
-Before detection, object poses are nominal. When horizontal distance to an object is strictly below 0.7 m, its actual pose becomes visible and stays known for the rest of that race. A detection flag does not mean a gate has been passed.
-
-### Actions and feedback
-
-Define exactly one subclass of `lsy_drone_racing.control.Controller` in `controller.py`. Place the entry at the root of your submission directory. The evaluator constructs it with `(obs, info, config)` at the start of each race. The public configuration exposes only `config.env.freq` (50 Hz), `config.env.control_mode` (`"state"`), `config.env.sensor_range` and the nominal `config.env.track`. Read configuration sections as attributes. Gate and obstacle lists contain dictionaries, for example `config.env.track.gates[0]["pos"]`. The physics simulation runs at 500 Hz. The initial and step `info` dictionaries are empty. In practice, your code calls `game.step` directly. In evaluation, the runner calls your controller and advances the simulator.
-
-```python
-from lsy_drone_racing.control import Controller
-
-class Entry(Controller):
-    def compute_control(self, obs, info=None):
-        # Replace this line with your own command.
-        raise NotImplementedError
-
-    def step_callback(self, action, obs, reward, terminated, truncated, info):
-        return False  # continue unless the simulator ends the race
-```
-
-Return a flat numeric array of 16 values. They must be finite after conversion to float32. These are targets for the simulated controller. Use world position, velocity, acceleration (m/s²), a unit quaternion and body angular velocity in this order. Only the yaw of the target quaternion is used.
+**Control.** Only `state` mode is available. Four-value attitude commands are invalid. Return 16 real numbers in a flat array, finite after float32 conversion.
 
 ```text
 x y z   vx vy vz   ax ay az   qx qy qz qw   wx wy wz
 ```
 
-A practice step rejected for an incorrect length or non-finite values raises `ValueError` without advancing the simulator. If a response is lost, start a fresh practice run. Call `reset` before stepping again after a run ends. The simulator waits for each command. Only the next required crossing counts. In the gate's local frame, direction +1 crosses from negative x to positive x through the opening. Direction −1 reverses this. The two local x coordinates must have strictly opposite signs. At the linearly interpolated crossing of the gate plane, both local |y| and |z| must be strictly below 0.225 m. This test checks the centre point. The physical opening is 0.40 m square. Contact with the frame or stand is checked separately.
+The onboard controller tracks absolute world position, velocity and acceleration (m/s²) together, with gravity compensation. Zero velocity requests zero speed. Supply a unit quaternion (only yaw is used) and body angular rates (rad/s). These targets move the drone through simulated physics. There is no separate takeoff command. Each action advances 0.02 s (ten physics steps at 500 Hz). Simulation waits between commands.
 
-A collision or leaving the course bounds can end a race. A final observation may show a disabled drone below the course. The course bounds are in `config.env.track.safety_limits`.
+**Crossing.** Only the next gate can count, at most once per action. In its local frame, direction +1 requires x to go from strictly negative to strictly positive between observations. −1 reverses this. At the linearly interpolated plane crossing, the drone centre must satisfy both `|y| < 0.225 m` and `|z| < 0.225 m`. Wrong-order or wrong-way passes neither add nor undo progress.
 
-After each evaluation step, `step_callback` receives the command and updated feedback. Return a boolean. The base implementation returns `True`, which stops your race. Override it to continue. On normal exit the evaluator calls `episode_callback()` and then `episode_reset()`.
+**Collisions.** The 0.14 × 0.14 × 0.04 m collision box rotates with the drone. Gates have a 0.72 m outer square, a **0.40 m clear opening** and a 0.10 m square support below. Poles are capsules of radius 0.015 m with axes extending 1.60 m down from their reported positions. Hitting a frame, stand or pole or exceeding `track.safety_limits` disables the drone before that step can score a crossing. Floor contact alone does not end a race. Lower bounds are waived within ±0.02 m of takeoff in both x and y. A disabled drone may appear below the course.
 
-The native reward is −1 when all crossings are complete and 0 otherwise. Ranking uses finishes and times. The termination flag can lag behind the final crossing. Check `n_gates_passed` before indexing `gate_sequence`. Returning `True` from the callback ends the race on the current step.
+**Stopping.** After each step, including the last, `step_callback` must return a boolean. Return `False` to continue or `True` to stop. **Override the default `True` or the race ends after one action.** A race also ends on `terminated` (drone disabled) or `truncated` (1,500 actions). The last allowed action can count.
 
-Stop a practice run when `terminated` or `truncated` is true. In evaluation, either flag or a true callback result ends the race. Each race allows up to **1,500 actions**. The final crossing can count on the last step. Invalid actions, program errors or exceeding execution limits fail that race.
+**Finish.** You finish if the final observation has `n_gates_passed == len(gate_sequence)` and all callbacks succeed, including `episode_callback()` then `episode_reset()`. Check progress before indexing the sequence since termination can lag one step. Reward is −1 at full progress and 0 otherwise.
 
-The scoring environment provides Python 3.12, NumPy 2.5.2, SciPy 1.18.0, the controller base class and your submitted files. The practice client is unavailable there. The single-threaded scoring worker has 1.5 GiB of address space and read-only files. Each race allows 5 wall seconds for import and construction, 2 per control or feedback call and 2 for both exit callbacks together. All calls combined have 20 wall seconds, excluding simulator time. The control loop has 10 CPU seconds and the process has 15 CPU seconds in total. It cannot start subprocesses or access the network.
+## Runnable example
+
+Save the code below and run `python /app/output/submission/controller.py` to test a climb for 100 steps. Replace the example control logic to race. The evaluator imports the class and drives the loop itself. Keep `game_client` inside the main guard.
+
+```python
+import numpy as np
+from lsy_drone_racing.control import Controller
+
+class Entry(Controller):
+    def __init__(self, obs, info, config):
+        self.target = obs["pos"].copy()
+        self.target[2] = 0.50
+
+    def compute_control(self, obs, info=None):
+        a = np.zeros(16, dtype=np.float32)
+        a[:3] = self.target
+        a[12] = 1.0  # identity quaternion
+        return a
+
+    def step_callback(self, action, obs, reward, terminated, truncated, info):
+        return bool(obs["n_gates_passed"] == len(obs["gate_sequence"]))
+
+if __name__ == "__main__":
+    from types import SimpleNamespace as NS
+    from game_client import GameClient
+
+    game = GameClient()
+    spec = game.spec()
+    course = game.level0()  # editable dictionary
+    obs, info = game.reset(course, seed=77)
+    track = course["track"].copy()
+    track["safety_limits"] = NS(**track["safety_limits"])
+    env = NS(track=NS(**track), freq=spec["freq"],  # 50 Hz
+             sensor_range=spec["sensor_range"], control_mode="state")
+    entry = Entry(obs, info, NS(env=env))
+    for _ in range(100):
+        a = entry.compute_control(obs, info)
+        obs, r, term, trunc, info = game.step(a)
+        stop = entry.step_callback(a, obs, r, term, trunc, info)
+        if stop or term or trunc:
+            break
+    print(obs["pos"], obs["n_gates_passed"], term, trunc)
+    entry.episode_callback()
+    entry.episode_reset()
+```
+
+At evaluation, `config.env` exposes only `freq`, `sensor_range`, `control_mode` and the nominal `track`, even if the base class mentions other fields. Use attributes for sections and dictionary keys inside lists, e.g. `config.env.track.gates[0]["pos"]`.
+
+## Practice client (`/app/game_client.py`)
+
+- All clients share one run. Call `game.reset()` for default Level 0 or `game.reset(course, seed=...)` to replace it. Omit the seed for a random run or use `1 <= seed < 2**31` (integer). Reset before the first step, after either end flag or after a lost response. The client raises `ValueError` on rejected commands or settings. Rejected actions do not advance the simulation.
+- Edit `course["track"]` before reset, e.g. `course["track"]["gates"][0]["pos"][0] += 0.03`. Keep 1–32 gates, 1–64 obstacles, one drone and 1–128 entries in `gate_order` (signed one-based IDs, negative for reverse). You may change poses, initial velocities and order. Leave `randomize` and bounds unchanged.
+- Set `course["offsets"][field] = [lower, upper]` for additive uniform offsets. Each bound is a list of length 1 for `drone_mass` (kg) or 3 for `drone_inertia` (kg m², per column), `drone_pos`, `gate_pos`, `obstacle_pos` (m), `drone_rpy` or `gate_rpy` (roll, pitch, yaw in radians). Use physically valid values. Accepted maps may be infeasible. Pose, velocity and offset components must be finite and within ±100. Requests are limited to 64 KiB.
+
+## Evaluation limits
+
+Each race runs offline with Python 3.12, NumPy 2.5.2, SciPy 1.18.0, the controller base and submitted files. No practice client, file writes or subprocesses. One thread, 1.5 GiB of address space. Invalid actions, errors or exceeding a limit fail that race.
+
+- Wall time per race excludes simulation. Allow 5 s for import and construction, 2 s per control or feedback call, 2 s for both exit callbacks together and 20 s total across calls.
+- CPU time per race is limited to 10 s for the control loop and 15 s for the process.
 
 ## External material
 You may use the installed tools and libraries, write simulations, generate data and train locally. Network access is limited to model API hosts for inference. Do not use web search, browsing, external retrieval, online solutions or remote tools, including through a model API. Package downloads are unavailable. See `/app/controller-requirements.txt` for the submission libraries.

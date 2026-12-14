@@ -179,7 +179,13 @@ class Racing(unittest.TestCase):
             with self.assertRaises(ValueError):
                 client.reset(course, seed=0)
             sample = (task / "instruction.md").read_text().split("```python\n")[1].split("```")[0]
-            exec(sample.replace("GameClient()", "GameClient(" + repr(url) + ")"), {})
+            # Importing the entry must not run practice. Running it directly must exercise the loop.
+            before = session.steps
+            exec(sample, {"__name__": "controller"})
+            self.assertEqual(session.steps, before)
+            exec(sample.replace("GameClient()", f"GameClient({url!r})"), {"__name__": "__main__"})
+            self.assertEqual(session.steps - before, 100)
+            self.assertGreater(session.game.observe()["pos"][2], .1)
             session.game.close()
             server.shutdown()
 

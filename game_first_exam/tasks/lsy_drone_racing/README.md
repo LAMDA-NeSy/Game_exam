@@ -2,6 +2,8 @@
 
 The [agent instructions](lsy-drone-racing-level2-i01-standard/instruction.md) describe one standard task with a development phase followed by blind program evaluation. The game uses the [upstream simulator](https://github.com/learnsyslab/lsy_drone_racing/tree/13b69b176f52bf1c92f2830c6d4c133fe69c2797) under MIT. The upstream commit, original and packaged configuration digests and license live in [the benchmark directory](../../benchmarks/lsy_drone_racing/). Only the single-player simulation is registered. There is no hardware integration.
 
+Suite 1.0.1 clarifies collision and control rules and adds a runnable practice example. The simulator and scoring are unchanged. Keep results from 1.0.0 separate because the instructions and task digest changed.
+
 ## Run a reference or negative control
 
 Use an editable Game Exam checkout with Harbor 0.23.0, Linux amd64, Docker Compose and a containerd image store that can resolve local files-only images by digest. Base and monitor images and build dependencies need to be available at build time. The new files-only image can be assembled from the checkout. The CI checks validate its content without a registry push.
