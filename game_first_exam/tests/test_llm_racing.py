@@ -42,6 +42,31 @@ class RacingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 p.run("practice", {**b, "request_id": "expired"})
 
+    def test_driver_feedback_and_deleted_finish(self):
+        source = (BENCH / "kit/baseline-driver.js").read_bytes()
+        check = drive(source, "validate", "silverstone", 1)
+        self.assertTrue(check["ok"])
+        self.assertEqual(check["usage"]["steps"], 500)
+        self.assertEqual(check["classification"][0]["status"], "TIME UP")
+        self.assertIsNone(check["classification"][0]["lapTime"])
+        self.assertNotIn("telemetry", check)
+
+        missing = b"export function step() { return {throttle: 1, brake: 0} }"
+        failure = drive(missing, "validate", "silverstone", 1)["classification"][0]
+        self.assertEqual((failure["status"], failure["strikes"]), ("DNF: ECU FAILURE", 3))
+        self.assertIn("steer", failure["errors"][0])
+
+        # A complete lap can have a raw time and a successful client check but no valid time.
+        wide = source.replace(b"LATERAL_ACCEL = 12", b"LATERAL_ACCEL = 20")
+        result = drive(wide, "practice", "silverstone", 1)
+        lap, = result["classification"]
+        self.assertTrue(result["ok"])
+        self.assertEqual(lap["status"], "FINISHED")
+        self.assertGreater(lap["offTracks"], 0)
+        self.assertFalse(lap["lap"]["valid"])
+        self.assertIsNone(lap["lapTime"])
+        self.assertEqual(score([lap])["valid_track_count"], 0)
+
     def test_native_official_time_and_failure(self):
         source = (BENCH / "kit/baseline-driver.js").read_bytes()
         with tempfile.TemporaryDirectory() as temp:

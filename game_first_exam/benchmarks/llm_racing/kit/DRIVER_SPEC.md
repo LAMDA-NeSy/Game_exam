@@ -1,133 +1,57 @@
-# Driver Specification (driver development kit 0.5.0, API 0.1)
+# LLM Racing driver guide
 
-You are writing the control program of an open-wheel race car. Your program is a single
-JavaScript ES module. It is called 50 times per second of simulated time, and it must drive the
-car around a circuit as fast as possible without crashing or leaving the track. Nothing runs
-during the session except your code. There are no pauses and no outside help.
+Both events use this interface. Check the task for the official circuit count and scoring. Run `python3 /app/kit/racing.py status` to list this task's practice circuits and remaining wall time.
 
-Types are in `driver.d.ts`. A complete but slow working driver is in `baseline-driver.js`.
+## What file runs?
 
-## 1. Module shape
+Edit `/app/output/driver.js`. The original starter is `/app/kit/baseline-driver.js`. It can run in practice, but submitting an identical copy gives no entry. Save a regular file, at most 262144 bytes in UTF-8. Use one self-contained JavaScript ES module. The declarations in `/app/kit/driver.d.ts` document the interface. TypeScript syntax in the submission fails to load.
 
-```js
-export function init(track, car) { /* once, before the session; precompute here */ }
-export function step(t) { return { throttle: 0..1, brake: 0..1, steer: -1..1 }; }
-```
+- Export a synchronous `step(t)` function. You may also export `init(track, car)`, called once before the first step. Module variables persist between steps on one circuit only.
+- Each run uses a fresh QuickJS instance. No imports, files, network, timers, `Date` or Node APIs. The random sequence can differ between practice and official runs.
+- The driver has 64 MiB of memory and a 1 MiB stack. Compute limits are 20,000 units for initialization and 20 per step. One unit is roughly 10,000 interpreter operations. See `usage.init`, `usage.stepMax` and `usage.steps` in the summary for initialization cost, peak step cost and call count.
+- In checks and practice, `log(...)` and `console.log(...)` write to `log.txt` (up to 500 lines, truncated at 300 characters per line). Official logging is disabled.
 
-- State between calls lives in module scope.
-- `init` gets the full track geometry (`TrackInfo`: centerline samples every ~2 m with position,
-  heading, curvature and widths) and the public car parameters (`CarSpec`).
-- `step` gets `Telemetry` and returns `Controls`. `steer` is a fraction of `car.maxSteer`, and
-  positive steers left. Your commands are held for the next 20 ms.
-- TypeScript is accepted (it is transpiled; types are erased). The module must be self-contained:
-  imports of packages or Node built-ins fail.
+## Which track data do I get?
 
-## 2. Coordinates
+Every circuit supplies its own `track` to `init`, even if unavailable in practice. The car runs alone. Distances are metres, times seconds and angles radians counterclockwise from the positive x-axis.
 
-- SI units. World plane x/y, angles counter-clockwise from +x. `yaw` is where the car points.
-- Frenet coordinates: `s` = distance along the centerline from the start/finish line (0..length,
-  wrapping at the line), `n` = lateral offset from the centerline, positive to the left.
-  `headingError` = yaw − centerline heading at `s`.
-- `track.samples[i].s = i * sampleSpacing`. The track is a closed loop. The left normal of a
-  sample is `(-sin(heading), cos(heading))`, so the point at `(s, n)` is `center + n * normal`.
-- The track is driven in the direction of increasing `s`.
+| Input | Meaning |
+| --- | --- |
+| `track.id`, `track.length` | Circuit ID and centreline length in metres |
+| `track.samples[i]` | Closed loop of centreline samples with `x`, `y`, `heading`, `curvature` (1/m, positive left), `widthLeft` and `widthRight` (distances to the white lines) |
+| `track.sampleSpacing` | Sample interval in metres, about 2. Sample `i` has `s = i * track.sampleSpacing`. The first sample follows the last. |
+| `track.sectors` | Two distances from the start in metres, marking the ends of sectors 1 and 2 |
+| `car` | Public parameters including width, power, steering angle and actuator rates. See `/app/kit/car-public.json`. Tyre and aerodynamic coefficients are hidden. |
 
-## 3. The session: one flying lap
+The practice files in `/app/kit/tracks/<id>.json` are raw inputs. Each `points` row is `[x, y, widthRight, widthLeft]` in metres and `sectors` holds fractions of a lap. The simulator resamples the centreline and converts the sector positions to metres for `init`.
 
-Each car runs **alone on the circuit** (ghost mode). There are no opponents or collisions between
-cars. Every car gets the same conditions. Practice runs and the event are the same session: **one
-flying lap**, scored by its time.
+## What does a step do?
 
-- **Flying start**: the car is already moving when your program takes over. It crosses the line
-  (s = 0) on the centerline (n = 0), pointing along the track, at full throttle and at a launch
-  speed that depends on the circuit (up to 250 km/h, lower where a corner is close to the line).
-  Your first `step` call is at that moment: read `t.speed` to know the launch speed. `init` runs
-  before that, as usual. The 3 s run-up before the line is the same for every car and you do not
-  drive it.
-- **Timing** starts at the line and stops when you cross it again. The lap counts only if the
-  sector checkpoints are crossed in order. Cutting the circuit or driving backwards does not count.
-- **Track limits**: you are off track when your car's centre is more than half the car width
-  (1.0 m) beyond the white line, i.e. `n > widthLeft + 1.0` or `n < -(widthRight + 1.0)`. **Any
-  off-track moment deletes the lap**: it scores no time.
-- **Classification**: valid laps by time, then cars without a time (deleted laps first, then
-  retirements).
-- **Surfaces** beyond the white line: kerbs on the inside of most corners (1.2 m wide, slightly
-  less grip), then grass (much less grip, extra drag) or gravel (very little grip, heavy drag),
-  then a barrier.
-- **Barrier**: hitting it above 12 m/s (43 km/h) is a crash (`DNF: CRASHED`). Slower contact stops
-  the car, which can then drive on.
-- **Stalled**: below 1 m/s for more than 10 s is `DNF: STALLED`.
-- **Session time limit**: 300 s after the line, then `TIME UP`.
+A three-second automatic run-up puts the car on the line at circuit-dependent speed with full throttle. Your first call sees `t.t = 3` and `t.lapTime = 0`. Each call observes the car before applying the next command for up to 20 ms (ten 2 ms physics steps).
 
-## 4. Error policy (the "ECU")
+| Telemetry | Meaning |
+| --- | --- |
+| `s`, `n`, `sector` | Distance along the centreline, wrapping at the line, lateral offset (positive left), current sector (1–3) |
+| `yaw`, `headingError` | Car direction and its difference from the centreline heading, wrapped to (−π, π] |
+| `speed`, `vx`, `vy` | Speed, forward velocity and leftward velocity in m/s |
+| `ax`, `ay`, `yawRate` | Forward and leftward acceleration in m/s², rotation in rad/s (positive left) |
+| `surface`, `offTrackWarnings` | Surface at the car's centre and number of recorded excursions. Surface alone does not decide validity. |
 
-- If `step` throws, returns something that is not an object, returns NaN/missing fields, or exceeds
-  its compute budget, the car keeps the previous controls and you receive a **strike**. Out-of-range
-  numbers are clamped without a strike.
-- **3 strikes**, or any failure in `init` or while loading the module = `DNF: ECU FAILURE`.
+Return an object with three finite numbers. `throttle` and `brake` range from 0 to 1. `steer` ranges from −1 to 1 as a fraction of `car.maxSteer` (positive left). The same fields in telemetry are actual actuator positions. They can lag the commands because the rates are limited. The car is rear-wheel drive. Acceleration, braking and cornering share tyre grip. Grip varies with surface and aerodynamic load.
 
-## 5. Sandbox and budgets
+## Why did the lap fail?
 
-Your code runs in a QuickJS interpreter (ES2023, no JIT, roughly 20 to 50 times slower than V8).
+- **Deleted lap.** The centre exceeds the left or right white line by more than half the car width (1 m). One recorded excursion invalidates the lap permanently, even after rejoining. It need not stop the run.
+- **Finish.** Forward progress must pass both sector marks in order and reach one circuit length. Timing is interpolated at the crossing. The finish is checked before track limits, collisions, stall and timeout on that same physics step. No driving after the finish affects the result.
+- **DNF: CRASHED** means barrier contact above 12 m/s. Slower contact stops the car but allows driving to resume. **DNF: STALLED** means speed stayed below 1 m/s for more than 10 s.
+- **DNF: ECU FAILURE** follows a load or initialization failure, or the third strike. A thrown error, step budget overrun or non-object result adds a strike and keeps the previous command. Missing or non-finite controls cause one strike per call and retain the previous values for those fields only. Finite out-of-range values are clamped without a strike.
+- **TIME UP** ends a short check at 10 s or a full attempt at 300 s after the start line. Neither gives a valid time.
 
-- No `Date`, no timers, no `fetch`, `require`, `process` or file system. `Math.random` is seeded
-  per session, so runs are reproducible.
-- 64 MB memory limit, 1 MB stack.
-- Compute is metered in **budget units**. One unit is about 10,000 interpreter operations (loop
-  iterations and function calls).
-  - `init`: 20,000 units. That is enough for seconds of heavy precomputation, e.g. thousands of
-    iterations over all track samples.
-  - `step`: 20 units per call. That is enough for a few hundred iterations over track samples per
-    call, not for re-optimizing the whole lap at every step.
-  - Budget metering is deterministic: the same code gives the same result.
-- `log(...)` (and `console.log`) writes to `log.txt` in practice runs, up to 500 lines of 300
-  characters. It does nothing in the event.
+## How do I inspect or recover a run?
 
-## 6. The car (qualitative physics)
+Use the commands in the task. Both driving commands read the submission path by default. `--driver PATH` tests another file without copying it into the submission path. Use a fresh `--out DIR` per run to avoid reading stale files. The default directory is `/app/practice`.
 
-The public parameters are in `CarSpec` / `car-public.json`. Tire and aerodynamic constants are
-**hidden** (information level B). You can infer them from practice telemetry (`ax`, `ay`,
-`speed`, slip behaviour).
-
-- **Model**: a planar "bicycle" model (front axle, rear axle) with yaw dynamics, simulated at
-  500 Hz. Rear-wheel drive, no gearbox.
-- **Tires**: lateral force grows with slip angle up to a peak (a few degrees), then falls off.
-  Past the peak, more steering gives _less_ grip. Grip grows with vertical load, but less than
-  proportionally.
-- **Combined grip**: on each axle, longitudinal and lateral forces share one friction budget (a
-  friction circle). Braking or accelerating hard uses up cornering grip. If you ask for more than
-  the axle has, it slides: **wheelspin** at the rear (power oversteer, spins) or **lock-up**
-  (understeer, the car goes straight on). In both cases that axle's lateral grip mostly vanishes.
-- **Aerodynamics**: downforce and drag grow with speed squared. Downforce adds a lot of grip at
-  high speed, so fast corners allow much higher lateral acceleration than slow ones. Drag limits
-  top speed and helps braking at high speed.
-- **Power**: limited by engine power at high speed (force ≈ P / v), and by rear traction at low
-  speed. **Flooring the throttle at low or medium speed spins the rear wheels.** Throttle must be
-  progressive on corner exit.
-- **Brakes**: front-biased. Peak deceleration is highest at high speed (downforce plus drag) and
-  drops as the car slows. Braking shifts load to the front.
-- **Actuators** are rate-limited (`steerRate`, `throttleRate`, `brakeRate`). The `steer`,
-  `throttle` and `brake` fields in telemetry are the actual positions, which lag your commands.
-- **Low speed** (below about 4 m/s): the car behaves kinematically, so it turns where the wheels
-  point.
-
-## 7. Tools
-
-- `bench validate driver.js`: loads the module, runs `init`, and drives 10 s. Reports errors,
-  strikes and compute usage.
-- `bench practice driver.js`: one flying lap, exactly as in the event. Lap and sector times,
-  events, where and when the car went out if it did, `telemetry.csv` (one row per step: t, s,
-  speed, throttle, brake, steer, n, surface, ax, ay, headingError, vy), `summary.json` and
-  `log.txt`.
-
-## 8. Hints
-
-- Precompute in `init`: a racing line within the track width, a curvature-based speed limit, and
-  braking points (a backward pass over the lap). Track `s` from telemetry to index your arrays.
-- Remember that `s` wraps at the finish line, and so do your lookahead indices. The first corner
-  comes up at speed: your braking logic must work from the very first step.
-- Keep `step` cheap. Look up precomputed tables, then run a small controller.
-- Steering: geometric path tracking (pure pursuit, Stanley) works. At speed, the car needs some
-  slip angle to corner.
-- Longitudinal control: anticipate. Brake before the corner, not in it, and squeeze the throttle
-  on exit.
+- In `summary.json`, read `classification[0]`. Check `status`, `offTracks`, `strikes` and `errors`. On a finish, `lap.time` and the three durations in `lap.sectors` can be present even when `lap.valid` is false. Only `lapTime` counts. The top-level `ok` means zero strikes and either `FINISHED` or `TIME UP`.
+- `practice` adds `telemetry.csv`, one row per step call, rounded to three decimal places. Its `t` includes the run-up. An early load failure can leave only the header. A failed lap still counts as a practice attempt. `validate` writes no CSV and never increments the count.
+- If a response is lost, check `status`. Retry the same command, track and source with `--request-id ID` using the ID printed before the request. A cached reply repeats its original counters and time. Query `status` for current values. Use a new ID for a changed request.
+- An unavailable track or oversized source is rejected before driving. A run must return to the service within the practice window. No separate submission command is needed.

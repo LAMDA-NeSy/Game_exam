@@ -1,13 +1,13 @@
-// Driver API, apiVersion 0.1. A driver is one ES module exporting init() and step().
+// Driver API, apiVersion 0.1. A driver is one ES module exporting step() and optionally init().
 // Units: SI everywhere (m, s, kg, rad, N, W). World plane is x/y, angles counter-clockwise from +x.
 
-/** Called once before the session starts. Precompute here (racing line, speed profile...). */
+/** Optional export. Called once before the first step. */
 export declare function init(track: TrackInfo, car: CarSpec): void;
 
 /** Called at 50 Hz (every 20 ms of simulated time). Must return quickly. */
 export declare function step(t: Telemetry): Controls;
 
-/** Global helper, captured in practice runs only (log.txt). Rate limited. No-op in races. */
+/** Global helper, captured in checks and practice (log.txt). Rate limited. No-op in races. */
 export declare function log(...values: unknown[]): void;
 
 export interface TrackInfo {
