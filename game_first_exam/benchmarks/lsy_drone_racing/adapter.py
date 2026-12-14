@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import tomllib
 
-# Limit JAX pools even when Docker exposes all CPUs on the school server.
+# Limit JAX thread pools when Docker exposes more CPUs than the task budget.
 if hasattr(os, "sched_getaffinity"):
     os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:4])
 

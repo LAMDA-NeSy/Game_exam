@@ -32,20 +32,17 @@ import task_conventions as tc
 
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
-        for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+        for flags in (["--list", "--standard"], ["--all", "--standard", "--list"]):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             if "--all" in flags:
                 self.assertCountEqual(names, [t.name for t in tc.iter_tasks() if tc.mode_of(t) == "standard"])
-                launch.assert_not_called()
-                pull.assert_not_called()
-                continue
-            self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
-                                for name in names))
+            else:
+                self.assertEqual(len(names), 30)
+                prefixes = ("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-")
+                self.assertTrue(all(name.startswith(prefixes) for name in names))
             launch.assert_not_called()
             pull.assert_not_called()
 

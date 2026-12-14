@@ -1,10 +1,10 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:lsy-drone-racing-files-1.0.1@sha256:26a482f207784c3f6ab0dccd879bf27529993c18875e6abfc23bdefe2450c4a7",
+  "image": "ghcr.io/mll-lab-nu/efe:lsy-drone-racing-files-1.0.2@sha256:40129d05f4e7650032c5c5fd05645a3cd1f02bc778e450b4be4ff4753231dd0e",
   "source": "game_first_exam/benchmarks/lsy_drone_racing",
   "files": {
     "LICENSE": "b0ac1146f39c7fcafb2924d73398710ee06355de53d7c89efc51f07faa819919",
     "SOURCE.json": "6c0d3d0232332e112cdaad3c3e4fb08472aa417c55bc7a5c6146edbd9171ada1",
-    "adapter.py": "43bd76e13c4815b3b4d6b35328c0292e1eff5fab4e4c6a226185c1250b8ab4e0",
+    "adapter.py": "465ba1ba3015b7a860774633cdb36f4fabf88d5eed1526ebf872cd25d5b7e11f",
     "controller-requirements.txt": "b96746ae1c54a918a2111cf405622f3b61ffd60608fc817c8d758d22a849bb8c",
     "game_client.py": "5d62076f06c4c4faefe4af18736435c7388f1d028cedc8cac193fc253e6997ac",
     "grader.py": "966c4910515f077afcaa53dd7d054341f80d02886de24c8c2e76bd16dc72e4f4",
