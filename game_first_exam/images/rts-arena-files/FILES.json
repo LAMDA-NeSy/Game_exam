@@ -3,9 +3,9 @@
   "files": {
     "adapter.py": "4d0c0c9fb3eb77505c09a2def67a36a534592863ed850f4c24872898d766633e",
     "duel-ladder.json": "9fea600f1949142ff5151dd80093635619d2038385060234de2784e58b1a653c",
-    "engine.mjs": "b7a82691b4f78c45bbefdda5bf5baab462fd0603e4ae633c6f10f485336c2e31",
+    "engine.mjs": "3bac4272f1fdf16e423a2c3905966f3d7f68d05b5361c56da2c4d173aa8ef9f1",
     "grader.py": "0f465b674637a0fe86484d4d58772fe640ae03d1472e05916c59315ce7ade8c5",
-    "instance_schema.py": "a96e9f3c69daa891d330e6a55624ed9856f4e076ca43e760e7ac2bf704dc9134",
+    "instance_schema.py": "80e1fad5c72c1097acb1883def5f13ef3425f4727e7a256b4f53f77a9d2481b2",
     "kit/catalog.json": "533ce2aaae45350d6f0baca851f3a2d13ba52698d6c774ee5c57f4026bc33d8c",
     "kit/game_client.py": "5d7f62194f8e829bf1c05b48e6c9e9874cd4786f4e6ce8f2cebafbffeee34d2b",
     "kit/manual.md": "c25aebf13e6b0ede8f8304baeef48e6c9fd213cacbc2cdc55604b30fe624a8d4",
@@ -55,9 +55,10 @@
     "native/tools/solo/scenario.mjs": "ba0352ce4aeaa6fd39dcae53839ee2dd90fa689eb4c1406c0619ad3766fb6d15",
     "practice.json": "3d4a5668c9be9a98a2b2117620d14a56802914986c19a72b99f101cb91301f7a",
     "practice.py": "faa7dec421ff48b9693d48545cfc321f917b2f3a9be4f3e60e9ea435d6b77e79",
-    "render.py": "e15f4847df17ed1b307d870e16e7fc2bbf8b7ef5a82552ab291dbd37728426b9",
+    "render.py": "d9735f2223224d14a95d288b34fffedc74e7850c33a38c6a39332b24c63c885e",
     "sandbox.py": "531918b8bee2af3ac35e2866833ae51a005fac949503c808a9c61acf7d204b89",
-    "tournament.py": "ad72032c3cffe86da48d4fa3226e083f0334549f77ce66ec36402ac7b4eed18d"
+    "tournament.py": "ad72032c3cffe86da48d4fa3226e083f0334549f77ce66ec36402ac7b4eed18d",
+    "viewer.html": "3e767384f1519010faeaa7857d93e8a7e1414c454c74cebc03b7c71fe08f9581"
   },
-  "image": "ghcr.io/mll-lab-nu/efe:rts-arena-files-1.1.0@sha256:32884c130f2e873d871108c2e25af52b602020257bd9549e297c21c2b5728df3"
+  "image": "ghcr.io/mll-lab-nu/efe:rts-arena-files-1.2.0@sha256:db871593bac888c97bdc718e70a709ce3157af417e8358a8126fb783ac993f01"
 }

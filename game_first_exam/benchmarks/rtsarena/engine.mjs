@@ -78,14 +78,10 @@ async function run(){
   const g=new Game({seed,players:names.map((name,i)=>({name,team:i+1})),numPlayers:2,rules})
   const ai=bot?createBot(bot):null
   const seats=ai?[seat]:[seat,3-seat]
-  const feedback=[[],[],[]],trace=[],faults=[],frames=[]
+  const feedback=[[],[],[]],trace=[],faults=[]
   const log=out?fs.openSync(out+'/log.jsonl','wx'):null
   const write=row=>{if(out)fs.writeSync(log,JSON.stringify(row)+'\n')}
   write({type:'start',sim_version:version,seed,bots:names,teams:[1,2],map:g.mapName,rules})
-  function snapshot(){
-    const points=[...g.buildings.values(),...g.units.values()].filter(e=>e.owner&&e.hp>0)
-    frames.push([g.t,points.map(e=>[e.owner,e.tx??Math.floor(e.x/1000),e.ty??Math.floor(e.y/1000),e.tx!==undefined])])
-  }
   function apply(pid,cmd){
     const r=g.command(pid,cmd)
     write({type:'cmd',t:g.t,p:pid,cmd,ok:r.ok,err:r.ok?undefined:r.error})
@@ -96,7 +92,6 @@ async function run(){
     const obs=observe(g,pid,{sinceTick:g.t?g.t-20:-1})
     return ai.think(JSON.parse(JSON.stringify(obs)))
   }
-  if(out)snapshot()
   while(!g.over&&g.t<limit){
     if(g.t%20===0){
       const scripted=ai?planBot():[]
@@ -120,19 +115,11 @@ async function run(){
         if(plans[p].dropped)feedback[p].push({dropped:plans[p].dropped})
       }
     }
-    // Resignation has already ended the match at this tick. Keep the
-    // existing pre-command checkpoint and capture the actual terminal frame.
-    if(g.over){
-      if(out){
-        if(frames.at(-1)?.[0]===g.t)frames.pop()
-        snapshot()
-      }
-      break
-    }
+    // Resignation preserves the pre-command checkpoint at this tick.
+    if(g.over)break
     g.step()
     if(g.t%100===0){
       write({type:'state',t:g.t,hash:g.hash(),players:g.players.filter(Boolean).map(p=>({id:p.id,res:p.res,pop:p.pop,cap:p.cap,tier:p.tier,score:g.score(p)}))})
-      if(out)snapshot()
     }
   }
   const result={...g.result(),hash:g.hash()}
@@ -141,8 +128,6 @@ async function run(){
   const row={seed,seat,bot,ticks:g.t,faults}
   if(!out)return {...row,trace,final:observe(g,seat,{sinceTick:g.t-20,fullIds:true}),over:g.over,winner:g.over?result.winnerTeam:null}
   fs.closeSync(log)
-  if(frames.at(-1)[0]!==g.t)snapshot()
-  fs.writeFileSync(out+'/frames.json',JSON.stringify(frames))
   fs.writeFileSync(out+'/result.json',JSON.stringify(result))
   if(faults.length)return {...row,end:'technical',winner:faults.length===1?3-faults[0]:null}
   const j=judge({result,logPath:out,scenario,modelSeat:seat})

@@ -66,6 +66,7 @@ def bindings(root, repo):
                 "tournament.py",
                 "metric_rules.py",
                 "render.py",
+                "viewer.html",
                 "grader.py",
             ],
         ),

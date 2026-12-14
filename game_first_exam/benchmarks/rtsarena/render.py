@@ -1,49 +1,50 @@
-"""Verifier-only tactical map. Frames come from the original run."""
+"""Write the native offline spectator with recorded orders as non-executable data."""
 
 import json
-from PIL import Image, ImageDraw
-import imageio_ffmpeg as video
+from functools import lru_cache
+from pathlib import Path
 
 
-def render(folder, row):
-    frames = json.loads((folder / "frames.json").read_text())
-    if frames[0][0] != 0 or frames[-1][0] != row["ticks"]:
-        raise ValueError("recording truncated")
-    stream = video.write_frames(
-        str(folder / "replay.mp4"),
-        (512, 560),
-        fps=6,
-        output_params=["-threads", "1"],
-        ffmpeg_log_level="error",
+@lru_cache(maxsize=1)
+def template():
+    html = Path(__file__).with_name("viewer.html").read_text()
+    if html.count("__MATCH_DATA__") != 1:
+        raise ValueError("invalid spectator template")
+    return html
+
+
+def render(folder, row, labels=None):
+    events = [
+        json.loads(line) for line in (folder / "log.jsonl").read_bytes().splitlines()
+    ]
+    start, result = events[0], events[-1]
+    if (
+        start["type"] != "start"
+        or start["sim_version"] != "sim-5b029590482b"
+        or start["seed"] != row["seed"]
+        or result["type"] != "result"
+        or result["tick"] != row["ticks"]
+        or result["hash"] != row.get("hash", result["hash"])
+    ):
+        raise ValueError("replay metadata mismatch")
+    if labels is None:
+        labels = ["Entry A", row["bot"].title() if row["bot"] else "Entry B"]
+        if row["seat"] == 2:
+            labels.reverse()
+    data = dict(
+        start=start,
+        labels=labels,
+        commands=[[e["t"], e["p"], e["cmd"]] for e in events if e["type"] == "cmd"],
+        checkpoints=[[e["t"], e["hash"]] for e in events if e["type"] == "state"],
+        result=dict(
+            tick=result["tick"],
+            hash=result["hash"],
+            end=row["end"],
+            winner=row["winner"],
+        ),
     )
-    stream.send(None)
-    try:
-        for tick, points in frames:
-            im = Image.new("RGB", (512, 560), "#101928")
-            d = ImageDraw.Draw(im)
-            for n in range(0, 97, 8):
-                x = 16 + 5 * n
-                d.line((x, 48, x, 528), "#24354b")
-                d.line((16, x + 32, 496, x + 32), "#24354b")
-            for owner, x, y, building in points:
-                x, y = 18 + 5 * x, 50 + 5 * y
-                color = "#47d8ff" if owner == 1 else "#ff856c"
-                if building:
-                    d.rectangle((x - 5, y - 5, x + 5, y + 5), outline=color, width=2)
-                else:
-                    d.ellipse((x - 2, y - 2, x + 2, y + 2), color)
-            d.text(
-                (16, 15),
-                f"RTS ARENA    {tick / 10:.1f} s     Seed {row['seed']}    A = P{row['seat']}",
-                fill="white",
-                font_size=15,
-            )
-            d.text(
-                (16, 535),
-                "P1  Cyan     P2  Coral     Squares = buildings     Dots = units",
-                fill="white",
-                font_size=13,
-            )
-            stream.send(im.tobytes())
-    finally:
-        stream.close()
+    # Even an adversarial chat command must stay inside the JSON script element.
+    payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace(
+        "<", "\\u003c"
+    )
+    (folder / "replay.html").write_text(template().replace("__MATCH_DATA__", payload))

@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 from adapter import TUNE, play, valid
 from practice import Practice
 from metric_rules import SOLO, PAIRS, score
+from render import render
 from tournament import load
 from grader import grade
 import instance_schema
@@ -45,6 +46,28 @@ class Rts(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.out = Path(temp.name)
         self.instance = TASK / "tests/instance.json"
+
+    def viewer_data(self, folder):
+        self.assertFalse((folder / "frames.json").exists())
+        self.assertFalse((folder / "replay.mp4").exists())
+        page = (folder / "replay.html").read_text()
+        self.assertIn("WebGL", page)
+        self.assertNotIn("__MATCH_DATA__", page)
+        raw = page.split('<script id="match" type="application/json">', 1)[1]
+        return json.loads(raw.split("</script>", 1)[0])
+
+    def test_offline_viewer(self):
+        sample = self.out
+        msg = "</script><script>test()</script>"
+        source = 'export function decide(){return [{cmd:"note",text:' + json.dumps(msg) + '},{cmd:"resign"}]}'
+        row = play([source, EMPTY], paired=True, seat=2, seed=TUNE[0], bot=None, out=str(sample))
+        render(sample, row)
+        data = self.viewer_data(sample)
+        self.assertEqual(data["labels"], ["Entry B", "Entry A"])
+        self.assertEqual(data["commands"][0][2]["text"], msg)
+        self.assertNotIn(msg, (sample / "replay.html").read_text())
+        with self.assertRaises(ValueError):
+            render(sample, dict(row, hash=row["hash"] + 1))
 
     def test_weights(self):
         data = rows(SOLO)
@@ -194,8 +217,11 @@ class Rts(unittest.TestCase):
                     self.assertEqual(match["end"], "resign")
                     self.assertEqual(match["ticks"], sec * 10)
                     self.assertEqual(match["winner"], 3 - seat if paired else None)
-                    frames = json.loads((dst / "frames.json").read_bytes())
-                    self.assertEqual(frames[-1][0], sec * 10)
+                    render(dst, match)
+                    payload = self.viewer_data(dst)
+                    self.assertEqual(payload["result"]["tick"], sec * 10)
+                    self.assertEqual(payload["result"]["hash"], match["hash"])
+                    self.assertEqual(payload["commands"][-1][2]["cmd"], "resign")
                     log = map(json.loads, (dst / "log.jsonl").read_text().splitlines())
                     checkpoints = [r["t"] for r in log if r["type"] == "state"]
                     self.assertEqual(checkpoints, list(range(100, sec * 10 + 1, 100)))

@@ -21,7 +21,7 @@ A single controller must manage delayed production and resource delivery, explor
 The Oracle submits the bundled upstream boom controller via `solution/solve.sh`. It exercises the submission and grading path.
 
 ## Verification
-The isolated `tests/test.sh` runs the benchmark grader on the sealed entry. Check `verifier/metrics.json` for the weighted win rate and `verifier/solo/event.json` for individual games. A missing submission has no match log.
+The isolated `tests/test.sh` runs the benchmark grader on the sealed entry. Check `verifier/metrics.json` for the weighted win rate and `verifier/solo/event.json` for individual games. Open each game directory’s replay.html in a WebGL 2 browser for the native 3D replay. A missing submission has no match log.
 
 ## Resources
 Caps per container (PROTOCOL §6).
