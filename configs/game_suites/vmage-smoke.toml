@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "0.2.4"
+version = "0.2.5"
 tier = "smoke"
-name = "games-vmage-smoke-v0.2.4"
+name = "games-vmage-smoke-v0.2.5"
 files_images = ["connection-files", "game-files", "vmage-files"]
 
 [[tasks]]

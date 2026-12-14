@@ -4,6 +4,11 @@ V-MAGE contains 34 frozen seed-0 game levels across RaceGame (9), FlappyBird (7)
 Pong (3), SuperMario (10), and Tempest Run (5). The ranked exam selects 19
 levels and reports separate scores for Standard and Practice then Test.
 
+The instruction revision (ranked and practice 0.3.1, other suites 0.2.5)
+clarifies controls, terminal screenshots and practice handoff. Mechanics,
+budgets, weights and anchors are unchanged. Anchors use the previous Standard
+instructions. Report runs under their own task digests and suite versions.
+
 ## Exam modes
 
 **Standard.** Each selected level starts in its own isolated Harbor environment.

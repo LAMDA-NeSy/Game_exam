@@ -1,56 +1,43 @@
 # V-MAGE · Race L8
 
-You control a car in a top-down view. The trophy is your goal. Barriers are obstacles.
-
-**Task.** Drive to the trophy without crashing. Use the Python client below to act on the screenshots.
+**Task.** Drive the car to the trophy in the overhead view. Avoid barriers and boundary walls.
 
 ## Rules
-
-- **Drive the game with a program.** You may call the client repeatedly in a loop. Leave your main control script at `/app/output/gen.py`.
-- **One episode.** There is no reset, restart, or undo. Stop submitting actions when `done` is true.
-- **End of play.** Play ends when the game registers a trophy win, a crash, or the frame limit. Ignore any on-screen retry prompt. The episode is also closed at the session time limit.
-- **Action limit.** The native frame counter has a limit of 300, including the initial frame. Once the counter reaches the limit, the next native frame is blocked before movement.
+- Use the public Python client below. Your program can act in a loop. Leave your main control script at `/app/output/gen.py`.
+- One scored episode. No reset, restart or undo. Stop when `done` is true.
 
 ## Scoring
+Trophy contact earns **100 points**. A crash ends play. Without the trophy you earn **0**. Contact uses bounding rectangles, so visible outlines need not touch. Trophy contact wins even if a barrier is hit in the same update. Play ends on a win. Ignore on-screen retry or advance prompts.
 
-You earn **100 points** when the game registers contact with the trophy. An episode without a trophy win earns **0 points**.
+The frame counter starts at 1 and stops movement at 300. The game checks **before** each update, so the next request can end play without moving.
 
 ## Client (`/app/game_client.py`)
-
 ```python
 from game_client import GameClient
 
 game = GameClient()
-spec = game.spec()                         # interface settings, no action
-print(spec["action_schema"]["enum"])       # case-sensitive action names
-print(game.status())                       # accepted step count and done, without fetching an image
-
-obs = game.observe()                       # one screenshot, no action
+print(game.spec()["action_schema"]["enum"])  # case-sensitive actions
+obs = game.observe()                         # read only, no action
 print(obs["step"], obs["done"], obs["time_left_s"])
-game.save_image(obs, "/app/output/view.png") # save the PNG to inspect with your tools
+game.save_image(obs, "/app/output/view.png")
 
-# Choose an action from the listed names based on the screenshot.
+# Choose action from the list above. This spends one step.
 # if not obs["done"]:
 #     obs = game.step(action, expected_step=obs["step"])
-#     game.save_image(obs, "/app/output/view.png")
 ```
 
 ### Observations
-
-`obs["observation"]["image_png_base64"]` holds one 480 × 360 PNG screenshot encoded as base64. Save and inspect the image with your tools, or decode it in your program. Screenshots are returned to your program. Choose which ones to inspect or store. The public observation provides pixels, with no separate object coordinates or score field.
+`observe()` and `step()` each return one 480 × 360 base64 PNG in `obs["observation"]["image_png_base64"]`. Inspect the saved image or decode it in your program. Images do not enter your context automatically. No coordinates, score or reward are returned separately.
 
 ### Actions and feedback
+`FORWARD` accelerates along the car's heading. `BACKWARD` brakes forward motion and can reverse the car. `LEFT` and `RIGHT` steer while speed decays. The car can turn in place at rest. Steering reverses when backing up.
 
-`LEFT` and `RIGHT` steer the car. `FORWARD` and `BACKWARD` change its speed relative to its heading. Each accepted action repeats for up to 3 native frames and returns one screenshot. Game physics pauses between requests. The session wall clock keeps running.
+Each accepted action repeats for up to 3 game frames. `step` counts accepted actions, not frames. `steps_remaining` is `None`. A final screenshot can predate the last update. `done` signals the end of play, regardless of score.
 
-`observe()` and `step()` both return `observation`, `step`, `done`, `steps_remaining`, and `time_left_s`. `step` counts accepted client actions. `steps_remaining` is `None` because the service adds no separate action cap. A final response can include the last captured screenshot. Use `done` to decide when to stop.
-
-Pass the current `step` as `expected_step`. An unknown action or stale step raises `ValueError` without advancing play. If an action response is lost or your step number is stale, call `observe()` before choosing the next action.
+Unknown actions and stale `expected_step` values raise `ValueError` without advancing play. After a stale step or lost reply, observe again before acting.
 
 ## External material
-Network access is open. You may consult general documentation and install general-purpose packages. Use the public Python client and its observations for all information about this episode, including any positions or motion you estimate from screenshots.
-
-Do not obtain or use this exact task’s solutions, reference actions, replays, or hidden level data. This restriction also applies to material available online. Do not inspect the simulator or verifier, read private game files, access hidden state, change the game, or start another episode.
+Network access is open for general documentation and packages. Use only the public client for game information. Do not access private files, hidden state, the simulator or verifier directly, or obtain task-specific hints, solutions, reference actions or replays. Do not modify the game.
 
 ## Resources
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.

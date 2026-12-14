@@ -120,31 +120,43 @@ def finalize_task(task):
 
 PRACTICE_INSTRUCTION = """# V-MAGE {game} practice
 
-Use the public screenshots to develop a controller for subsequent scored levels.
-The practice pool is {levels}. You have {seconds} seconds of wall time for all
-practice, including thinking, writing code and game execution. You may start as
-many episodes as time allows. start(level) closes the previous episode and gives
-you its score and reason. Use only the public practice client.
+{goal}
 
+Develop a controller for later scored levels. Practice scores are feedback only.
+
+## Rules
+- Practice only on {levels}. Start as many episodes as time permits. **Each successful `start(level)` closes the previous episode**, even mid-game. Old episode IDs expire.
+- Stop acting on an episode when `done` is true. The game waits between actions. The session clock keeps running.
+- Save reusable code and notes directly under `/app/output/strategy/` (create it if needed). Each scored level gets a fresh copy at `/app/practice_strategy/` and one attempt with the standard client.
+- Use regular `.py`, `.md`, `.txt` or `.json` files named with 1–96 ASCII letters, digits, dots, underscores or hyphens. Other entries are skipped. More than 64 entries or 512 KiB of accepted files fails the transfer.
+
+## Practice client (`/app/practice_client.py`)
 ```python
 from practice_client import PracticeClient
+
 game = PracticeClient()
-print(game.spec())
-episode = game.start("{first}")
-print(episode["spec"]["action_schema"]["enum"])
-obs = game.observe(episode["episode"])
-game.save_image(obs, "/app/output/view.png")
-# obs = game.step(episode["episode"], action, expected_step=obs["step"])
+info = game.spec()  # read only, even before the first episode
+print(info["levels"], info["episode"], info["time_left_s"])
+eid = info["episode"]  # None until you start
+# To start or replace an episode, uncomment the next three lines.
+# new = game.start("{first}")
+# print(new["previous"], new["spec"]["action_schema"]["enum"])
+# eid = new["episode"]
+if eid is not None:
+    obs = game.observe(eid)
+    print(obs["step"], obs["done"])
+    game.save_image(obs, "/app/output/view.png")
+    # Choose action from the current level. This spends one step.
+    # if not obs["done"]:
+    #     obs = game.step(eid, action, expected_step=obs["step"])
 ```
 
-Save reusable Python code and notes directly in /app/output/strategy/.
-Use at most 64 entries and 512 KiB of regular .py, .txt, .md, or .json files.
-Each scored task receives an independent copy of those files and starts fresh.
-Consult general tools or docs only. Do not look up a particular task's solution,
-oracle, hidden state, or replay.
+`previous` is `None` initially, then reports `episode`, `level`, `steps`, `raw_score` and `reason` for the closed episode. After a lost start reply, check `game.spec()["episode"]` before starting again.
 
-## Game rules
 {rules}
+
+## Time limit
+You have {seconds} seconds total, including setup, thinking, tool calls and waiting. Check `/run/rcb-limits/usage.json` for the session deadline. The client's shared `time_left_s` counts from the first start and never resets between episodes.
 """
 
 PRACTICE_VERIFY = """python3 - <<'PYVERIFY'
@@ -165,18 +177,20 @@ def make_practice(game, levels, frozen, task, catalog, seconds):
     shutil.copyfile(CODE / "practice_service.py", sim / "practice_service.py")
     shutil.copyfile(CODE / "practice_client.py", environment / "practice_client.py")
     bindings = {}
-    rules = []
+    rules = set()
     for level in levels:
         source = frozen[task_name(game, level)][0]
         name = level + ".json"
         shutil.copyfile(source / "environment/sim/instance.json", sim / name)
         bindings[level] = f"/srv/{name}"
         instruction = (source / "instruction.md").read_text()
-        actions = instruction.split("### Actions and feedback\n", 1)[1].strip().split("\n\n", 1)[0]
-        rule_section = instruction.split("## Rules\n", 1)[1].split("## Client", 1)[0]
-        rule_section = re.sub(r"(?m)^- \*\*(?:One episode|Drive the game with a program)\.\*\* .*\n",
-                              "", rule_section)
-        rules.append(f"### {level}\n\n{rule_section.strip()}\n\n{actions}")
+        goal = instruction.split("**Task.** ", 1)[1].split("\n", 1)[0]
+        scoring = instruction.split("## Scoring\n", 1)[1].split("## Client", 1)[0]
+        feedback = instruction.split("### Observations\n", 1)[1].split("## Time limit", 1)[0]
+        rules.add((goal, "## Episode scoring\n" + scoring + "### Observations\n" + feedback.strip()))
+    if len(rules) != 1:
+        raise ValueError(f"{game}: practice levels require distinct instructions")
+    goal, rules_text = rules.pop()
     write_json(sim / "practice_levels.json", bindings)
     with (sim / "Dockerfile").open("a") as image:
         instances = " ".join(f"{level}.json" for level in bindings)
@@ -197,7 +211,7 @@ def make_practice(game, levels, frozen, task, catalog, seconds):
     text = text.replace(task_name(game, levels[0]), task.name)
     task_toml.write_text(text)
     (task / "instruction.md").write_text(PRACTICE_INSTRUCTION.format(
-        game=game, levels=", ".join(levels), seconds=seconds, first=levels[0], rules="\n\n".join(rules),
+        game=game, levels=", ".join(levels), seconds=seconds, first=levels[0], goal=goal, rules=rules_text,
     ))
     verifier = task / "tests/test.sh"
     verify_text = verifier.read_text()
@@ -218,7 +232,7 @@ def append_strategy(task, strategy, files):
         image.write("\nCOPY practice_strategy/ /app/practice_strategy/\n")
     instruction = task / "instruction.md"
     text = instruction.read_text()
-    note = "\n## Prior practice\n\nYour own practice code and notes, if saved, are in /app/practice_strategy/. You may adapt them. Play this new episode with the standard client.\n"
+    note = "\n## Prior practice\n\nYour own practice code and notes, if saved, are in /app/practice_strategy/. You may adapt them. Use GameClient here. Omit practice episode IDs and start calls.\n"
     instruction.write_text(text.replace("\n## External material", note + "\n## External material", 1))
 
 
