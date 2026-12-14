@@ -6,12 +6,12 @@
   "env_id": "social/purchase_minecarts_development_project",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "7a13f24e5625047ca4d3e91095c3e5521c185edbcee7c07a364358d6610506bd",
+  "initial_state_sha256": "10ba422b7f9decd3950b55ffbba104709a7dd889de80ae47a840158474689dc0",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 50,
   "difficulty": "medium",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

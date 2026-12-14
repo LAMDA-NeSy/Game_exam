@@ -6,12 +6,12 @@
   "env_id": "social/purchase_5_beer",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "a9c6e717d706e168462b7bdd5862a1ca571f703ea9cf9ece14f9b4efcc19db06",
+  "initial_state_sha256": "ff9b212749e4f6c03c9966315fc93831d38d1a898370713c61f2443777c29370",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

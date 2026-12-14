@@ -187,6 +187,9 @@ class Adapter:
         source_mod = Path(os.environ.get("STARDOJO_MOD", str(source / "Mods/StarDojoMod"))).resolve()
         if not (source_mod / "StardojoMod.dll").is_file():
             raise ValueError("StarDojoMod is missing")
+        manifest = json.loads((source_mod / "manifest.json").read_text(encoding="utf-8-sig"))
+        if manifest.get("Version") != self.instance["engine_versions"]["stardojomod"]:
+            raise ValueError("StarDojoMod version mismatch. Rebuild the assets for this suite.")
         mod = work / "mods" / "StarDojoMod"
         shutil.copytree(source_mod, mod, ignore=shutil.ignore_patterns("MyModLog.txt", "game_data.json"))
         config = work / "config"
@@ -236,10 +239,11 @@ class Adapter:
         self.native._post_message("pause_after_warp")
         self._capture_stable()
         self.task.evaluate(self._raw, self.setup)
-        self._fingerprint = initial_binding(task)
+        self._fingerprint = initial_binding(task, self.instance["engine_versions"])
 
     def _wait_ready(self, native_socket):
-        deadline = time.monotonic() + 42
+        # Cold starts on shared disks can exceed a minute. This precedes both episode clocks.
+        deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
             if self.process.poll() is not None:
                 raise RuntimeError(f"SMAPI exited with {self.process.returncode}")

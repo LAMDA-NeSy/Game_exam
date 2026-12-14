@@ -6,12 +6,12 @@
   "env_id": "social/earn_200_friendship_with_harvey",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "885a51785f5f0cf4fcf59cea6bc16bfc858f572f5695ac264eaca8c6c5ba92bd",
+  "initial_state_sha256": "937085dcc19f3f41c46aecdd21ca41822ab69ab75b7e9de829ceb0feea952464",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 200,
   "difficulty": "hard",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

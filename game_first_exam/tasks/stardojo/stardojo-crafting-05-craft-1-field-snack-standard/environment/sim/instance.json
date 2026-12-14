@@ -6,12 +6,12 @@
   "env_id": "crafting/craft_1_field_snack",
   "family": "crafting",
   "seed": 0,
-  "initial_state_sha256": "bba4ef8a2c457f58a3bde3eeb1d856a89ed4ffe4f5f0b09afcf90afc67a60b80",
+  "initial_state_sha256": "698e9130a75e21f32bb08ab6af55feeb538808a7a62ca1cdd2d771718b6a7454",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

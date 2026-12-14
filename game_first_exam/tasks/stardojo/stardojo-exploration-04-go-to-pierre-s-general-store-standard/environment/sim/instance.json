@@ -6,12 +6,12 @@
   "env_id": "exploration/go_to_pierre's_general_store",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "11de23aced9adc46403a54aa2b4ee309a1de12c5a2deb827983956c5be2604e2",
+  "initial_state_sha256": "8de97638160bd41ab6986f82abb3c8fb23b713b103f0a6cec7b67c5bc6e97039",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

@@ -11,7 +11,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/stardojo-farming-15-fill-1-feeding-bench-with-hay-standard"
-description = "Fill 1 feeding bench with Hay."
+description = "Fill all 12 feeding spaces in one Deluxe Coop or Deluxe Barn with Hay."
 keywords = ["game", "stardojo", "stardew-valley", "standard-mode"]
 
 [metadata]

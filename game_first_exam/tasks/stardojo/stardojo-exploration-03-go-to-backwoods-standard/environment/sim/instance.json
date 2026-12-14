@@ -6,12 +6,12 @@
   "env_id": "exploration/go_to_backwoods",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "d02595bc18ee1744652be1b46eb317ee0a5cf80c9c1f0ce753debc85a3045a7d",
+  "initial_state_sha256": "b53c926bd2f87f5b9986a11ca1a360846cb2c99ebde1b9a077658d9cf05356ce",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

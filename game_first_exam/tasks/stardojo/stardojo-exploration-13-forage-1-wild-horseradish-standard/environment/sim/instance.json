@@ -6,12 +6,12 @@
   "env_id": "exploration/forage_1_wild_horseradish",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "0a666205e19a7b604ab9bf93601370f732882376239c47ba9454e19f8f467088",
+  "initial_state_sha256": "12d4bb4935c2d0073ad6cb4f81c6a6fb5791b8f5274c8b393ff51e6b45c9971f",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 50,
   "difficulty": "medium",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

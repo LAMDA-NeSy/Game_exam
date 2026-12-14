@@ -6,12 +6,12 @@
   "env_id": "farming/pet_8_animal",
   "family": "farming",
   "seed": 0,
-  "initial_state_sha256": "e2315794fddaa2176cea0a092bc330307f82d835979c9aa36a113f2f10517866",
+  "initial_state_sha256": "5b08ca82e3b08f316f1af84618a060bab8ef4c31ff067a8ae203eb2a8ccd1d95",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 50,
   "difficulty": "medium",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

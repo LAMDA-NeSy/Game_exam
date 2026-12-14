@@ -6,12 +6,12 @@
   "env_id": "exploration/go_to_coop",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "7aa7798d2c8918980b8f24f325d8d193bc38a63b91e08287e79323e7e075d087",
+  "initial_state_sha256": "4787380701f9c6d62b2738b43b9a2bcde3a7106984ecdd223cf5926ba7687cd4",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

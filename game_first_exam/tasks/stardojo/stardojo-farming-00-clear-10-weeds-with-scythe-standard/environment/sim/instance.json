@@ -6,12 +6,12 @@
   "env_id": "farming/clear_10_weeds_with_scythe",
   "family": "farming",
   "seed": 0,
-  "initial_state_sha256": "74eadb5e9036cf3bdce9b942fd15487a0a007c1f248151174281ae8fca5344af",
+  "initial_state_sha256": "f450831ad68c2704ed6d45fbc18c9e53294b3cdf7b2d63c230771d887c346adf",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

@@ -6,12 +6,12 @@
   "env_id": "social/talk_to_sebastian",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "9bd8d0e6b895d8fa0cfe6854f9cd3538ca27ca24e6cfc0301b4e57e320a03389",
+  "initial_state_sha256": "53d05eb7275492b9ad05686c20ee760b8b4da9c346fb67c0f279ec2732535fb9",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

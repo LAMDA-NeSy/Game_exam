@@ -6,12 +6,12 @@
   "env_id": "farming/cultivate_and_harvest_1_garlic",
   "family": "farming",
   "seed": 0,
-  "initial_state_sha256": "a0a90cf1f4679897039f3f984da93965b4c93d8a86c2ec9641090bf61a38c37e",
+  "initial_state_sha256": "f7e12f0861694a08675a8d28d223653c5eda9387c0a729d891d35e4ded10df6d",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 200,
   "difficulty": "hard",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

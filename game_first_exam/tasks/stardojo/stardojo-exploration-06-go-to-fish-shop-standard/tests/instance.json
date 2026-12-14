@@ -6,12 +6,12 @@
   "env_id": "exploration/go_to_fish_shop",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "9f69ed7ac265c0bbf0fadeb19f86b77426d3c50373aed96f1c0d5e84c93100d1",
+  "initial_state_sha256": "a2b17ee58019075253b5f36c0e2b6303168571bd90c57d9246d890bd819a57e6",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

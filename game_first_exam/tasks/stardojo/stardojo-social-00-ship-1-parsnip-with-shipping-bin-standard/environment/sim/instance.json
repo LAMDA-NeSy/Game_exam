@@ -6,12 +6,12 @@
   "env_id": "social/ship_1_parsnip_with_shipping_bin",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "5610412db42ad7bae45866e6ad7c14ed6ab9f048b7a03fa95f1495b17d7fb50c",
+  "initial_state_sha256": "9e555e793512af6387aeb50dbbe85b66edbf0b697b09ebf378b4d58ade3f6816",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

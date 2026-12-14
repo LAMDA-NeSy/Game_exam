@@ -6,12 +6,12 @@
   "env_id": "exploration/go_to_bus_stop",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "632249d9df046c1de0806c92403e9a4fa033636be1bc3ace5095dd2103a7c7c9",
+  "initial_state_sha256": "4e85aa259a5f941591314bd98afb209fd49fd953a59d0f793410d9a736588ad1",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

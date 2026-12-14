@@ -6,12 +6,12 @@
   "env_id": "exploration/complete_1_help_wanted_quest",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "082a5c6ded2eec84ad108b7e3004119f49f0fba883fa096a044982c6cdc4611b",
+  "initial_state_sha256": "9efb3d129eb7637910364de1cda922d9b25e236affde955ef5242a10d09a31f9",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 200,
   "difficulty": "hard",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

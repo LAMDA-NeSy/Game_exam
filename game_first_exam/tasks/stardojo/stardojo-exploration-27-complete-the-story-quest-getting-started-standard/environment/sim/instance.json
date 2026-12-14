@@ -6,12 +6,12 @@
   "env_id": "exploration/complete_the_story_quest_\"getting_started\"",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "399b3c1e95322df41f382f36ffbf3f4612507076af061c21e804172613dc429e",
+  "initial_state_sha256": "d1e76131ae757a1d563b5e0ac8da7f9ca468b457b2b073dad50e27bab4a0755c",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 200,
   "difficulty": "hard",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

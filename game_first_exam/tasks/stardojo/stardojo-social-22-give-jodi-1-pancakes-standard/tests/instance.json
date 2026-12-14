@@ -6,12 +6,12 @@
   "env_id": "social/give_jodi_1_pancakes",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "62723e5b83ebd9bd77ada5df99d1cdf4488415a58d897bd2bf50deec29c7e332",
+  "initial_state_sha256": "a25aba88da729dee900ba449a84f81926f65140e0cc3d642f22fef1bb84dc611",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

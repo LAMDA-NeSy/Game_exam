@@ -6,12 +6,12 @@
   "env_id": "farming/till_5_tile_with_hoe",
   "family": "farming",
   "seed": 0,
-  "initial_state_sha256": "81ad2d56f82b943966bc87ca7268e607f4277b28192628a6a44ffc4288f3f45a",
+  "initial_state_sha256": "612707394cc5eed43ca61dc7b82cc6f4f817bf3ff237492537c14393914f12be",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

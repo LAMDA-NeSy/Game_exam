@@ -6,12 +6,12 @@
   "env_id": "social/give_haley_1_coconut",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "f693ae1e318fefd06771980d61a67a780a3b0692b722e9198c596e1ec73a0388",
+  "initial_state_sha256": "30f7aff16f3e4fdbe18242c8437250606b6b4b5c936722d5b73f3c486aa101ac",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

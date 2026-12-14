@@ -6,12 +6,12 @@
   "env_id": "social/earn_100_friendship_with_elliott",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "ff1b7ffd2388c696608f7214d26e12a6446261c8ae3f6830b83aeb084c825560",
+  "initial_state_sha256": "60440840edc5e9d080dbe1efc0c1d1ce915bd8eceb02ecb0b004baa9ed6b97d1",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 50,
   "difficulty": "medium",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

@@ -6,12 +6,12 @@
   "env_id": "combat/kill_5_green_slime_with_rusty_sword",
   "family": "combat",
   "seed": 0,
-  "initial_state_sha256": "18dba63f76c375a3adebffa8a9e965e126e0c311056643a81fdacab2c8796fa3",
+  "initial_state_sha256": "0e11fe66535ac7a1b811d026b692e6023c3a4099ba29d4d50ee2ebaf305f72ee",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 50,
   "difficulty": "medium",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

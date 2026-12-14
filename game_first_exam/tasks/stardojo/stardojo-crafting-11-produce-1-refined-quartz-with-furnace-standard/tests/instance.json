@@ -6,12 +6,12 @@
   "env_id": "crafting/produce_1_refined_quartz_with_furnace",
   "family": "crafting",
   "seed": 0,
-  "initial_state_sha256": "1de85bffad85dae813b9b9d6d0c3206e3347c13146e20a96ad2f97a7ecb4c0bd",
+  "initial_state_sha256": "564f4a80a1983981cfd0261e0d19287fed13870c5c41b5df48e9805a36d2c2d3",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 200,
   "difficulty": "hard",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

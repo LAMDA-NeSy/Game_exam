@@ -6,12 +6,12 @@
   "env_id": "farming/earn_50_friendship_with_1_cat",
   "family": "farming",
   "seed": 0,
-  "initial_state_sha256": "5f0e3f2e38018c8c4bd166ae32eab895f3b0b641a0a422c495227dd54d9d5a39",
+  "initial_state_sha256": "c354a69db4d4a06f3d914b9bcffa1b1eba2aea4e8c437b730b881aa48efc0218",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 200,
   "difficulty": "hard",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

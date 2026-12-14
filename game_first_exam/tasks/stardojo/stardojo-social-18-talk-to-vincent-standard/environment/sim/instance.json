@@ -6,12 +6,12 @@
   "env_id": "social/talk_to_vincent",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "a548b1057d0de435ba3247be5b669cadc59a2e7fcc66e29b52ca49b5980ec024",
+  "initial_state_sha256": "a9c7b28f9eeeabffa3489a14a902f0f7f39b27c2fc3f08d129dc67fb60656dc4",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

@@ -6,12 +6,12 @@
   "env_id": "exploration/go_to_carpenter's_shop",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "7168e61c6d9f49ef83feff3a8172e999a4f1e6e0641314cd4406dcc758b5f1dc",
+  "initial_state_sha256": "6cf5f64fc5149f6bfabeb79456fe72a70bc630bec6fa9842b52613bd30e2b3ca",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

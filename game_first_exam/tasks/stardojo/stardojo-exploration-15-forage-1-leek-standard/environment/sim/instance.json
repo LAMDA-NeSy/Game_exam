@@ -6,12 +6,12 @@
   "env_id": "exploration/forage_1_leek",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "8e7c10cf7c683f807e24e5120820b313051f971e4f427d891948b6b29a72b8c0",
+  "initial_state_sha256": "ee14453c9b37094236279d799c325bd43ce6d19d16e62cde4e8e7c3d5537f520",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 50,
   "difficulty": "medium",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

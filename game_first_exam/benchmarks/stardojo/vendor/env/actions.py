@@ -323,7 +323,7 @@ class ActionProxy:
         return ret_str
 
     def unattach_item(self) -> None:
-        message = "unattach"
+        message = "detach"
         self._post_message(message)
 
     def enter_load_menu(self) -> None:

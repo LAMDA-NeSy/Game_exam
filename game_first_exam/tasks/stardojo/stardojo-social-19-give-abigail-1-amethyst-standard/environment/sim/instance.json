@@ -6,12 +6,12 @@
   "env_id": "social/give_abigail_1_amethyst",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "c9912b3063e233404d5a031d2e0b2683889d63ad71bd55fe4c49877b297cb921",
+  "initial_state_sha256": "bb6f1c1a93837ea4397dbe7aa905713ac66f64dc62a31e971a53aca6435f3d27",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

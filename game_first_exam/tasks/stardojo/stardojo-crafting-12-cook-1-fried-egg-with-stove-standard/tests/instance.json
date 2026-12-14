@@ -6,12 +6,12 @@
   "env_id": "crafting/cook_1_fried_egg_with_stove",
   "family": "crafting",
   "seed": 0,
-  "initial_state_sha256": "060f90c47f686b42e066f805773f9988797eeaf1e67679d53bfed34fda5b0f3d",
+  "initial_state_sha256": "ea839e5cbdd063a93cfcd6fecb09c0c18af2f14ed708f8d4a9d7a5cfb403562d",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

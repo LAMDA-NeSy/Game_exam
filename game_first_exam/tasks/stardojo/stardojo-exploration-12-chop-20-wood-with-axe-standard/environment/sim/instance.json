@@ -6,12 +6,12 @@
   "env_id": "exploration/chop_20_wood_with_axe",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "0f355a4cf6ef1880412b57e1a0b159799e3c1aaaa0b228ef736cf1d760a19507",
+  "initial_state_sha256": "5d4d3e325eefbb803d305d4704ac310d9cd19b9aadf68b29258050e8bc583a98",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 50,
   "difficulty": "medium",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

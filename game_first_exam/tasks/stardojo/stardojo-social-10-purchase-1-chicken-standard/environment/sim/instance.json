@@ -6,12 +6,12 @@
   "env_id": "social/purchase_1_chicken",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "90186e20228fface942914323a6d1b4e956ab0852614129f80e2b54ead34be1f",
+  "initial_state_sha256": "0ac21cbfcdcb7f564aa5b7dbba192e2c5f7a601712a4a6d4538eae040d72d335",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

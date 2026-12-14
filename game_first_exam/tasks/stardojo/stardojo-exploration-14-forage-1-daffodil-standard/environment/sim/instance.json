@@ -6,12 +6,12 @@
   "env_id": "exploration/forage_1_daffodil",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "8deb5690951a6c5f8a45d9683a83e3e01b7186a0444a0614ff16be89fa800167",
+  "initial_state_sha256": "df402b9ada52afb3952f05b5282bca56aca93c093fbc9efe8b4a15d106160359",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 50,
   "difficulty": "medium",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

@@ -6,12 +6,12 @@
   "env_id": "combat/kill_10_bug_with_rusty_sword",
   "family": "combat",
   "seed": 0,
-  "initial_state_sha256": "94f434c77a5587184ac977b315e4dadc479c4ebadaa6f941fcef7588fdb47e9d",
+  "initial_state_sha256": "7cd2ce2ddcf28b7ddfb265f0ff2619037c6279f6e46f9410ec4b90301834af16",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 200,
   "difficulty": "hard",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

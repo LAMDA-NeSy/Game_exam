@@ -6,12 +6,12 @@
   "env_id": "exploration/dig_1_cave_carrot_with_hoe",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "ab645d27a35c12093e60c5788b587b75944755b409114aa7cc0eb6be53ab4a35",
+  "initial_state_sha256": "d031fdca8119c0f7e4201954982c6d28144e8f3828ce7ec1f13d0f25b11988fa",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

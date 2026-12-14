@@ -11,7 +11,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/stardojo-social-22-give-jodi-1-pancakes-standard"
-description = "Give Jodi 1 Pancakes."
+description = "Give Jodi 1 serving of Pancakes."
 keywords = ["game", "stardojo", "stardew-valley", "standard-mode"]
 
 [metadata]

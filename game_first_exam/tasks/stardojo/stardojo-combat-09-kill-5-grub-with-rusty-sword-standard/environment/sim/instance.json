@@ -6,12 +6,12 @@
   "env_id": "combat/kill_5_grub_with_rusty_sword",
   "family": "combat",
   "seed": 0,
-  "initial_state_sha256": "c43e4f3dc47c07d4e335097fd290bff085c7006dfb28946effd3dbf17e6be67e",
+  "initial_state_sha256": "dd525667b40a41845c45e7285b92a00801983c88222c531bd9376048e103786e",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 50,
   "difficulty": "medium",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

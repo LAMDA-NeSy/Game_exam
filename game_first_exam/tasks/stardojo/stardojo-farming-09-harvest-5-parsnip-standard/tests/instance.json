@@ -6,12 +6,12 @@
   "env_id": "farming/harvest_5_parsnip",
   "family": "farming",
   "seed": 0,
-  "initial_state_sha256": "af909bf07fcf45b9d1571fc2863fa866c471fa39ad64f5ec6bc20d100696369b",
+  "initial_state_sha256": "47938940626fb5fd3387044fcf88d3e3a230a5b1a7ca171e25688a2a3b9cfb39",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

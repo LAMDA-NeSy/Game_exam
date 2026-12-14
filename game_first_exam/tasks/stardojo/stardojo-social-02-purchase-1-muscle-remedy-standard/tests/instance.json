@@ -6,12 +6,12 @@
   "env_id": "social/purchase_1_muscle_remedy",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "84ac462b852c3a794e7af81be416de6452e044e2f138f0c9881421c79db98b4c",
+  "initial_state_sha256": "825689777e6072ace4082a9370254760960e7f24a1de920dbacf2dd15fcddeef",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 50,
   "difficulty": "medium",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

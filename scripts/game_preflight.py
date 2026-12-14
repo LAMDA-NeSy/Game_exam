@@ -73,8 +73,13 @@ def validate_task(row, task_path=None):
             paths['environment/Dockerfile']['/app/realtime_client.py'] = modes_root / 'realtime_client.py'
             paths['environment/sim/Dockerfile']['/srv/realtime_server.py'] = modes_root / 'realtime_server.py'
             paths['environment/sim/Dockerfile']['/srv/mode_config.py'] = modes_root / 'mode_config.py'
+    manual = row["benchmark"] == "stardojo" and instance["observation_profile"] == "local-rgb-v3"
+    if manual:
+        paths["environment/Dockerfile"]["/app/game_manual.md"] = ROOT / "game_first_exam/benchmarks/stardojo/game_manual.md"
     for file, expected in paths.items():
         copied, errors = files_image.copied_from(task / file)
+        if manual and file == "environment/Dockerfile" and copied.keys() != expected.keys():
+            raise ValueError(f"{task.name}: StarDojo agent requires only the public client, connection and manual")
         if errors or any(copied.get(target) != source for target, source in expected.items()):
             raise ValueError(f'{task.name}: missing/stale public service binding in {file}: {errors}')
     collectors = config['verifier']['collect']
@@ -85,7 +90,7 @@ def validate_task(row, task_path=None):
         raise ValueError(f'{task.name}: invalid collection order for {mode}')
     if config['verifier']['environment_mode'] != 'separate' or config['verifier']['network_mode'] != 'no-network':
         raise ValueError(f'{task.name}: verifier isolation is required')
-    if row["benchmark"] == "stardojo" and instance["observation_profile"] == "local-rgb-v2":
+    if row["benchmark"] == "stardojo" and instance["observation_profile"] in {"local-rgb-v2", "local-rgb-v3"}:
         for phase in ("agent", "environment"):
             policy = config[phase]
             hosts = set(policy.get("allowed_hosts", ()))

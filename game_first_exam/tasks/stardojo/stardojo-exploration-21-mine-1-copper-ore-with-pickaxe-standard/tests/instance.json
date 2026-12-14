@@ -6,12 +6,12 @@
   "env_id": "exploration/mine_1_copper_ore_with_pickaxe",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "27147510890c79229ff73c5694470f902078f0b2f61b0869446bc3309102a76c",
+  "initial_state_sha256": "38508640e5f30b2d518bc52385db2a6389b5a1100bf38c1c702ac2e9871725c7",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

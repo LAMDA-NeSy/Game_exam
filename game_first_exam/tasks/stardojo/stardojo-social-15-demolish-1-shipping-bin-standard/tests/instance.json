@@ -6,12 +6,12 @@
   "env_id": "social/demolish_1_shipping_bin",
   "family": "social",
   "seed": 0,
-  "initial_state_sha256": "54b85fd68b2a6de5819c40302ae6ab526a778dede5ea8f9a3df69a2d9d863b5e",
+  "initial_state_sha256": "4535ec20d39118a568c64f67b83edde60d42c1f0ce4c4cd58771bbea01262133",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 50,
   "difficulty": "medium",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

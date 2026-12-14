@@ -876,35 +876,28 @@ namespace ActionSpace.actions
         public static void attach(StardewValley.Object attachItem, Mod mod)
         {
             var player = Game1.player;
-            var item = player.CurrentItem;
-            if (item is StardewValley.Tool tool)
-            {
-                tool.attach(attachItem);
-                mod.Monitor.Log($"{attachItem.Name} attached to {item.Name}");
-                player.removeItemFromInventory(attachItem);
-            }
-            else
-            {
-                mod.Monitor.Log($"item is not Tool");
-            }
+            if (Game1.activeClickableMenu != null || player.CurrentItem is not Tool tool
+                || !tool.canThisBeAttached(attachItem))
+                return;
+
+            // Swapping attachments may return the old item or an unmerged stack.
+            var returned = tool.attach(attachItem);
+            player.removeItemFromInventory(attachItem);
+            if (returned != null)
+                player.addItemToInventory(returned);
         }
 
-        // detach item
         public static void detach(Mod mod)
         {
             var player = Game1.player;
-            var item = player.CurrentItem;
-            if (item is StardewValley.Tool tool)
-            {
-                var attachItem = tool.attachments[0];
-                tool.attach(null);
-                mod.Monitor.Log($"{item.Name} detached");
-                player.addItemToInventory(attachItem);
-            }
-            else
-            {
-                mod.Monitor.Log($"item is not Tool");
-            }
+            // Reserve space before changing the tool. Let the tool choose the slot.
+            if (Game1.activeClickableMenu != null || player.CurrentItem is not Tool tool
+                || !tool.canThisBeAttached(null) || player.freeSpotsInInventory() == 0)
+                return;
+
+            var returned = tool.attach(null);
+            if (returned != null)
+                player.addItemToInventory(returned);
         }
 
         public static void eat_food(Mod mod)
@@ -2931,6 +2924,9 @@ namespace ActionSpace.actions
         private static CurrentMenuData? GetCurrentMenuData()
         {
             var menu = Game1.activeClickableMenu;
+            if (menu is GameMenu gameMenu && gameMenu.currentTab == GameMenu.mapTab)
+                return new CurrentMenuData { type = "Map" };
+
             List<SaleItemInfo> shopMenuData = new List<SaleItemInfo>();
             if (menu is ShopMenu shopMenu)
             {

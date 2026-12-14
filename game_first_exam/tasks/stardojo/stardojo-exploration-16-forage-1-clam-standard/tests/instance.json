@@ -6,12 +6,12 @@
   "env_id": "exploration/forage_1_clam",
   "family": "exploration",
   "seed": 0,
-  "initial_state_sha256": "3e52e331551a7b1ebdbc42b268251afa66d8136f68a24c824f7ee522963866e1",
+  "initial_state_sha256": "c0718fdfb419245168d4b7fd9a43e546698ea86fbf185040ac933633c8ef31af",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 30,
   "difficulty": "easy",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",

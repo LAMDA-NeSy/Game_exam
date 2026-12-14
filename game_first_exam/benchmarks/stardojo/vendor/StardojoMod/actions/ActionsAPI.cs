@@ -399,11 +399,8 @@ namespace ActionSpace.actions
 
         public static void open_map(Mod mod)
         {
-            Game1.activeClickableMenu = new GameMenu();
-            if (Game1.activeClickableMenu is GameMenu newMenu)
-            {
-                newMenu.currentTab = 3;
-            }
+            if (Game1.activeClickableMenu is null && !Game1.eventUp)
+                Game1.activeClickableMenu = new GameMenu(GameMenu.mapTab);
         }
 
         public static async Task<bool> navigate(string name, Mod mod)

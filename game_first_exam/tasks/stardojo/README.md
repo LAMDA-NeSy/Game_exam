@@ -18,7 +18,7 @@ Each task's [suite entry](../../../configs/game_suites/stardojo-lite.toml) point
 
 The simple average across the 100 tasks is the pass rate. GameRecords also reports the framework's complete family macro score, the unweighted mean of the success rates for combat (12 tasks), crafting (14), exploration (28), farming (21) and social (25). A complete suite score requires a valid result for every task.
 
-The agent has one episode with no reset. Each accepted public command uses one action even if the game does not change. Reading an observation or the spec is free of action cost. The game pauses between commands. Harbor waits for the simulator to start before the agent runs. The 900-second agent limit includes planning, tool execution and any waiting during that session. The simulator exposes a separate countdown from the first observation or accepted action. Its `time_left_s` can therefore differ from the agent deadline.
+The agent has one episode with no reset. Each accepted public command uses one action even if the game does not change. Reading an observation or the spec is free of action cost. The game pauses between commands. Harbor waits for the simulator to start before the agent runs. The simulator allows up to 180 seconds for the SMAPI title screen on cold starts. Its readiness check also covers loading the save and preparing the task. The 900-second agent limit includes planning, tool execution and any waiting during that session. The simulator exposes a separate countdown from the first observation or accepted action. Its `time_left_s` can therefore differ from the agent deadline.
 
 ## Prepare licensed assets
 
@@ -44,7 +44,13 @@ Both the agent container baseline and the agent phase use the repository's [egre
 
 The reference traces and frozen starts are public repository material for reproduction. Keep them out of the agent's image, mounts and prompt. The allowlist reduces direct retrieval during play. A fixed public suite can still be familiar from pretraining or prior runs.
 
-The public observation profile changed to `local-rgb-v2` in suite 1.4.0. Earlier results keep their recorded profile and egress.
+## Version and player documentation
+
+Suite **1.5.0** uses `local-rgb-v3` and StarDojoMod **1.0.1**. Rebuild the licensed runtime in a new directory before running this version. A mismatched mod manifest stops startup. Keep results separate from 1.4.0 (`local-rgb-v2`) and earlier runs. The player documentation and menu behavior changed. The task catalog, time and step budgets, and native scoring rules are unchanged.
+
+Each instruction gives the goal, a gameplay caution, a read-only client example and a search term for the [shared player manual](../../benchmarks/stardojo/game_manual.md). The agent image copies only the public client, its connection helper and the manual at `/app/game_manual.md` (mode `0444`). The static manual explains controls and visible feedback. It contains no per-episode setup, hidden progress, NPC locations, reference moves or click coordinates.
+
+Opening the map reports `current_menu.type = "Map"`. Movement while it is open consumes one step without walking. Close it with `exit_menu`. With a compatible tool selected, `attach_item SLOT` can return a previous attachment and `unattach_item` returns the removed item to the inventory. Leave an empty slot for removal. Incompatible items and a full pack on removal leave the inventory unchanged.
 
 ## Agent interface and evidence
 

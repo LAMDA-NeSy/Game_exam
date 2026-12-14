@@ -6,12 +6,12 @@
   "env_id": "farming/harvest_3_milk_with_milk_pail",
   "family": "farming",
   "seed": 0,
-  "initial_state_sha256": "14dc3a3c5e3c97904a07f8f251289fbf2b1396bfc9587002325876288b5d7a16",
+  "initial_state_sha256": "2ba6fe841c8e96c897161184c05203fd7b57f256647bf2b5b618938c2c387aa4",
   "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
   "engine_versions": {
     "stardew-valley": "1.6.15.24356",
     "smapi": "4.5.2",
-    "stardojomod": "1.0.0"
+    "stardojomod": "1.0.1"
   },
   "max_steps": 200,
   "difficulty": "hard",
@@ -21,7 +21,7 @@
     "timing": "action-stepped",
     "native_truncation": false
   },
-  "observation_profile": "local-rgb-v2",
+  "observation_profile": "local-rgb-v3",
   "metric_spec": {
     "primary": "success",
     "reducer": "family_macro",
