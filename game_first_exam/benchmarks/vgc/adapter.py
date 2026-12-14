@@ -42,8 +42,11 @@ def _make_opponent(policy, *, battle_format, team, server_configuration):
         return MaxBasePowerPlayer(**common)
     if policy == "simple_heuristics":
         return SimpleHeuristicsPlayer(**common)
-    if policy == "bc":
+    if policy in ("bc", "sp", "bcsp", "sp16", "bcsp16"):
         # Vendored vgc-bench policy code + checkpoint (see vgc_bench/ and models/).
+        # bc = behavior cloning; sp = pure self-play; bcsp = self-play initialized
+        # with the BC checkpoint; sp16/bcsp16 = the 16-team variants. Each loads
+        # its own PPO checkpoint from models/.
         sys.path.insert(0, _BENCH_DIR)
         import torch
         from stable_baselines3 import PPO
@@ -56,7 +59,10 @@ def _make_opponent(policy, *, battle_format, team, server_configuration):
             open_timeout=None,
             deterministic=True,
         )
-        checkpoint = os.path.join(_BENCH_DIR, "models", "bc_100.zip")
+        checkpoint = os.path.join(_BENCH_DIR, "models", {
+            "bc": "bc_100.zip", "sp": "sp2.zip", "bcsp": "bcsp2.zip",
+            "sp16": "sp16.zip", "bcsp16": "bcsp16.zip",
+        }[policy])
         opponent.policy = PPO.load(checkpoint, device=torch.device("cpu")).policy
         return opponent
     if policy == "llm":
@@ -91,21 +97,39 @@ class Adapter:
             "ws://127.0.0.1:7200/showdown/websocket",
             "https://play.pokemonshowdown.com/action.php?",
         )
+        # Team source: the fixed instance teams, or (heldout) the 72 out-of-
+        # distribution teams drawn from the vendored vgc-bench pool by the seed.
+        if instance.get("team_source") == "heldout":
+            import random
+            random.seed(instance["seed"])
+            from vgc_bench.src.teams import RandomTeamBuilder
+            self._agent_team = RandomTeamBuilder(
+                instance["seed"], instance["num_heldout_teams"], instance["heldout_reg"],
+                take_from_end=True,
+            )
+            self._opp_team = RandomTeamBuilder(
+                instance["seed"], instance["num_heldout_teams"], instance["heldout_reg"],
+                take_from_end=True,
+            )
+        else:
+            self._agent_team = instance["team1"]
+            self._opp_team = instance["team2"]
+
         env = DoublesEnv(
             server_configuration=server,
             battle_format=instance["battle_format"],
             accept_open_team_sheet=True,
-            team=instance["team1"],
+            team=self._agent_team,
             choose_on_teampreview=False,  # random auto team-preview; the agent only decides battle turns
             strict=False,  # an incompatible joint order falls back to a random legal order instead of faulting the episode
             open_timeout=None,          # the Showdown server warms up asynchronously; do not time out the websocket open
-            challenge_timeout=180.0,    # generous battle-setup window for the first connection
+            challenge_timeout=600.0,    # generous battle-setup window: parallel sims contend for the loopback Showdown
             save_replays="/data/replays",  # poke-env writes a self-contained HTML replay when the battle ends
         )
         opponent = _make_opponent(
             instance["opponent_policy"],
             battle_format=instance["battle_format"],
-            team=instance["team2"],
+            team=self._opp_team,
             server_configuration=server,
         )
         # poke-env's SingleAgentWrapper reads the PettingZoo-style dict that
@@ -124,26 +148,48 @@ class Adapter:
         self.return_ = 0.0
         self.steps = 0
         self.ended = False
+        # Multi-game episodes (write once, play many): the same agent code plays
+        # `games_per_episode` battles; each finished battle is auto-reset and the
+        # episode ends only after the last one. The win metric becomes the win rate.
+        self._games_per_episode = instance.get("games_per_episode", 1)
+        self._game = 1
+        self._wins = 0
         # Deterministic frozen identity: the two team texts (which fully specify
         # species, items, abilities, moves, EVs, natures and tera types) plus the
         # frozen opponent policy and seed. The engine-parsed battle state is excluded:
         # HP, status, item-reveal and team-preview selection are async and not
-        # reproducible from Python.
-        self._fingerprint = state_hash({
-            "team1": self.instance["team1"],
-            "team2": self.instance["team2"],
-            "opponent_policy": self.instance["opponent_policy"],
-            "seed": self.instance["seed"],
-        })
+        # reproducible from Python. For the heldout team source the pool digest
+        # replaces the two team texts (the per-game team is drawn by the seed).
+        if instance.get("team_source") == "heldout":
+            self._fingerprint = state_hash({
+                "team_source": "heldout",
+                "team_pool_sha256": instance["team_pool_sha256"],
+                "heldout_reg": instance["heldout_reg"],
+                "num_heldout_teams": instance["num_heldout_teams"],
+                "opponent_policy": instance["opponent_policy"],
+                "seed": instance["seed"],
+                "games_per_episode": self._games_per_episode,
+            })
+        else:
+            self._fingerprint = state_hash({
+                "team1": self.instance["team1"],
+                "team2": self.instance["team2"],
+                "opponent_policy": self.instance["opponent_policy"],
+                "seed": self.instance["seed"],
+                "games_per_episode": self._games_per_episode,
+            })
         self._wait_for_battle()
 
     def _wait_for_battle(self, timeout: float = 60.0):
         # The random team preview (choose_on_teampreview=False) resolves on the
-        # poke-env loop asynchronously; block until the battle is past it so the
-        # first observation shows active Pokemon and legal actions.
+        # poke-env loop asynchronously; block until the battle is past the team
+        # preview AND the first turn has started (active Pokemon on the field),
+        # otherwise the agent's first move hits a half-constructed battle.
         import time
         deadline = time.time() + timeout
-        while time.time() < deadline and self.battle.teampreview:
+        while time.time() < deadline and (
+            self.battle.teampreview or self.battle.active_pokemon is None
+        ):
             time.sleep(0.2)
 
     def spec(self):
@@ -195,22 +241,35 @@ class Adapter:
         self.steps += 1
         reward = float(reward) if reward is not None else 0.0
         self.return_ += reward
+        if terminated:
+            self._wins += int(bool(self.battle.won))
+            if self._game < self._games_per_episode:
+                # The same agent code plays the next battle: auto-reset the native
+                # game and continue the episode; only the last battle ends it.
+                self._game += 1
+                self.obs, self.info = self.env.reset(seed=self.instance["seed"] + self._game)
+                self.battle = self.env.env.battle1
+                self._wait_for_battle()
+                return Transition(reward, False, False)
         self.ended = bool(terminated or truncated)
         return Transition(reward, bool(terminated), bool(truncated))
 
     def success(self):
-        return bool(self.battle.won)
+        rate = self._wins / self._games_per_episode
+        return bool(rate >= 0.5)
 
     def metrics(self):
         # Called from finalize(), before Harbor collects artifacts, so the replay
         # log is captured even though close() runs after the SIGTERM collection.
         self._write_replay_log()
-        win = int(self.success())
+        rate = self._wins / self._games_per_episode
         return {
-            "win": win,
-            "completion_score": 100 * win,
+            "win": rate,
+            "completion_score": 100 * rate,
             "native_return": self.return_,
             "native_steps": self.steps,
+            "wins": self._wins,
+            "games_played": self._games_per_episode,
         }
 
     def fingerprint(self):

@@ -18,9 +18,16 @@ FIELDS = {
     'engine_versions',
     'engine_commit',
     'battle_format',
+    'team_source',
+    'team_pool_sha256',
+    'heldout_reg',
+    'num_heldout_teams',
+    'games_per_episode',
 }
 
-METRICS = {'win', 'completion_score', 'native_return', 'native_steps'}
+TEAM_SOURCES = {'fixed', 'heldout'}
+
+METRICS = {'win', 'completion_score', 'native_return', 'native_steps', 'wins', 'games_played'}
 
 # One observation profile for now: the native 12-chunk vector, JSON-serialized.
 PROFILES = {'native-vector-v1'}
@@ -28,7 +35,7 @@ PROFILES = {'native-vector-v1'}
 REDUCERS = {('family_macro', '1.0.0')}
 
 REGS = {'ma', 'mb'}
-OPPONENTS = {'random', 'max_base_power', 'simple_heuristics', 'bc', 'llm'}
+OPPONENTS = {'random', 'max_base_power', 'simple_heuristics', 'bc', 'llm', 'sp', 'bcsp', 'sp16', 'bcsp16'}
 FORMATS = {
     'ma': 'gen9championsvgc2026regma',
     'mb': 'gen9championsvgc2026regmb',
@@ -49,11 +56,20 @@ def validate(value):
         raise ValueError('battle_format disagrees with regulation')
     if value['opponent_policy'] not in OPPONENTS:
         raise ValueError('unsupported opponent policy')
-    for key in ('team1', 'team2'):
-        if not isinstance(value[key], str) or not value[key].strip():
-            raise ValueError(f'{key} must be a nonempty Showdown team string')
-    if value['team1'].strip() == value['team2'].strip():
-        raise ValueError('mirror matchup is not a distinct frozen instance')
+    if value['team_source'] not in TEAM_SOURCES:
+        raise ValueError('unsupported team source')
+    if value['team_source'] == 'heldout':
+        if value['team_pool_sha256'] is None or value['heldout_reg'] is None \
+                or value['num_heldout_teams'] is None:
+            raise ValueError('heldout mode requires team_pool_sha256/heldout_reg/num_heldout_teams')
+    else:
+        for key in ('team1', 'team2'):
+            if not isinstance(value[key], str) or not value[key].strip():
+                raise ValueError(f'{key} must be a nonempty Showdown team string')
+        if value['team1'].strip() == value['team2'].strip():
+            raise ValueError('mirror matchup is not a distinct frozen instance')
+    if type(value['games_per_episode']) is not int or value['games_per_episode'] < 1:
+        raise ValueError('games_per_episode must be a positive integer')
     validate_engine_versions(value['engine_versions'], ENGINE_VERSIONS)
     if value['engine_commit'] != ENGINE_COMMIT:
         raise ValueError('unsupported poke-env fork commit')

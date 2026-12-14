@@ -29,5 +29,10 @@
     "poke-env": "0.15.0"
   },
   "engine_commit": "379a04628e42b2a2c94790c0788204b652f7ae1b",
-  "battle_format": "gen9championsvgc2026regma"
+  "battle_format": "gen9championsvgc2026regma",
+  "team_source": "fixed",
+  "team_pool_sha256": null,
+  "heldout_reg": null,
+  "num_heldout_teams": null,
+  "games_per_episode": 1
 }
