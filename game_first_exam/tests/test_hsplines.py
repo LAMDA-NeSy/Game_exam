@@ -96,6 +96,23 @@ class CityTests(unittest.TestCase):
             templates.append(text.replace(family, "FAMILY").replace(months, "MONTHS").replace(commands, "STEPS"))
         self.assertEqual(*templates)
 
+    def test_placement_and_power_feedback(self):
+        for family in ("starter", "waterfront"):
+            with self.subTest(family=family):
+                game = self.game(family)
+                city = game.observe()["observation"]
+                x, y = buildable(city, "residential", limit=3)[0]
+                placed = submit(game, f"place residential {x} {y} brp")["observation"]
+                feedback = placed["feedback"]
+                self.assertTrue(feedback["success"])
+                power = next(a for a in feedback["auto_actions"] if a["type"] == "power_line")
+                self.assertTrue(power["failed"])
+                self.assertEqual(power["reason"], "no_powered_tile_reachable")
+                self.assertEqual(placed["stats"]["funds"], city["stats"]["funds"] - feedback["cost"])
+                self.assertEqual(placed["months_remaining"], city["months_remaining"])
+                census = submit(game, "advance 1")["observation"]["stats"]["census"]
+                self.assertEqual((census["poweredZoneCount"], census["unpoweredZoneCount"]), (0, 1))
+
     def test_native_reference(self):
         # Direct HeadlessGame.fromSeed + 20 individual placements + annual tick(12).
         # Each checkpoint includes sha256(JSON.stringify(getMap().tiles))[:12].
@@ -124,6 +141,9 @@ class CityTests(unittest.TestCase):
                     obs = submit(game, action)["observation"]
                     hashes.append(public_digest(obs))
                     stats = obs["stats"]
+                    c = stats["census"]
+                    self.assertEqual(stats["population"], 20 * (c["resPop"] + 8 * (c["comPop"] + c["indPop"])))
+                    self.assertEqual(stats["isPowered"], c["poweredZoneCount"] > 0)
                     self.assertEqual(game.reward, stats["population"])
                     self.assertEqual(game.terminated, obs["months_remaining"] == 0)
                     month = stats["cityTime"] // 4

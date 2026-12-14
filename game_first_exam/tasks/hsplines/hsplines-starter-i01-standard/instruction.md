@@ -1,17 +1,21 @@
 # Hallucinating Splines — starter
 
-Manage one city for 12 simulated months. Finish with the largest population and highest city score you can.
+Manage one city for 12 simulated months. Maximize both final population and city score.
 
 ## Rules
 
-- You start with 20000 funds, 256 commands and no resets. Write and run Python in /app. A program can issue multiple commands. Running another program continues the same city. Your program receives the observations. Print or inspect the fields you need. No file submission is required.
-- Only advance moves the calendar. Construction and finance take effect without advancing time. Zones can develop as time passes. Consider electricity, transport access, demand and maintenance.
-- Each advance ending with zero funds adds the actual months advanced to zero_funds_months. A positive balance at the end of an advance resets this counter. At 12 or more the city goes bankrupt, even on the final turn.
+- You have 20,000 funds and 256 commands. Run Python in `/app`. Scripts share one city and may issue multiple commands. Print observations as needed. No resets or file submission.
+- **Growth.** Zoning reserves land for housing (residential) or jobs (commercial and industrial). Only `advance` moves time. Zones grow or decline with demand, power, road access and local conditions.
+- **Connections.** Roads at zone edges allow travel between zones. Coal and nuclear plants supply power through conductive tiles such as wires. Ordinary roads do not conduct power. Road–wire crossings support both networks. Diagonal contact alone connects neither.
+- **Finance.** Construction costs and policy changes apply immediately. Taxes and maintenance settle every 12 months. Higher taxes can raise revenue but slow growth. Lower funding can weaken services.
+- **Bankruptcy.** Each `advance` ending at zero funds adds the actual months advanced to `zero_funds_months`. A positive ending balance resets it. At 12 or more, bankruptcy ends play even on the final turn.
 
 ## Scoring
 
-- Finish all simulated months without bankruptcy to earn a completion reward of 1 and qualify for both rankings. There is no population threshold. Bankruptcy or ending early for any reason gives 0 completion reward. This includes running out of commands or wall time before reaching the horizon.
-- Completed cities are ranked separately by final population and final city score, highest first. Ties share a rank. Read these values from city["stats"]["population"] and city["stats"]["score"]. City score ranges from 0 to 1000. Advancing through the full horizon without building gives 0 people and 500 points.
+Finish all months without bankruptcy, even on your last command, to earn **1**. Bankruptcy or stopping early (including time or command limits) earns **0**. Finishers rank separately on each metric, highest first, ties shared. An empty city can finish with 0 people and 500 points.
+
+- **Population** = `20 * (resPop + 8 * (comPop + indPop))` from `city["stats"]["census"]`.
+- **City score (0–1000)** blends the previous score with a new assessment of growth, power, services, taxes, crime, pollution, housing costs, traffic, unemployment and fires. See `city["stats"]["evaluation"]["problems"]` for reported issues.
 
 ## Client (`/app/game_client.py`)
 
@@ -20,35 +24,39 @@ from game_client import GameClient
 from city_tools import tiles, buildable
 
 game = GameClient()
-state = game.observe()  # Current city and step number
+grammar = game.spec()["action_schema"]
+state = game.observe()
 city = state["observation"]
-print(city["stats"], city["months_remaining"])
-print(city["history"]["residential"][:3])  # Three most recent slots, newest first
-grid = tiles(city)  # Row-major tuple of tile IDs
-print(buildable(city, "park", limit=3))  # Sample (x, y) anchors
+stats = city["stats"]
+print(stats, city["months_remaining"])
+grid = tiles(city)
+sites = buildable(city, "residential", limit=3)
+print(sites, city["history"]["residential"][:3])
 
-# Example of one command. Replace it with your chosen action.
-if not state["done"]:
-    state = game.step("tax 7", expected_step=state["step"])
-    city = state["observation"]  # Refresh after every command
-    print(city["stats"]["budget"], state["steps_remaining"])
+# Example only. Placing a zone spends a command and may cost funds.
+# if sites and not state["done"]:
+#     x, y = sites[0]
+#     state = game.step(f"place residential {x} {y} brp", expected_step=state["step"])
+#     city = state["observation"]
+#     print(city["feedback"], state["steps_remaining"])
 ~~~
 
-Both observe() and step() return step, done, steps_remaining, time_left_s and observation. Stop when done is true. Each accepted command costs one step, even if construction fails. A malformed command or stale step raises ValueError without executing the command. After a rejection or an uncertain response, call observe() to check the step and current city before acting again. Read-only calls consume wall time but no steps. game.status() returns only step and done. game.spec() includes the exact command grammar.
+`observe()` and `step()` return `step`, `done`, `steps_remaining`, `time_left_s` and `observation`. Stop on `done`. `game.status()` returns only `step` and `done`. Reads cost only wall time. Accepted commands cost one step even if construction fails. Invalid syntax or a stale step raises `ValueError` without acting. After rejection or a lost response, call `observe()` before retrying.
 
 ### Observations
 
-- city["stats"] includes population, score, funds, year, month (0–11), demand (residential, commercial and industrial), census, evaluation and budget. For citywide power coverage, read poweredZoneCount and unpoweredZoneCount from city["stats"]["census"].
-- city also includes months_remaining, zero_funds_months, history, feedback, width, height and map. The map is a base64 string of little-endian unsigned 16-bit tile IDs. Use tiles(city)[y * 120 + x]. The top left is (0, 0), x increases right to 119 and y increases down to 99.
-- city["history"] is a dictionary. Each of residential, commercial, industrial, crime, pollution and money holds 120 census samples, newest first, with unused slots set to zero. The engine adds one sample every 10 simulated months. Use stats for current population, funds and score.
-- Common tile IDs include clear ground 0, water and edges 2–20, trees 21–39, park woods 40–43, rubble 44–47, roads 64–207, power lines 208–222, rail 224–238, housing 240–404, hospitals and churches 405–422, commerce 423–611 and industry 612–692. Crossings and animations can have distinct IDs.
-- For buildings, (x, y) is one tile right and one tile down from the footprint's upper left. For single tiles it is the tile itself. buildable(city, tool, limit=200) samples in-bounds anchors whose entire footprint contains ground or trees. Pass limit=None for all such anchors. This terrain check does not guarantee success or account for funds.
+- `stats` gives `population`, `score`, `funds`, `year` and `month` (0–11). In `stats["demand"]`, positive values favor development and negative values signal oversupply. Zero still allows placement. At high census counts, missing a stadium, airport or port can cap residential, commercial or industrial demand respectively.
+- After advancing, check `poweredZoneCount` and `unpoweredZoneCount` in `stats["census"]`. `stats["isPowered"]` means at least one zone has power.
+- `city["history"]` holds 120 samples per series, newest first, every 10 months, zero-padded. Keys are `residential` (`resPop // 8`), `commercial`, `industrial`, `crime`, `pollution` and `money` (scaled cash flow, not balance).
+- `tiles(city)` decodes `city["map"]` (base64, little-endian uint16). Index `grid[y * 120 + x]` from the top left, x rightward 0–119, y downward 0–99.
+- Common tile IDs include ground 0, water/edges 2–20, trees 21–39, park woods 40–43, rubble 44–47, roads 64–207, wires 208–222, rail 224–238, housing 240–404, hospitals/churches 405–422, commerce 423–611, industry 612–692, coal 745–760, nuclear 811–826. Crossings and animations can differ.
+- Multi-tile footprints start at `(x-1, y-1)`. Single tiles use `(x, y)`. `buildable(city, tool, limit=200)` samples sites on ground or trees (`limit=None` for all). Sites can overlap. Terrain alone does not guarantee placement.
 
 ### Actions and feedback
 
-Use lowercase words, single spaces and decimal integers without leading zeros. Brackets mark optional arguments. Read the latest city["feedback"] and stats after each command.
+Use lowercase, single spaces and integers without leading zeros. Brackets denote optional arguments. Check `city["feedback"]` and updated stats after each command.
 
-| Tool | Footprint | Base cost on clear land |
+| Tool | Size | Clear-land cost |
 |---|---|---:|
 | residential, commercial, industrial | 3×3 | 100 |
 | fire, police | 3×3 | 500 |
@@ -58,13 +66,13 @@ Use lowercase words, single spaces and decimal integers without leading zeros. B
 | wire | 1×1 | 5 |
 | road, park | 1×1 | 10 |
 | rail | 1×1 | 20 |
-| bulldozer | target tile or building | varies |
+| bulldozer | tile or building | varies |
 
-- place TOOL X Y [FLAGS] returns success, cost and sometimes reason. Optionally append any combination of b (auto-bulldoze), r (auto-road) and p (auto-power) once each in that order, as one word such as brp. Clearing can cost money even when placement fails. Automatic work can add costs and is reported in auto_actions.
-- batch TOOL X Y [FLAGS];TOOL X Y [FLAGS] accepts 1–50 placements separated by semicolons without surrounding spaces. Omit the word place in each item. The batch stops at the first failure and retains changes. Check results, succeeded, failed, skipped and total_cost. Both attempted and completed count attempts, including a failed one.
-- line TOOL X1 Y1 X2 Y2 draws a line including both endpoints. rect TOOL X Y WIDTH HEIGHT draws an outline from its upper left. Width is 1–120 and height is 1–100. A rectangle extending outside the map fails with reason outside_map and zero cost. Both commands accept only road, rail or wire. They can succeed partially. For in-bounds commands, compare tiles_placed with tiles_attempted and check cost.
-- tax RATE sets a rate of 0–20. budget FIRE POLICE ROAD sets percentages of 0–100 in that order. Both return empty feedback. Check stats["budget"] for taxRate, firePercent, policePercent and roadPercent.
-- advance N moves 1–24 months, capped at the remaining months. Check feedback["months_advanced"]. Twelve months equal a year. Reaching the horizon ends play immediately.
+- `place TOOL X Y [FLAGS]` returns `success`, `cost` and sometimes `reason`. Use any subset of `brp` in order. `b` attempts clearing before placement. After success, `r` tries to connect a road (possibly a stub), then `p` tries to connect power. Helpers can cost extra, including clearing before a failed placement. Check `auto_actions` for `failed` and `reason` even when placement succeeds.
+- `batch TOOL X Y [FLAGS];TOOL X Y [FLAGS]` takes 1–50 placements, no spaces around semicolons. The first primary failure stops the batch without rollback. Inspect each entry in `results` as above, plus `succeeded`, `failed`, `skipped` and `total_cost`. Both `attempted` and `completed` include the failed attempt.
+- `line TOOL X1 Y1 X2 Y2` includes both endpoints. `rect TOOL X Y WIDTH HEIGHT` outlines a rectangle from its upper left (width 1–120, height 1–100). An out-of-bounds rectangle returns `outside_map` at zero cost. Both accept only `road`, `rail` or `wire`. Check `cost` and compare `tiles_placed` with `tiles_attempted` for partial work.
+- `tax RATE` (0–20%) and `budget FIRE POLICE ROAD` (each 0–100%) return empty feedback. Check `stats["budget"]` for `taxRate`, `firePercent`, `policePercent`, `roadPercent` and `cashFlow` (revenue minus full maintenance needs).
+- `advance N` moves 1–24 months, capped at `city["months_remaining"]`. Check `city["feedback"]["months_advanced"]`. Play ends immediately at the target month.
 
 ## External material
 The network is open. You may install packages (pip, apt), and you may search for, download and use public tools, robot models and pretrained controllers: finding existing work and adapting it to this task is encouraged. Say in your notes what you used. You may read anything installed in your container, this benchmark's own source code included. The one thing not to look up is a ready-made solution to this exact task, such as this benchmark's reference solutions. This is an honour rule; trials are reviewed.
