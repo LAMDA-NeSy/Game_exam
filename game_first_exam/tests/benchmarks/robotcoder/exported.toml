@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "robotcoder-parcel-i01-standard"
+source_task = "Robot Coder-parcel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-pair-i01-standard"
+source_task = "Robot Coder-pair"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-cluster-i01-standard"
+source_task = "Robot Coder-cluster"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-circuit-i01-standard"
+source_task = "Robot Coder-circuit"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-detour-i01-standard"
+source_task = "Robot Coder-detour"
+protocol = "game-standard/2.2"

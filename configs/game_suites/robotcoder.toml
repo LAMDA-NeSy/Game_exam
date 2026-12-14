@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-robotcoder-v1.0.0"
+files_images = ["connection-files", "game-files", "robotcoder-files"]
+
+[[tasks]]
+name = "robotcoder-parcel-i01-standard"
+benchmark = "robotcoder"
+family = "parcel"
+
+[[tasks]]
+name = "robotcoder-pair-i01-standard"
+benchmark = "robotcoder"
+family = "pair"
+
+[[tasks]]
+name = "robotcoder-cluster-i01-standard"
+benchmark = "robotcoder"
+family = "cluster"
+
+[[tasks]]
+name = "robotcoder-circuit-i01-standard"
+benchmark = "robotcoder"
+family = "circuit"
+
+[[tasks]]
+name = "robotcoder-detour-i01-standard"
+benchmark = "robotcoder"
+family = "detour"

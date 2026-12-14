@@ -1,0 +1,24 @@
+LEVELS = {'parcel': 3, 'pair': 5, 'cluster': 7, 'circuit': 10, 'detour': 18}
+TARGETS = dict(parcel=1, pair=2, cluster=4, circuit=4, detour=3)
+
+
+def validate_metrics(final, instance):
+    m = final["metrics"]
+    family = instance["family"]
+    if (m["family"] != family or type(m["grid"]) is not list
+            or not all(type(row) is str and row for row in m["grid"])
+            or any(type(m[k]) is not bool for k in ("ran", "crashed"))
+            or any(type(m[k]) is not int or m[k] < 0 for k in ("length", "executed", "win"))):
+        raise ValueError("Invalid execution summary")
+    grid = "".join(m["grid"])
+    pending = sum(c in "ABCDE" for c in grid)
+    delivered = grid.count("G")
+    ran = m["ran"]
+    won = ran and not m["crashed"] and pending == 0
+    if (m["length"] + int(ran) != final["steps"] or m["executed"] > m["length"]
+            or m["crashed"] != (ran and m["executed"] < m["length"])
+            or (not ran and m["executed"]) or 2 * delivered > m["executed"]
+            or pending + delivered != TARGETS[family] or m["win"] != int(won)
+            or final["success"] != won or final["return"] != int(won)
+            or final["terminated"] != ran or final["truncated"]):
+        raise ValueError("Inconsistent execution summary")
