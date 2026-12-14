@@ -12,7 +12,7 @@
   "env_id": "fluidpush-cove",
   "family": "cove",
   "seed": 42,
-  "max_steps": 17,
+  "max_steps": 9,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

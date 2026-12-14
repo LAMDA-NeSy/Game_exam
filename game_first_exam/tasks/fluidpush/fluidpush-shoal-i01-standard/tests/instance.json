@@ -12,7 +12,7 @@
   "env_id": "fluidpush-shoal",
   "family": "shoal",
   "seed": 42,
-  "max_steps": 16,
+  "max_steps": 8,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

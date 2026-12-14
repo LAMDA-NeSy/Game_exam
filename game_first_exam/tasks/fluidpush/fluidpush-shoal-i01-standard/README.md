@@ -12,10 +12,10 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-On board 11, reduce gap to 123 or less with at least 410 green pixels visible at the same time.
+On board 11, keep count at least 420 after every action. Pass every checkpoint at the indicated step. Step 6 needs gap <= 126, count >= 420, center x in [119,125] and center y in [124,132]. Step 8 needs gap <= 123, count >= 420, center x in [117,122] and center y in [126,131].
 
 ## Difficulty
-The decision budget is 16.
+The decision budget is 8.
 
 ## Reference solution
 The oracle replays a route through the public client.

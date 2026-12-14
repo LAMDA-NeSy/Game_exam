@@ -12,10 +12,10 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-On board 2, reduce gap to 190 or less with at least 385 green pixels visible at the same time. Keep the rounded group center at x <= 90 and y >= 166 at that instant.
+On board 2, keep count at least 391 after every action. Pass every checkpoint at the indicated step. Step 5 needs gap <= 194, count >= 391, center x in [86,92] and center y in [163,169]. Step 10 needs gap <= 194, count >= 391, center x in [87,93] and center y in [162,168]. Step 13 needs gap <= 191, count >= 391, center x in [87,93] and center y in [162,169]. Step 16 needs gap <= 189, count >= 391, center x in [87,90] and center y in [166,169].
 
 ## Difficulty
-The decision budget is 19.
+The decision budget is 16.
 
 ## Reference solution
 The oracle replays a route through the public client.

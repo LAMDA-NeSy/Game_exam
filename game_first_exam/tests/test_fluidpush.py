@@ -71,6 +71,22 @@ class NativeTests(unittest.TestCase):
         game.step("wait")
         self.assertFalse(game.success())
 
+    def test_station_checks(self):
+        from metric_rules import CHECKS, failed, next_checkpoint, qualifies
+        family = "shoal"
+        gates = CHECKS[family]
+        rows = [[123, 421, 120, 128] for _ in range(gates[-1][0])]
+        state = {"samples": rows}
+        self.assertTrue(qualifies(state, family))
+        self.assertEqual(next_checkpoint(family, 0), list(gates[0]))
+        self.assertFalse(qualifies({"samples": rows[:-1]}, family))
+        rows[0][1] = gates[0][2] - 1
+        self.assertTrue(failed(state, family))
+        rows[0][1] = 421
+        rows[gates[0][0]-1][2] = gates[0][4] + 1
+        self.assertTrue(failed(state, family))
+        self.assertFalse(qualifies(state, family))
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:

@@ -6,7 +6,9 @@ On board 3, reduce gap to 238 or less with at least 180 green pixels visible at 
 
 Each input advances eight frames. Use wait or a string dx,dy such as 5,5. Each component is an integer from -7 to 7, with squared length from 1 through 64. The pointer travels by that vector each frame, starting three vectors behind the current green centroid. The 256 by 256 field uses a bottom-left origin, with x right and y up. Input acts on the fluid indirectly, and motion persists.
 
-pixels lists visible green sample positions. count is their number. center is their rounded centroid. gap is the rounded Euclidean distance of the closest sample to goal. The current can move samples in unexpected directions. Both the distance and population thresholds must hold together. The game ends if all green pixels disappear or the native destination is reached.
+pixels lists visible green sample positions. count is their number. center is their rounded centroid. gap is the rounded Euclidean distance of the closest sample to goal. The current can move samples in unexpected directions. The game ends if all green pixels disappear or the native destination is reached.
+
+On the first three single-target boards, meet the distance and marker thresholds together. On checkpoint boards keep the group above the required minimum count after every action and steer the rounded center through each indicated rectangle. All ranges include both endpoints. Each checkpoint is sampled immediately after its numbered action, counting from one. Entering a rectangle early does not lock in a pass. At that step, the gap, count and both center coordinates must meet the specified limits simultaneously. Missing a checkpoint or dropping below the survival minimum ends the attempt. A wait also counts as one action. The next_checkpoint field shows the next test as [step, maximum gap, minimum count, minimum x, maximum x, minimum y, maximum y].
 
 ## Client
 

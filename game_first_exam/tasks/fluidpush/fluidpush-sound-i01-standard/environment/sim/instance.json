@@ -12,7 +12,7 @@
   "env_id": "fluidpush-sound",
   "family": "sound",
   "seed": 42,
-  "max_steps": 19,
+  "max_steps": 14,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

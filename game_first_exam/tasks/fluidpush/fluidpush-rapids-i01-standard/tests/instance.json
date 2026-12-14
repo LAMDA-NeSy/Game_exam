@@ -12,7 +12,7 @@
   "env_id": "fluidpush-rapids",
   "family": "rapids",
   "seed": 42,
-  "max_steps": 19,
+  "max_steps": 15,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

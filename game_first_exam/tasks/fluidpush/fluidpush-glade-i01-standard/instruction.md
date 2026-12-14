@@ -1,16 +1,18 @@
 # Push Back · glade
 
-On board 6, reduce gap to 187 or less with at least 52 green pixels visible at the same time. Full completion scores 1. Any other outcome scores 0.
+On board 6, keep count at least 55 after every action. Pass every checkpoint at the indicated step. Step 4 needs gap <= 196, count >= 55, center x in [172,179] and center y in [147,154]. Step 8 needs gap <= 193, count >= 55, center x in [174,181] and center y in [138,145]. Step 12 needs gap <= 186, count >= 55, center x in [178,182] and center y in [127,131]. Full completion scores 1. Any other outcome scores 0.
 
 ## Rules and controls
 
 Each input advances eight frames. Use wait or a string dx,dy such as 5,5. Each component is an integer from -7 to 7, with squared length from 1 through 64. The pointer travels by that vector each frame, starting three vectors behind the current green centroid. The 256 by 256 field uses a bottom-left origin, with x right and y up. Input acts on the fluid indirectly, and motion persists.
 
-pixels lists visible green sample positions. count is their number. center is their rounded centroid. gap is the rounded Euclidean distance of the closest sample to goal. The current can move samples in unexpected directions. Both the distance and population thresholds must hold together. The game ends if all green pixels disappear or the native destination is reached.
+pixels lists visible green sample positions. count is their number. center is their rounded centroid. gap is the rounded Euclidean distance of the closest sample to goal. The current can move samples in unexpected directions. The game ends if all green pixels disappear or the native destination is reached.
+
+On the first three single-target boards, meet the distance and marker thresholds together. On checkpoint boards keep the group above the required minimum count after every action and steer the rounded center through each indicated rectangle. All ranges include both endpoints. Each checkpoint is sampled immediately after its numbered action, counting from one. Entering a rectangle early does not lock in a pass. At that step, the gap, count and both center coordinates must meet the specified limits simultaneously. Missing a checkpoint or dropping below the survival minimum ends the attempt. A wait also counts as one action. The next_checkpoint field shows the next test as [step, maximum gap, minimum count, minimum x, maximum x, minimum y, maximum y].
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 18 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 12 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient

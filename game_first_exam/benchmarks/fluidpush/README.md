@@ -2,7 +2,11 @@
 
 [Game release](https://play.js13kgames.com/push-back/). The simulator fetches the published page and verifies its SHA-256. For standalone testing use the container environment with QuickJS and Mesa, set FLUIDPUSH_PATH to an empty directory, then run `python runtime_files.py "$FLUIDPUSH_PATH"`.
 
-The bridge loads the native levels and runs the original GLSL passes through software GLES with a 256-square viewport. It supplies the WebGL calls used by this release. The native green-pixel classification drives the observations. The menu, hints and pointer overlays are omitted. Each action is a fixed drag relative to the current marker centroid. A trial tracks progress toward the goal using a distance threshold and a minimum visible marker count. These are intermediate challenges, not full rescues. The schematic video shows the active markers, target, progress and threshold; it omits background and obstacles. Software driver and architecture changes can affect numerical trajectories.
+The bridge loads native levels and runs the original GLSL passes through software GLES with a 256-square viewport. It supplies the WebGL calls used by this release. Native green-pixel classification drives observations. The menu, hints and pointer overlays are omitted. Each action drags relative to the current marker centroid for eight frames.
+
+The first three boards test the distance of the nearest marker and the visible population. The other nine add checkpoints sampled at fixed decisions. At each checkpoint the marker centroid must lie inside the required rectangle, the nearest marker must pass a distance threshold and enough green samples must remain. Every action also has a minimum population requirement. An early checkpoint miss ends the episode immediately. Each graded result includes [gap, population, center x, center y] after every action on those nine boards so the verifier can check the history.
+
+These objectives measure intermediate navigation. A passing result does not imply a full rescue in the native game. The schematic video shows the active markers, destination and current objective. For checkpoint boards the pink dot marks the group centroid and the gold rectangle shows the next checkpoint. The video omits background and obstacles. Software driver and architecture changes can affect numerical trajectories.
 
 ## Standard evaluation
 

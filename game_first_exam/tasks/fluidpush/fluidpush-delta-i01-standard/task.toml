@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/fluidpush-delta-i01-standard"
-description = "On board 8, reduce gap to 158 or less with at least 36 green pixels visible at the same time."
+description = "On board 8, keep count at least 37 after every action. Pass every checkpoint at the indicated step. Step 5 needs gap <= 187, count >= 37, center x in [180,187] and center y in [133,140]. Step 9 needs gap <= 174, count >= 37, center x in [168,175] and center y in [140,147]. Step 13 needs gap <= 156, count >= 37, center x in [156,160] and center y in [150,154]."
 keywords = ["game", "fluidpush", "simulation", "standard-mode"]
 
 [metadata]

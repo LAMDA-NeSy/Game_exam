@@ -12,7 +12,7 @@
   "env_id": "fluidpush-delta",
   "family": "delta",
   "seed": 42,
-  "max_steps": 19,
+  "max_steps": 13,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
