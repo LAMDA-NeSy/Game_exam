@@ -1,0 +1,4 @@
+[
+  "repeat4", "take", "go", "left", "drop", "right", "take", "go", "right", "drop",
+  "left", "take", "go", "left", "drop", "right", "go", "right", "end", "run"
+]

@@ -12,7 +12,7 @@
   "env_id": "robotcoder-parcel",
   "family": "parcel",
   "seed": 42,
-  "max_steps": 18,
+  "max_steps": 16,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "f17ae94ee5c62dad1f8edb6c20880c9353a47e37d66c675dea1bbc523b01132d"
+  "initial_state_sha256": "08b68f5afd98a5059bd90f1c7c7edc96e74c889fc7ad11cb59338f36801a34ec"
 }

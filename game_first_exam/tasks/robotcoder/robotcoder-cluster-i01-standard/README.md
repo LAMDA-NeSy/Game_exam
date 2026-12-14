@@ -8,14 +8,14 @@
 | Simulator / robot | `robotcoder` / `game-agent` |
 | Family / instance | `cluster` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 30 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 120 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Fill all targets with matching parcels using one program. Reserve one decision for run.
+Clear Four (map 7) using at most 12 symbols, 48 ticks and 1 loop. Reserve one run decision per map.
 
 ## Difficulty
-The decision budget is 26.
+The decision budget is 13.
 
 ## Reference solution
 The oracle replays a route through the public client.

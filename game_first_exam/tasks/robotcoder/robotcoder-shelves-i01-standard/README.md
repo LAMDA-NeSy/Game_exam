@@ -8,11 +8,11 @@
 | Simulator / robot | `robotcoder` / `game-agent` |
 | Family / instance | `shelves` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 28 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 126 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Fill all targets with matching parcels using one program. Reserve one decision for run.
+Clear Five (map 8) using at most 11 symbols, 32 ticks and 1 loop. Reserve one run decision per map.
 
 ## Difficulty
 The decision budget is 12.

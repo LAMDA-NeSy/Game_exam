@@ -12,7 +12,7 @@
   "env_id": "robotcoder-cluster",
   "family": "cluster",
   "seed": 42,
-  "max_steps": 26,
+  "max_steps": 13,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "086c60164ce85e9975e0404fd72d475e3828125aadc50f0f596cdfa4f29999cf"
+  "initial_state_sha256": "f1fa14dbb01546bed18497236126762855fc18e18e3e2ac9634d8707cd1c644d"
 }

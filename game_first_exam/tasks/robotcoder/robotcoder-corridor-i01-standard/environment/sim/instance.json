@@ -12,7 +12,7 @@
   "env_id": "robotcoder-corridor",
   "family": "corridor",
   "seed": 42,
-  "max_steps": 19,
+  "max_steps": 60,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "0ce9e07ace0708e1376679209c1fb01f9ecd4bc760ba62c0e21e28680e8699be"
+  "initial_state_sha256": "8f1b12aa299ddf1e801a513c69b87a8cce8719810ec081b1c613ac3a3ffd64dc"
 }

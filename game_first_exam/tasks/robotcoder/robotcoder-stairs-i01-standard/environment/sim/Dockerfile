@@ -1,15 +1,15 @@
 # check=skip=InvalidBaseImagePlatform
 FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
-COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.3.0@sha256:68e988b8d135734c0a5aa572f72ac3a88de28b26dc920e965f6e9eb581d498e4 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.4.0@sha256:3e21f4c7a57a2ea0b011ba6333ace51f8df2241eeb1c3a24107292cae534a746 /requirements.txt /srv/requirements.txt
 RUN pip install --timeout 90 --no-cache-dir -r /srv/requirements.txt
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.3.0@sha256:68e988b8d135734c0a5aa572f72ac3a88de28b26dc920e965f6e9eb581d498e4 /runtime_files.py /srv/runtime_files.py
+COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.4.0@sha256:3e21f4c7a57a2ea0b011ba6333ace51f8df2241eeb1c3a24107292cae534a746 /runtime_files.py /srv/runtime_files.py
 RUN python /srv/runtime_files.py /opt/robotcoder
-COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.3.0@sha256:68e988b8d135734c0a5aa572f72ac3a88de28b26dc920e965f6e9eb581d498e4 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.3.0@sha256:68e988b8d135734c0a5aa572f72ac3a88de28b26dc920e965f6e9eb581d498e4 /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.3.0@sha256:68e988b8d135734c0a5aa572f72ac3a88de28b26dc920e965f6e9eb581d498e4 /metric_rules.py /srv/metric_rules.py
-COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.3.0@sha256:68e988b8d135734c0a5aa572f72ac3a88de28b26dc920e965f6e9eb581d498e4 /robot.cjs /srv/robot.cjs
-COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.3.0@sha256:68e988b8d135734c0a5aa572f72ac3a88de28b26dc920e965f6e9eb581d498e4 /spectator.py /srv/spectator.py
+COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.4.0@sha256:3e21f4c7a57a2ea0b011ba6333ace51f8df2241eeb1c3a24107292cae534a746 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.4.0@sha256:3e21f4c7a57a2ea0b011ba6333ace51f8df2241eeb1c3a24107292cae534a746 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.4.0@sha256:3e21f4c7a57a2ea0b011ba6333ace51f8df2241eeb1c3a24107292cae534a746 /metric_rules.py /srv/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.4.0@sha256:3e21f4c7a57a2ea0b011ba6333ace51f8df2241eeb1c3a24107292cae534a746 /robot.cjs /srv/robot.cjs
+COPY --from=ghcr.io/mll-lab-nu/efe:robotcoder-files-0.4.0@sha256:3e21f4c7a57a2ea0b011ba6333ace51f8df2241eeb1c3a24107292cae534a746 /spectator.py /srv/spectator.py
 ENV PYTHONHASHSEED=0 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /server.py /srv/server.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /srv/reducers.py

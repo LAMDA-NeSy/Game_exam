@@ -8,14 +8,14 @@
 | Simulator / robot | `robotcoder` / `game-agent` |
 | Family / instance | `corridor` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 48 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 95 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Fill all targets with matching parcels using one program. Reserve one decision for run.
+Solve the maps in order. Clear One (map 4) using at most 10 symbols, 12 ticks and 0 loops. Clear J (map 14) using at most 17 symbols, 31 ticks and 2 loops. Clear S (map 15) using at most 30 symbols, 72 ticks and 4 loops. Reserve one run decision per map.
 
 ## Difficulty
-The decision budget is 19.
+The decision budget is 60.
 
 ## Reference solution
 The oracle replays a route through the public client.

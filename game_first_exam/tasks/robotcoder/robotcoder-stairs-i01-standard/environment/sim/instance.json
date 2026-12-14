@@ -12,7 +12,7 @@
   "env_id": "robotcoder-stairs",
   "family": "stairs",
   "seed": 42,
-  "max_steps": 11,
+  "max_steps": 9,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "a27e40afed854b5260c9727a7b89797e4a227b233e17885626ff5df8cf65cba6"
+  "initial_state_sha256": "bb618c2c9609aca411b69e49f33c1a2161c01790c5fc39a026bbcbb48740d609"
 }

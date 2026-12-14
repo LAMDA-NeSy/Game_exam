@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "4.0.0"
+version = "5.0.0"
 tier = "development"
-name = "games-robotcoder-v4.0.0"
+name = "games-robotcoder-v5.0.0"
 files_images = ["connection-files", "game-files", "robotcoder-files"]
 
 [[tasks]]
@@ -20,19 +20,9 @@ benchmark = "robotcoder"
 family = "stairs"
 
 [[tasks]]
-name = "robotcoder-corridor-i01-standard"
-benchmark = "robotcoder"
-family = "corridor"
-
-[[tasks]]
 name = "robotcoder-rows-i01-standard"
 benchmark = "robotcoder"
 family = "rows"
-
-[[tasks]]
-name = "robotcoder-cluster-i01-standard"
-benchmark = "robotcoder"
-family = "cluster"
 
 [[tasks]]
 name = "robotcoder-shelves-i01-standard"
@@ -40,19 +30,14 @@ benchmark = "robotcoder"
 family = "shelves"
 
 [[tasks]]
+name = "robotcoder-cluster-i01-standard"
+benchmark = "robotcoder"
+family = "cluster"
+
+[[tasks]]
 name = "robotcoder-square-i01-standard"
 benchmark = "robotcoder"
 family = "square"
-
-[[tasks]]
-name = "robotcoder-loop-i01-standard"
-benchmark = "robotcoder"
-family = "loop"
-
-[[tasks]]
-name = "robotcoder-spiral-i01-standard"
-benchmark = "robotcoder"
-family = "spiral"
 
 [[tasks]]
 name = "robotcoder-circuit-i01-standard"
@@ -65,6 +50,16 @@ benchmark = "robotcoder"
 family = "tower"
 
 [[tasks]]
+name = "robotcoder-fullsquare-i01-standard"
+benchmark = "robotcoder"
+family = "fullsquare"
+
+[[tasks]]
+name = "robotcoder-corridor-i01-standard"
+benchmark = "robotcoder"
+family = "corridor"
+
+[[tasks]]
 name = "robotcoder-race-i01-standard"
 benchmark = "robotcoder"
 family = "race"
@@ -73,3 +68,23 @@ family = "race"
 name = "robotcoder-detour-i01-standard"
 benchmark = "robotcoder"
 family = "detour"
+
+[[tasks]]
+name = "robotcoder-spiral-i01-standard"
+benchmark = "robotcoder"
+family = "spiral"
+
+[[tasks]]
+name = "robotcoder-loop-i01-standard"
+benchmark = "robotcoder"
+family = "loop"
+
+[[tasks]]
+name = "robotcoder-clock-i01-standard"
+benchmark = "robotcoder"
+family = "clock"
+
+[[tasks]]
+name = "robotcoder-crazy-i01-standard"
+benchmark = "robotcoder"
+family = "crazy"

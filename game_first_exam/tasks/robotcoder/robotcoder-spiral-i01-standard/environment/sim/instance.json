@@ -12,7 +12,7 @@
   "env_id": "robotcoder-spiral",
   "family": "spiral",
   "seed": 42,
-  "max_steps": 35,
+  "max_steps": 71,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "16e56c4f24380babdabb8a52f02737d81b4b60346fb361fcdeace1a40242c0f7"
+  "initial_state_sha256": "9a4f862167d12c7b3f3e20719dfb64a40df5dea9f97f88ac099a69ef4745829f"
 }

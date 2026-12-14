@@ -12,7 +12,7 @@
   "env_id": "robotcoder-square",
   "family": "square",
   "seed": 42,
-  "max_steps": 16,
+  "max_steps": 13,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "69ea862d04ae66fbc71978c7d58713b2381b5e529218d8f003319db5329240d4"
+  "initial_state_sha256": "c272d5d0f5a1c61d82d23580d586da78f2ce5d480339a3be58d7b82f2851fc06"
 }

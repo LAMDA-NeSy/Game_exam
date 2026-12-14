@@ -1,19 +1,26 @@
+from functools import lru_cache
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+
+@lru_cache(maxsize=24)
+def font(size):
+    return ImageFont.load_default(size=size)
 
 
 def draw(s, family, steps, limit):
     im = Image.new("RGB", (800, 480), "#122336")
     pen = ImageDraw.Draw(im)
-    s = dict(s, width=len(s["grid"][0]), height=len(s["grid"]))
-    size = min(448 // s["width"], 448 // s["height"])
+    width, height = len(s["grid"][0]), len(s["grid"])
+    size = min(448 // width, 448 // height)
 
     def tile(x, y, color, symbol):
-        x = 240 + (x - s["width"]/2 + .5)*size
-        y = 240 + (y - s["height"]/2 + .5)*size
+        x = 240 + (x - width/2 + .5)*size
+        y = 240 + (y - height/2 + .5)*size
         r = size*.46
         pen.rounded_rectangle((x-r, y-r, x+r, y+r), size//6, color)
-        pen.text((x, y), symbol, "#ffffff", font=ImageFont.load_default(size=size//2), anchor="mm")
+        pen.text((x, y), symbol, "#ffffff", font=font(size//2), anchor="mm")
 
     for y, row in enumerate(s["grid"]):
         for x, letter in enumerate(row):
@@ -22,11 +29,20 @@ def draw(s, family, steps, limit):
             tile(x, y, color, "" if letter in "_F" else letter)
     x, y, direction = s["robot"]
     tile(x, y, "#101c28", "^>v<"[direction])
-    state = "PASS" if s["won"] else ("FAIL" if s["ran"] else "EDIT")
+    state = "PASS" if s["won"] else ("FAIL" if s["done"] or steps == limit else "EDIT")
     code = s["program"]
-    lines = ["Robot Coder", family.upper(), f"Actions  {steps} / {limit}", state]
-    lines += [code[i:i+15] for i in range(0, len(code), 15)]
+    caps = s["limits"]
+    loops = sum(c.isdigit() for c in code)
+    lines = ["Robot Coder", f"{family.upper()}   /   {state}",
+             f"Map {s['level']}    Cleared {s['cleared']} / {s['maps']}",
+             f"Actions {steps} / {limit}    Loops {loops} / {caps['loops']}",
+             f"Code {len(code)} / {caps['length']}    Ticks {s['executed']} / {caps['ticks']}"]
     for i, line in enumerate(lines):
-        pen.text((490, 38+i*48), line, "#71e5ce" if i in (0, 3) else "#ffffff",
-                 font=ImageFont.load_default(size=28 if not i else 22))
+        pen.text((480, 14+i*34), line, "#71e5ce" if i < 2 else "#ffffff",
+                 font=font(27 if not i else 18))
+    pen.line((480, 190, 775, 190), fill="#516983")
+    for i, token in enumerate(code):
+        x, y = i % 20, i // 20
+        pen.text((485+x*15, 215+y*23), token, "#ffcb81" if token in "23456789)" else "#ffffff",
+                 font=font(19), anchor="mm")
     return np.asarray(im)

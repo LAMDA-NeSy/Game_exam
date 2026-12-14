@@ -12,7 +12,7 @@
   "env_id": "robotcoder-pair",
   "family": "pair",
   "seed": 42,
-  "max_steps": 19,
+  "max_steps": 11,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "cea13b145f3832f16b9379a7614eb1001abf7a6e1edf5ffebd15fbe44b2a1782"
+  "initial_state_sha256": "0705172183cb914824a440acd40706db9049c021b7603d34672d1f9e03230f4d"
 }

@@ -63,6 +63,15 @@ class NativeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_instance(config)
 
+    def test_map_coverage(self):
+        from metric_rules import LEVELS, LIMITS, TARGETS
+
+        levels = sorted(level for maps in LEVELS.values() for level in maps)
+        self.assertEqual(levels, list(range(3, 24)))
+        self.assertEqual(levels, sorted(LIMITS))
+        self.assertEqual(levels, sorted(TARGETS))
+        self.assertEqual(sorted(len(maps) for maps in LEVELS.values() if len(maps) > 1), [2, 2, 3])
+
     def test_queue_and_crash(self):
         game = Adapter(load(CONTROL))
         self.addCleanup(game.close)
@@ -70,10 +79,56 @@ class NativeTests(unittest.TestCase):
         game.step("drop")
         self.assertEqual(start["robot"], game.observe()["robot"])
         self.assertTrue(game.step("run").terminated)
-        self.assertTrue(game.metrics()["crashed"])
+        self.assertTrue(game.metrics()["runs"][0]["crashed"])
         self.assertFalse(game.success())
         with self.assertRaises(ValueError):
             game.step("left")
+
+    def test_interpreter_and_caps(self):
+        from metric_rules import ticks
+
+        self.assertEqual(ticks("2<3_))"), 24)
+        solution = json.loads((CONTROL / "solution/route.json").read_text())[:-1]
+        cases = [
+            (["end"], 0, True),
+            (["repeat2", "go"], 0, True),
+            (["repeat9"] * 4 + ["left"] + ["end"] * 4, 1024, True),
+            (solution + ["left"] * 5, 15, False),
+            (solution + ["repeat2", "end"], 14, False),
+        ]
+        for actions, cost, crashed in cases:
+            with self.subTest(actions=actions):
+                game = Adapter(load(CONTROL))
+                self.addCleanup(game.close)
+                for action in actions:
+                    game.step(action)
+                self.assertTrue(game.step("run").terminated)
+                run = game.metrics()["runs"][0]
+                self.assertEqual(run["executed"], cost)
+                self.assertEqual(run["crashed"], crashed)
+                if not crashed:
+                    self.assertIn("G", "".join(run["grid"]))
+                self.assertFalse(game.success())
+
+    def test_consecutive_maps(self):
+        task = TASKS / "robotcoder-corridor-i01-standard"
+        route = json.loads((task / "solution/route.json").read_text())
+        first = route[:route.index("run")]
+        for extra in ([], ["left"]):
+            game = Adapter(load(task))
+            self.addCleanup(game.close)
+            for action in first + extra:
+                game.step(action)
+            result = game.step("run")
+            self.assertEqual(result.reward, 0)
+            self.assertEqual(result.terminated, bool(extra))
+            self.assertFalse(game.success())
+            if not extra:
+                self.assertEqual(game.observe()["level"], 14)
+                self.assertEqual(game.observe()["program"], "")
+                self.assertTrue(game.step("run").terminated)
+                self.assertFalse(game.success())
+                self.assertEqual(game.metrics()["cleared"], 1)
 
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
@@ -93,7 +148,7 @@ class NativeTests(unittest.TestCase):
 
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 14)
+        self.assertEqual(len(cases), 17)
         cases.append((CONTROL, EXAM / "tests/benchmarks/robotcoder/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:

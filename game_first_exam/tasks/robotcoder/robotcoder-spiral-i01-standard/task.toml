@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/robotcoder-spiral-i01-standard"
-description = "Fill all targets with matching parcels using one program. Reserve one decision for run."
+description = "Solve the maps in order. Clear 1 (map 16) using at most 34 symbols, 52 ticks and 2 loops. Clear 3 (map 17) using at most 35 symbols, 52 ticks and 3 loops. Reserve one run decision per map."
 keywords = ["game", "robotcoder", "puzzle", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 25.0
+timeout_sec = 80.0
 network_mode = "public"
 
 [environment]
