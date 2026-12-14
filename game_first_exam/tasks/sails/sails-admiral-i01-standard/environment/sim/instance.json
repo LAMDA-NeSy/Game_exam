@@ -12,7 +12,7 @@
   "env_id": "sails-admiral",
   "family": "admiral",
   "seed": 42,
-  "max_steps": 36,
+  "max_steps": 45,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "771f6b600ff31f1898fa90f3551b39f2cdc254934c6b5907f50564fb1254ce20"
+  "initial_state_sha256": "c31800b2081c14115a42fb321fb11981125391f965fcdf18c353efcfb36d2d8d"
 }

@@ -12,7 +12,7 @@
   "env_id": "sails-fleet",
   "family": "fleet",
   "seed": 42,
-  "max_steps": 25,
+  "max_steps": 34,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "9dfaf67d63f13079ed848ca7cfb12dd1084c0da868c939cfbc99712137cc9979"
+  "initial_state_sha256": "b780d493d6fb3e8fb135f263d67700acd6f90847b67459104419c2b72360a299"
 }

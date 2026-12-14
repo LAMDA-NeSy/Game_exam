@@ -12,7 +12,7 @@
   "env_id": "sails-circuit",
   "family": "circuit",
   "seed": 42,
-  "max_steps": 19,
+  "max_steps": 28,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "7a422a438ce33a1d36c180d4841ac75a161f9ceb82283d81b3deae795a8e8538"
+  "initial_state_sha256": "d4dad3d471524a8e07eff7246e176e02a8e57f328797206ccb4f7be580bd7003"
 }

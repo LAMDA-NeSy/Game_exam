@@ -12,7 +12,7 @@
   "env_id": "sails-convoy",
   "family": "convoy",
   "seed": 42,
-  "max_steps": 26,
+  "max_steps": 35,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "d0584459850409d235a570f46f633d62e667d0aacac2aecaaf684fb04111b7fd"
+  "initial_state_sha256": "6c4e81ef2ab2cecc625faf567042213d225da97fda0f02f7b665385d9471ece2"
 }

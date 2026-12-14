@@ -12,7 +12,7 @@
   "env_id": "sails-cape",
   "family": "cape",
   "seed": 42,
-  "max_steps": 14,
+  "max_steps": 20,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "ca649e924b73a75f1ad3ea318c95cd2f9cb8bd1c2fc39319cf950f80dbecdea6"
+  "initial_state_sha256": "c81f7152c7d5ba06ee8554b7d30034c7ae66100a5fe02fc24544c499c7c6b677"
 }

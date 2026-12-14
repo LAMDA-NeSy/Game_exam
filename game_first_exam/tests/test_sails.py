@@ -107,6 +107,9 @@ class NativeTests(unittest.TestCase):
     def test_net_delivery_and_unsettled_hold(self):
         game = Adapter(load(TASKS / "sails-coast-i01-standard"))
         self.addCleanup(game.close)
+        for port in (6, 3, 5, 2, 4, 1, 0):
+            game.step(f"sail{port}")
+        self.assertEqual(game.observe()["phase"], "trade")
         empty = {"profits": {}, "units": 0, "suppliers": [], "customers": []}
         for action in ("Cotton:99", "Cotton:-99", "Cotton:99"):
             game.step(action)
@@ -152,6 +155,65 @@ class NativeTests(unittest.TestCase):
         final["metrics"]["orders"][0] = "sail0"
         with self.assertRaises(ValueError):
             validate_metrics(final, config)
+
+    def test_survey_reveals_only_local_quotes(self):
+        config = load(TASKS / "sails-cape-i01-standard")
+        game = Adapter(config)
+        self.addCleanup(game.close)
+        quotes = {}
+        for action in ("Cotton:99", "sail2", "sail0", "sail1", "sail5", "sail3",
+                       "sail4", "Tools:99", "sail0"):
+            view = game.observe()
+            self.assertEqual(view["phase"], "survey")
+            self.assertEqual((view["cash"], view["hold"]), (2000, {}))
+            self.assertEqual([i for i, row in enumerate(view["ports"]) if row], [view["port"]])
+            quotes[view["port"]] = view["ports"][view["port"]].copy()
+            view["ports"][view["port"]].clear()
+            self.assertTrue(game.observe()["ports"][view["port"]])
+            game.step(action)
+            partial = dict(metrics=game.metrics(), steps=game.steps, success=False,
+                           terminated=False, truncated=False, **{"return": 0})
+            validate_metrics(partial, config)
+        view = game.observe()
+        self.assertEqual(len(quotes), 6)
+        self.assertEqual((view["phase"], view["survey_steps"], view["visited"]), ("trade", 9, [0]))
+        self.assertEqual(view["ports"][0], quotes[0])
+        self.assertTrue(all(row is None for row in view["ports"][1:]))
+        game.step("Cotton:99")
+        game.step("sail2")
+        view = game.observe()
+        self.assertEqual((view["survey_steps"], view["visited"]), (9, [0, 2]))
+        self.assertEqual(view["ports"][2], quotes[2])
+        self.assertIsNone(view["ports"][0])
+        self.assertGreater(view["hold"]["Cotton"], 0)
+
+    def test_reverse_survey_and_alternate_route(self):
+        task = TASKS / "sails-cape-i01-standard"
+        config = load(task)
+        game = Adapter(config)
+        self.addCleanup(game.close)
+        for port in reversed(range(6)):
+            game.step(f"sail{port}")
+        for action in ("Cotton:99", "sail4", "Tools:99", "sail3", "Cotton:-99", "sail1",
+                       "Tools:99", "sail2", "Tools:-99", "Wheat:99", "sail5"):
+            game.step(action)
+        self.assertTrue(game.success())
+        self.assertEqual(game.observe()["cash"], 3442)
+        final = dict(metrics=game.metrics(), steps=game.steps, success=True,
+                     terminated=True, truncated=False, **{"return": 1})
+        validate_metrics(final, config)
+        for field, value in (("phase", "survey"), ("survey_steps", 5)):
+            final["metrics"] = game.metrics()
+            final["metrics"][field] = value
+            with self.assertRaises(ValueError):
+                validate_metrics(final, config)
+
+    def test_introductory_markets_remain_visible(self):
+        game = Adapter(load(CONTROL))
+        self.addCleanup(game.close)
+        view = game.observe()
+        self.assertNotIn("phase", view)
+        self.assertTrue(all(view["ports"]))
 
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]

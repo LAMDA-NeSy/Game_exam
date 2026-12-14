@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/sails-coast-i01-standard"
-description = "Portfolio challenge. Visit at least 5 ports. Finish at port 0 with at least 3400 cash and an empty hold. The 3 highest commodity profits, largest first, must respectively reach at least [500, 360, 300]. Across all qualifying commodities, deliver at least 20 net units. Require at least 3 supplier ports, 3 customer ports and 5 distinct ports in their union."
+description = "Portfolio challenge. Survey all 7 ports and return to 0. During trade visit at least 5 ports. Finish at port 0 with at least 3400 cash and an empty hold. The 3 highest commodity profits, largest first, must respectively reach at least [500, 360, 300]. Across all qualifying commodities, deliver at least 20 net units. Require at least 3 supplier ports, 3 customer ports and 5 distinct ports in their union."
 keywords = ["game", "sails", "simulation", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 81.0
+timeout_sec = 65.0
 network_mode = "public"
 
 [environment]

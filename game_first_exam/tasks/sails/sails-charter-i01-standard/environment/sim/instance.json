@@ -12,7 +12,7 @@
   "env_id": "sails-charter",
   "family": "charter",
   "seed": 42,
-  "max_steps": 30,
+  "max_steps": 39,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "0877986a8a7d9d82101d37098ec5a4c5481531a1312ed19b71d262158a9c8cc1"
+  "initial_state_sha256": "5166bc848690c3e2d5561c3d986a84ccfcfd3e8827782c174d5e4e01f40d5d6f"
 }

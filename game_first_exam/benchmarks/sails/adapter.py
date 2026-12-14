@@ -10,6 +10,7 @@ from metric_rules import ACTIONS, CONTRACTS, MARKETS, PORTFOLIOS, TARGETS, deadl
 from runtime_files import validate
 from spectator import draw
 
+
 class Adapter:
     def __init__(self, instance, assets=None):
         self.family = instance["family"]
@@ -17,6 +18,8 @@ class Adapter:
         self.level, self.count, self.goal, self.destination, _, _ = TARGETS[self.family]
         self.steps = 0
         self.visited = {0}
+        self.phase = "survey" if self.family in PORTFOLIOS else "trade"
+        self.survey_steps = 0
         self.history = state_hash([self.family, instance["seed"]])
         self.page = validate(Path(os.environ.get("SAILS_PATH", "/opt/sails")))
         self._start()
@@ -47,6 +50,9 @@ class Adapter:
         if self.family in CONTRACTS:
             data.update(delivery_steps=self.deliveries, due=deadline(self.family, len(self.deliveries)))
         if self.family in PORTFOLIOS:
+            data.update(phase=self.phase, survey_steps=self.survey_steps)
+            data["ports"] = [row if i == self.state["port"] else None
+                             for i, row in enumerate(self.state["ports"])]
             data["ledger"] = ledger(self.opening, self.state["ports"], self.state["hold"])
         return deepcopy(data)
 
@@ -59,9 +65,15 @@ class Adapter:
                 or self.expired() or self.steps >= self.limit):
             raise ValueError("Invalid order or closed episode")
         previous = self.state
-        print(action, file=self.proc.stdin, flush=True)
-        self.state = json.loads(self.proc.stdout.readline())
+        if self.phase == "trade" or action.startswith("sail"):
+            print(action, file=self.proc.stdin, flush=True)
+            self.state = json.loads(self.proc.stdout.readline())
         self.visited.add(self.state["port"])
+        if self.phase == "survey":
+            self.survey_steps += 1
+            if len(self.visited) == self.count and self.state["port"] == 0:
+                self.phase = "trade"
+                self.visited = {0}
         self.steps += 1
         self.orders.append(action)
         if self.family in CONTRACTS:
@@ -78,11 +90,15 @@ class Adapter:
         if self.family in CONTRACTS:
             result["delivery_steps"] = self.deliveries
         if self.family in PORTFOLIOS:
+            result.update(phase=self.phase, survey_steps=self.survey_steps)
             result["ledger"] = ledger(self.opening, self.state["ports"], self.state["hold"])
         return deepcopy(result)
 
     def fingerprint(self):
-        return state_hash([self.history, self.steps, self.level, self.state])
+        fields = [self.history, self.steps, self.level, self.state]
+        if self.family in PORTFOLIOS:
+            fields.extend((self.phase, self.survey_steps, sorted(self.visited)))
+        return state_hash(fields)
 
     def frame(self):
         return draw(self.observe(), self.family, self.steps, self.limit)

@@ -8,14 +8,14 @@
 | Simulator / robot | `sails` / `game-agent` |
 | Family / instance | `coast` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 81 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 65 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Portfolio challenge. Visit at least 5 ports. Finish at port 0 with at least 3400 cash and an empty hold. The 3 highest commodity profits, largest first, must respectively reach at least [500, 360, 300]. Across all qualifying commodities, deliver at least 20 net units. Require at least 3 supplier ports, 3 customer ports and 5 distinct ports in their union.
+Portfolio challenge. Survey all 7 ports and return to 0. During trade visit at least 5 ports. Finish at port 0 with at least 3400 cash and an empty hold. The 3 highest commodity profits, largest first, must respectively reach at least [500, 360, 300]. Across all qualifying commodities, deliver at least 20 net units. Require at least 3 supplier ports, 3 customer ports and 5 distinct ports in their union.
 
 ## Difficulty
-The decision budget is 17.
+The decision budget is 24.
 
 ## Reference solution
 The oracle replays a route through the public client.

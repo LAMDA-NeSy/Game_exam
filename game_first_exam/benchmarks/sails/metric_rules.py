@@ -102,7 +102,8 @@ def portfolio_met(book, family):
 
 def qualifies(state, family):
     _, _, cash, port, count, hold = TARGETS[family]
-    return (len(state.get("delivery_steps", [])) == len(CONTRACTS.get(family, ()))
+    return ((family not in PORTFOLIOS or state["phase"] == "trade")
+            and len(state.get("delivery_steps", [])) == len(CONTRACTS.get(family, ()))
             and cash <= state["cash"] <= CEILINGS.get(family, state["cash"])
             and state["port"] == port and len(state["visited"]) >= count
             and cargo(state["hold"]) == hold
@@ -121,16 +122,24 @@ def reconcile(m, family, steps):
     if family in CONTRACTS:
         state["delivery_steps"] = []
     else:
+        state.update(phase="survey", survey_steps=0)
         state["ledger"] = ledger(m["opening"], markets, state["hold"])
     for step, action in enumerate(m["orders"], 1):
         due = deadline(family, len(state.get("delivery_steps", ())))
         if action not in ACTIONS or (due is not None and step > due) or qualifies(state, family):
             raise ValueError("Invalid or late order")
+        surveying = state.get("phase") == "survey"
+        if surveying:
+            state["survey_steps"] += 1
         if action.startswith("sail"):
             to = int(action[4:])
             if to < len(markets):
                 state["port"] = to
                 state["visited"] = sorted(set(state["visited"]) | {to})
+                if surveying and to == 0 and len(state["visited"]) == len(markets):
+                    state.update(phase="trade", visited=[0])
+            continue
+        if surveying:
             continue
         good, qty = action.split(":")
         listing = markets[state["port"]].get(good)
