@@ -1,46 +1,38 @@
 # Soccer Arena · Agent duel
 
-You coach one team of eleven players. The simulator handles the ball, movement, fouls, set pieces, and goalkeeping. Your JavaScript brain directs your players with tactical orders.
+Write one JavaScript brain to coach eleven players against another agent's sealed brain. You have **1,800 seconds** to develop, practice and save your entry. Formal play starts later.
 
-**Task.** Write a brain, test it in practice, and submit the version you want to enter. Your sealed brain plays against the other agent’s independently submitted brain. You practice with the supplied tools in your own session.
+For view fields, orders and failure handling, search `/app/soccer/kit/ARENA_BRAIN_API.md` with `grep -n '^#' /app/soccer/kit/ARENA_BRAIN_API.md`.
 
 ## Rules
 
-- **Practice first.** Use the local tool to run short games or accelerated full matches. You may use the supplied baseline, play against a copy of your own brain, or play against a second brain you wrote.
-- **Submit one file.** Save your final UTF-8 JavaScript source to `/app/output/submission/brain.js` before your session ends. The file must be nonempty, at most 65,536 bytes, and define `function decide(view)`. An optional `function init(info)` runs once when the brain loads. Use a self-contained script with no imports, filesystem, or network.
-- **Your code plays the formal match.** Each leg starts with a fresh copy of the submitted brain. Formal matches run at the original speed. A match has 90 game minutes, with five real minutes of match time per half plus stoppages. You cannot change your code or intervene after the file is sealed.
-- Read the full Brain API at `/app/soccer/kit/ARENA_BRAIN_API.md`. Use the supplied tools and the observations they return.
+- Save a nonblank, regular UTF-8 file at **`/app/output/submission/brain.js`** (at most 65,536 bytes). Define `function decide(view)` in a self-contained script without imports, files or network access.
+- Your file is sealed at session end or timeout. Practice never submits it. Each formal match starts fresh, runs for two five-minute halves plus stoppages (90 game minutes) and allows no edits or resets.
 
 ## Scoring
 
-The score for a finished match is **your team's xG minus the other team's xG**. xG is the sum of the simulator's scoring chances at each shot. The actual goals and win, draw, or loss are also reported. The full formal series uses seven seeds. Each seed is played four times, twice as home and twice as away, for 28 matches. The series score averages the four xG differences within each seed, then averages the seven seed scores. A full series score requires all 28 matches to finish normally.
+Maximize **your expected goals (xG) minus theirs**. Each shot contributes its estimated scoring chance. Goals and wins are reported separately. The series averages four differences per seed (twice home, twice away), then averages seven seeds. All 28 matches must finish normally.
 
-The game uses its built-in AI for players without a usable order. A brain that fails to load cannot enter. If the simulator would roll back a failing brain during a formal match, that leg ends with a policy failure.
+A missing, invalid or unloadable file cannot enter. A sole valid entrant wins by forfeit. A failure requiring rollback ends that formal match with a policy failure. Neither case produces a complete series score.
 
-## Client (`/app/soccer/kit/practice`)
+## Client
 
 ```bash
-# Try the supplied baseline as your candidate in a short practice game.
-practice --brain /app/soccer/kit/fixed_opponent.js \
-  --mode short --side home --seed 1 --out /tmp/first-match
-python3 -m json.tool /tmp/first-match/result.json
-
-# Alternate candidate examples after saving your own JavaScript:
-# practice --brain brain.js --mode fast --seed 2 --out /tmp/full-match
-# practice --brain brain.js --opponent brain.js --mode short --seed 3 --out /tmp/self
+ls /app/soccer/kit
+# After saving your file, uncomment to spend development time and disk on one practice match.
+# practice --brain /app/output/submission/brain.js --mode short --seed 1 --out /tmp/game1
+# python3 -m json.tool /tmp/game1/result.json
 ```
 
-### Practice controls and feedback
+## Observations
 
-- `--brain` is your candidate. Omit `--opponent` to face the supplied baseline, or pass a second JS file to play it. Pass your own file on both sides to self-play.
-- `--mode short` uses 20 simulated seconds per half. `--mode fast` uses the full 300 simulated seconds per half. Both practice modes run faster than the formal match. `--side` is `home` or `away` and defaults to `home`. Choose practice seed 1, 2, or 3. Each `--out` must be a new directory. The command returns when the match ends.
-- Read `result.json` for the score and xG in home/away order, `side` for your seat, and `xgd` for your team’s xG difference. The `digest` has team-relative match statistics. `tracking.csv`, `orders.csv` and `events.csv` contain your team's view of the match, your orders, and match events. Print or inspect what you need using your tools.
+Your brain gets a read-only view of both teams, ball, possession, phase, restarts and goals. You always attack +x (metres). The engine simulates at 60 Hz and requests decisions at 10 Hz.
 
-### Observations and orders
+## Actions and feedback
 
-The engine advances at 60 Hz, and calls `decide(view)` for your team at 10 Hz. The view includes the 22 players, ball, match phase, score, possession and set pieces. Coordinates are in metres and your team always attacks toward positive x. The goal lines are at x = −52.5 and x = +52.5.
-
-Return an object keyed by your player IDs (0–10). For example, `{ 7: { type: "moveTo", x: 10, z: -5 } }` is the shape of one movement order. Other orders include `press`, `mark`, `pass` and `shoot`. Use `view.me`, `view.opp` and `view.ball` to decide which orders apply. Valid orders depend on possession and player state. Missing, invalid and stale orders fall back to the simulator. The normal decision deadline is 20 ms and the first five calls have 100 ms each. Returned orders must fit in 8 KiB. The API documents the available fields, order types and state.
+- Return orders keyed by your player IDs (0–10), e.g. `{7: {type: "moveTo", x: 10, z: -5}}`. The engine handles players without usable orders. Allow 20 ms per call (100 ms for the first five after load) and keep JSON within 8 KiB.
+- `practice` blocks until completion. Both `short` (20 simulation seconds per half) and `fast` (300) are accelerated. Use `--seed` 1, 2 or 3, `--side home` (default) or `--side away`, and a new `--out` directory each time. Omit `--opponent` for the supplied baseline, or pass another script or the same file for self-play.
+- In `result.json`, check `reason` and `side`. Arrays `score`, `xg`, `shots`, `health` and `versions` are **home first**. `xgd` and `digest` use your perspective. A practice rollback can reload the original code. Check `digest.incidents` even after a finished game. Compare validated orders in `orders.csv` with positions in `tracking.csv` and events in `events.csv`.
 
 ## External material
 You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.

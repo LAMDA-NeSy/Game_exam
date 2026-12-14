@@ -1,30 +1,39 @@
 # Soccer Arena · Live match against a fixed opponent
 
-**Task.** Coach one team of eleven players in a live, scored Soccer Arena match. Read match feedback and update your JavaScript brain while the clock is running. At kickoff your team uses the upstream starting brain. Your opponent uses a fixed policy.
+Coach eleven players by updating a JavaScript brain against a fixed opponent. **This is the scored match.** Your starting brain plays from kickoff. The clock runs while you read, think, code and submit.
+
+For view fields, orders and failure handling, search `/app/soccer/kit/ARENA_BRAIN_API.md` with `grep -n '^#' /app/soccer/kit/ARENA_BRAIN_API.md`.
 
 ## Rules
 
-- **The match starts when your agent session starts.** There is no practice match or reset. The game advances while you think, write code, or use tools. A full match has 90 game minutes, with five real minutes of match time per half plus native stoppages.
-- **Update your own team.** Submit a complete UTF-8 JavaScript file of at most 65,536 bytes that defines `function decide(view)`. An optional `init(info)` runs on load. An optional `migrate(oldState)` can carry state across a hot update. The brain has access to the public game view and returns player orders. Use a self-contained script without imports, filesystem, or network.
-- **Wait for acceptance.** The trusted service validates each update in an isolated native smoke test and switches to an accepted version at a decision tick. Updates must be at least five simulation seconds apart. Your current brain continues during validation, and a rejected edit leaves it in place. The native rollback rules apply if a live brain fails. Your last active brain continues if you finish your session early.
-- Use the full Brain API at `/app/soccer/kit/ARENA_BRAIN_API.md`. The server exposes your team's digest and current code.
+- No practice or reset. The match starts with your session and lasts two five-minute halves plus stoppages (90 game minutes). Updates must go live before full time and before your session ends. The **900-second** session limit does not extend play.
+- Only `arena-live submit` changes your brain. Send one nonblank UTF-8 script (at most 65,536 bytes) defining `function decide(view)`, without imports, files or network access. If you finish early, your active brain continues playing.
 
 ## Scoring
 
-Your score for this match is **your team's xG minus the opponent's xG** at full time. The result also records actual goals and win, draw, or loss. A full formal series uses seven seeds, with two fresh home trials and two fresh away trials per seed. It averages four match scores within each seed and then averages all seven seed scores. Each match starts a fresh Agent session.
+Maximize **your expected goals (xG) minus theirs** at full time. Each shot adds its estimated scoring chance. Goals and wins are reported separately. The full series averages four fresh matches per seed (twice home, twice away), then averages seven seeds. All 28 matches must finish normally.
 
-## Client (`arena-live`)
+## Client
 
 ```bash
-arena-live status                 # seconds left and whether the match is over
-arena-live digest                 # your team's match statistics and recent incidents
-arena-live brain > /tmp/live.json # source of your currently active brain
-python3 -c 'import json; print(json.load(open("/tmp/live.json"))["code"])' > /tmp/brain.js
-# Edit /tmp/brain.js, then submit when ready.
-# arena-live submit /tmp/brain.js --notes "Explain the change"
+arena-live status
+# Once started, print the active source. Saving a local edit alone has no effect.
+# arena-live brain | python3 -c 'import json,sys; print(json.load(sys.stdin)["code"])'
+# arena-live digest  # restarts the sinceLastDigest window
+# arena-live submit /tmp/brain.js --notes "Describe the edit"  # uses live time and can replace your brain
 ```
 
-The engine advances at 60 Hz and asks for `decide(view)` at 10 Hz. Positions are in metres and your team always attacks toward positive x. The view includes both teams, ball, possession, score, and set pieces. Return orders keyed by your players' IDs (0–10). For example, `{7: {type: "moveTo", x: 10, z: -5}}` moves player 7. The built-in AI handles players without usable orders. Normal decisions have 20 ms and the first five calls after each load have 100 ms each. Return at most 8 KiB of JSON orders.
+## Observations
+
+- `status` reports `started`, estimated `secondsLeft` and `done`. Wait for `started` before other requests. Stop at `done` and check `result.reason` and `result.score` (your goals first). `arena-live wait` blocks until the end.
+- `digest` reports rounded xG in `wholeMatch.me.xg` and `wholeMatch.opp.xg`, the active `brain.version` and `incidents`. Only `sinceLastDigest` restarts on read.
+- `decide` sees both teams, ball, possession, phase, restarts and goals. You always attack +x (metres). The engine simulates at 60 Hz and requests decisions at 10 Hz.
+
+## Actions and feedback
+
+Return orders keyed by your player IDs (0–10), e.g. `{7: {type: "moveTo", x: 10, z: -5}}`. The engine handles players without usable orders. Allow 20 ms per call (100 ms for the first five after load) and keep JSON within 8 KiB.
+
+Your current brain plays during validation. Wait for completion and allow five simulation seconds between validation starts, even after a failed test. `ok: true` gives `version`, `liveAtMinute` and possible `warnings`. An `error` means rejection. Runtime failures can trigger rollback. If unsure, check `status`, then `arena-live brain` (JSON field `code`) and `digest` while play continues.
 
 ## External material
 You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.

@@ -1,21 +1,12 @@
 # Arena brain API (v1)
 
 A **brain** is one self-contained JavaScript source file that controls one team's eleven players.
-It must define `function decide(view)`. The engine calls it **10 times per second** with a compact
+It must define `function decide(view)`. The engine calls it at a target of **10 Hz** with a compact
 view of the match and applies the **orders** it returns. Physics, rules, locomotion, first touch,
 tackle timing, kick execution and goalkeeping are done by the engine and cannot be changed.
 
-```js
-function decide(view) {
-  const orders = {};
-  // ... fill orders[playerId] = { type: ... }
-  return orders;
-}
-```
-
-Optional: `function init(info)` (called once when the brain is loaded) and
-`function migrate(oldState)` (called on a hot-swap with a JSON copy of the previous brain's `state`;
-return the object to use as the new `state`).
+Optional `function init(info)` runs on each load. Only live updates can migrate state.
+See your task for submission, available tools and scoring.
 
 ## Coordinates
 
@@ -62,20 +53,22 @@ backs, 4 right back), `5-7` midfielders, `8-10` forwards (8 left, 9 centre, 10 r
 - `active: false` means sent off: ignore that player.
 - The view and everything in it is **frozen** (read-only). Top speed is about 8 m/s sprinting, 5.5 m/s jogging.
 
-You see the opponent's positions, velocities and states — never their code or their orders.
+The view contains neither opponent code nor opponent orders. Velocities are in metres per second.
+Use `id !== null` to test ownership because 0 is a valid goalkeeper ID.
 
 ## Orders
 
-Return an object keyed by your player id (`{ 9: {type:'shoot'}, 3: {...} }`) or an array of
-`{ id, type, ... }`. **A player without a valid order is played by the built-in AI** for that
-moment, so you can take over as much or as little as you want. Orders are re-read on every
-decision; just return what each player should be doing *now*.
+Return an object keyed by your player IDs or an array of `{ id, type, ... }`. The engine checks
+the first 22 entries. A malformed order is dropped individually. The last valid order for an ID wins.
+A new order set replaces the old one. The built-in AI handles missing or inapplicable orders.
+Validation checks the format. Execution also depends on possession, phase and player state.
+A question mark below marks an optional field. Use finite numbers and integer IDs from 0 to 10.
 
-### Any player without the ball
+### Outfield players without the ball
 
 | order | meaning |
 |---|---|
-| `{ type: 'moveTo', x, z, sprint? }` | Run to a point. `sprint: true` = flat out; otherwise an economical jog. |
+| `{ type: 'moveTo', x, z, sprint? }` | Run to a point clipped to the pitch. `sprint: true` requests a sprint. |
 | `{ type: 'holdShape' }` | Take up the built-in 4-3-3 position for the current ball position (no pressing). |
 | `{ type: 'press', targetId? }` | Close down an opponent (default: the ball carrier): approach goal-side, jockey, and tackle when the ball is exposed (the engine times the tackle). With a `targetId` who does not have the ball: get tight to him. With a loose ball and no target: go for the ball. |
 | `{ type: 'mark', targetId, goalSide? }` | Stay `goalSide` metres (default 1.8, range 0.5-12) on the line between opponent `targetId` and your goal. No tackling. |
@@ -86,26 +79,22 @@ decision; just return what each player should be doing *now*.
 
 | order | meaning |
 |---|---|
-| `{ type: 'pass', toId, kind?, power? }` | Pass to team-mate `toId`. `kind`: `'ground'` (default, to feet), `'through'` (into space ahead of his run), `'lob'` (lofted, over defenders), `'cross'` (lofted delivery into the box). `power` 0..1 is optional; by default it is set from the distance. |
-| `{ type: 'shoot', aimZ?, power?, style? }` | Shoot. `aimZ` = target across the goal line (`-3.66..3.66` is inside the posts; default: away from the keeper). `power` 0..1 (default 0.75; higher is faster but less accurate). `style`: `'placed'` (slower, accurate), `'driven'` (low and hard), `'chip'`. |
-| `{ type: 'dribble', dirX, dirZ, sprint?, skill? }` | Carry the ball in a direction (any length; it is normalised). `skill: true` attempts a feint/trick (costs stamina, has a cooldown). |
-| `{ type: 'moveTo', x, z, sprint? }` | Carry the ball toward a point. |
+| `{ type: 'pass', toId, kind?, power? }` | Pass to another active team-mate `toId`. `kind`: `'ground'` (default, to feet), `'through'` (into space ahead of his run), `'lob'` (lofted, over defenders), `'cross'` (lofted delivery into the box). Power defaults to a distance-based value. Explicit `power` is clamped to 0.05–1. |
+| `{ type: 'shoot', aimZ?, power?, style? }` | Shoot. `aimZ` is the target across the goal line, clamped to −3.4…3.4 m. The engine aims if omitted. `power` defaults to 0.75 and is clamped to 0.05–1. `style`: `'placed'` (slower, accurate), `'driven'` (low and hard), `'chip'`. |
+| `{ type: 'dribble', dirX, dirZ, sprint?, skill? }` | Carry the ball in a direction (normalised, length must be at least 0.000001). `skill: true` attempts a feint/trick (costs stamina, has a cooldown). |
+| `{ type: 'moveTo', x, z, sprint? }` | Carry toward a point clipped to the pitch. The player may first recover the ball. |
 | `{ type: 'shield' }` | Stand over the ball and protect it from the nearest opponent. |
-| `{ type: 'clear', dirX?, dirZ? }` | Hoof it away (default: upfield toward the nearer touchline). |
+| `{ type: 'clear', dirX?, dirZ? }` | Clear in the given direction (default upfield toward a touchline). |
 
-`pass`, `shoot` and `clear` given to a player who is *not* the carrier are executed as a
-**first-time strike** if the ball is loose and within about 1.7 m of him; otherwise they are ignored
-for now (the built-in AI moves him).
-
-A kick takes about 0.2 s to strike and 0.4 s in total; the player is in state `'kick'` meanwhile.
+An eligible outfield player can attempt a first-time `pass`, `shoot` or `clear` when the ball is
+loose, within 1.7 m and at most 1.2 m high, with no kick cooldown. Otherwise these orders require
+possession or a restart. A kick takes time to connect. Check later views for the actual outcome.
 
 ### Goalkeeper (id 0)
 
-Positioning, saves, claims and coming for crosses belong to the engine. You decide the
-**distribution**: when `view.me[0].state === 'hold'` (ball in his hands) a `pass` order throws or
-rolls it to `toId` (`kind: 'lob'` kicks it long), and `clear` punts it upfield. With the ball at his
-feet (`hasBall` and state `'free'`) he takes carrier orders like anyone else. Other orders for the
-keeper are ignored.
+The engine handles positioning, saves and claims. After 0.8 simulation seconds in `hold`, the keeper
+can `pass` (throw or roll, long kick for `lob` or `cross`) or `clear` (punt), but cannot `shoot`.
+With the ball at the keeper's feet in `free`, carrier orders apply.
 
 ### Set pieces (`view.phase` is `kickoff`, `throwin`, `goalkick`, `corner` or `freekick`)
 
@@ -121,96 +110,41 @@ are ignored until play resumes.
 - players who are kicking, tackling, sliding, falling or heading finish that action first;
 - during `goal`, `halftime` and `fulltime` nobody takes orders.
 
-## Things available inside a brain
+## State and runtime
 
-- `state` — a plain object that persists between calls (`state.foo = 1`). It is reset when new code is
-  swapped in, unless the new code defines `migrate(oldState)`. Top-level variables of your file also
-  persist between calls, but only `state` can be migrated. Keep it small (64 KB as JSON).
-- `random()` — seeded random number in `[0, 1)`; `Math.random` is the same generator.
-- `log(...)` / `console.log(...)` — up to 20 short lines per call; the most recent lines come back to you
-  in the digest under `incidents.log`. Use it to debug.
-- Standard JavaScript built-ins (`Math`, `JSON`, `Map`, `Set`, arrays...). There is **no** `require`,
-  `import`, `process`, timers, network, file system, `eval`, `new Function`, or `Date`.
+- `init(info)` receives `api`, `pitch` (length, width, goalWidth, boxDepth, boxHalfWidth), `decisionHz`,
+  `halfLengthSec`, `teamName`, `roles` and `limits`. The view and info are read-only.
+- Global `state` starts as an empty object. It and your top-level variables persist between calls
+  in the same load. A restart can lose both. Each match starts fresh.
+- On a live update, optional `migrate(oldState)` runs after `init` if the old `state` could be copied
+  as JSON (up to 65,536 JavaScript string units). Return an object to replace the new `state`.
+- `random()` and `Math.random()` share a seeded generator. `log(...)` and `console.log(...)` send
+  recent lines to `incidents.log`. Standard JavaScript collections and `Math` are available.
+  There is no filesystem, network, `require`, `import`, `process`, `Date`, timer or dynamic code evaluation.
 
-`init(info)` receives `{ api, pitch: { length, width, goalWidth, boxDepth, boxHalfWidth }, decisionHz,
-halfLengthSec, teamName, roles: [11], limits }`.
+## Limits and missed decisions
 
-## Limits
+| Check | Effect |
+|---|---|
+| `decide` exceeds 20 ms (100 ms for the first five calls after load) | The decision is lost. Three timeouts within 10 simulation seconds trigger worker recovery. |
+| Orders cannot be serialized or JSON exceeds 8,192 JavaScript string units | The decision fails. Keep the payload within 8 KiB of ASCII JSON. |
+| A decision fails or is skipped | Previous orders can still apply for up to 0.5 simulation seconds from receipt. Stale orders fall back to the built-in AI. |
+| Repeated errors or sustained slow decisions | 30 errors in the last 40 evaluated calls or 150 successive successful decisions with rolling median above 4 ms can trigger rollback. |
 
-| limit | value | what happens |
-|---|---|---|
-| time per `decide()` call, typical (rolling median) | 4 ms | sustained overrun (about 15 s): automatic rollback to your last good version |
-| time per `decide()` call, hard | 20 ms (100 ms for the first 5 calls of a new brain) | the call is cut off and that decision is lost; three hits within 10 s restart the worker, and a new version that does this is rolled back |
-| source size | 64 KB | submission rejected |
-| returned orders (as JSON) | 8 KB | that decision is discarded |
-| memory | 64 MB | worker restarted / version rolled back |
-| orders older than 0.5 s | — | ignored; the built-in AI plays |
+**Live match:** recovery may restart the brain or restore a previously proven version or the starter.
+**Duel practice:** rollback can reload the initial candidate. **Sealed duel:** a required rollback
+ends that match with a policy failure. A worker restart cannot substitute another policy.
 
-If `decide()` throws or returns something invalid, that decision is dropped (the built-in AI covers)
-and the incident is reported in your digest with an example. A brain that throws in most calls is
-rolled back automatically.
+## Reading a digest
 
-## Submitting new code (hot-swap)
+In practice, read `result.json` → `digest` after play. In a live match, request `arena-live digest`
+during play. Each live request starts a new `sinceLastDigest` interval. No digest is sent automatically.
 
-A submission is validated off-line: size, syntax, then a few seconds of headless self-play with your
-code on both sides. It is **rejected** — with the error returned to you — if it does not compile, has
-no `decide`, throws even once in the smoke test, hangs, or is too slow. Invalid orders in the smoke test are
-returned as warnings. An accepted brain replaces the old one at the next decision tick (within about
-0.1 s); the match never pauses. You cannot submit while a previous submission is being validated, or
-more often than once every 5 seconds.
-
-## Examples
-
-Press with the two nearest outfield players, everyone else keeps the shape:
-
-```js
-function decide(view) {
-  const orders = {};
-  for (let i = 1; i <= 10; i++) orders[i] = { type: 'holdShape' };
-  if (view.ball.oppOwner != null) {
-    const carrier = view.opp[view.ball.oppOwner];
-    const near = view.me.filter((p) => p.id !== 0 && p.active)
-      .sort((a, b) => Math.hypot(a.x - carrier.x, a.z - carrier.z) - Math.hypot(b.x - carrier.x, b.z - carrier.z));
-    orders[near[0].id] = { type: 'press' };
-    orders[near[1].id] = { type: 'press' };
-  }
-  return orders; // the carrier, the keeper and loose balls are left to the built-in AI
-}
-```
-
-Shoot early, otherwise let the built-in AI play:
-
-```js
-function decide(view) {
-  const id = view.ball.owner;
-  if (id == null) return {};
-  const me = view.me[id], keeper = view.opp[0];
-  if (Math.hypot(52.5 - me.x, me.z) < 24 && Math.abs(me.z) < 15) {
-    return { [id]: { type: 'shoot', aimZ: keeper.z > 0 ? -2.8 : 2.8, power: 0.8, style: 'driven' } };
-  }
-  return {};
-}
-```
-
-Remember something between calls and survive a hot-swap:
-
-```js
-function migrate(old) { return { lastOwner: old.lastOwner ?? null, lostBall: old.lostBall ?? 0 }; }
-function decide(view) {
-  if (state.lastOwner != null && view.possession === 'opp') state.lostBall = (state.lostBall || 0) + 1;
-  state.lastOwner = view.ball.owner;
-  if (view.tick % 600 === 0) log('turnovers so far', state.lostBall || 0);
-  return {};
-}
-```
-
-## The digest you get back
-
-Every round you receive (and can request) a JSON digest: `match` (clock, score, real seconds left),
-`brain` (your live version, decision time), `sinceLastDigest` / `sinceLastSwap` / `wholeMatch`
-(possession, territory, passes and completion, shots, on target, xg, tackles, turnovers by third, and
-`shotsConcededBy` / `shotsCreatedBy` grouped as `through`, `cross`, `counter`, `setPiece`, `longBall`,
-`openPlay`), `opponent` (where their outfield players have been — a 3×3 heat grid in *your* frame,
-average line heights, pressing distance), `events` (recent goals, shots, cards...), `incidents` (your
-errors, timeouts, invalid orders with one example each, rejected submissions, your `log` lines) and
-`versions` (what each of your versions achieved while it was live).
+| Field | What to check |
+|---|---|
+| `match` | Game clock in minutes, half, phase and goals (`score.me`, `score.opp`). |
+| `brain` | Active version, decision count, `msAvg` (rolling median in ms), `msMax` and `pendingSubmission`. |
+| `wholeMatch`, `sinceLastSwap`, `sinceLastDigest` | Totals, current version and interval respectively. Compare `me` and `opp` for possession, passes, shots, `onTarget` and `xg`. Displayed xG is rounded to two decimals. Scoring uses unrounded totals. |
+| `opponent`, `events` | Opponent positioning summaries and recent match events. A validated order alone does not confirm execution. |
+| `incidents` | Check `errors`, `timeouts` and `invalidOrders` for counts and examples. Also check `skippedDecisions`, `rollbacks`, `rejectedSubmissions` and `log`. |
+| `versions` | Recent version history. Compare with `brain.version` to check which code is active. |

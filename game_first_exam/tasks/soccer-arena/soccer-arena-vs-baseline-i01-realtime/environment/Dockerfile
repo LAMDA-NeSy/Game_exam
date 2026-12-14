@@ -5,5 +5,5 @@ COPY --from=node /usr/local/lib/node_modules/ /usr/local/lib/node_modules/
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && npm install -g @openai/codex@0.167.1 && npm cache clean --force
 RUN mkdir -p /app/output
 WORKDIR /app
-COPY --from=ghcr.io/mll-lab-nu/efe:soccer-arena-files-1.1.0@sha256:2e15827b35a638c801a742ad3ba3d7d50b3ba63e2502356cb997a805c35ccd3a /kit/ARENA_BRAIN_API.md /app/soccer/kit/ARENA_BRAIN_API.md
-COPY --from=ghcr.io/mll-lab-nu/efe:soccer-arena-files-1.1.0@sha256:2e15827b35a638c801a742ad3ba3d7d50b3ba63e2502356cb997a805c35ccd3a /kit/arena-live /usr/local/bin/arena-live
+COPY --from=ghcr.io/mll-lab-nu/efe:soccer-arena-files-1.2.0@sha256:1c7256d046113e38dce2205eb5f5cc8486e72f83922473e528522df23ad8c086 /kit/ARENA_BRAIN_API.md /app/soccer/kit/ARENA_BRAIN_API.md
+COPY --from=ghcr.io/mll-lab-nu/efe:soccer-arena-files-1.2.0@sha256:1c7256d046113e38dce2205eb5f5cc8486e72f83922473e528522df23ad8c086 /kit/arena-live /usr/local/bin/arena-live
