@@ -12,7 +12,7 @@
   "env_id": "robotcoder-shelves",
   "family": "shelves",
   "seed": 42,
-  "max_steps": 29,
+  "max_steps": 12,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

@@ -4,13 +4,13 @@ Fill all targets with matching parcels using one program. Reserve one decision f
 
 ## Rules and controls
 
-Append one instruction per action: left (<) and right (>) rotate 90 degrees, go (_) advances one cell, take (,) picks up the parcel directly ahead, drop (.) places it directly ahead. The separate run action executes the whole queue once and ends the episode. Nothing moves during editing. No loops, deletion or retries. Invalid execution, even after filling the last target, fails.
+Append one instruction per action: left (<) and right (>) rotate 90 degrees, go (_) advances one cell, take (,) picks up the parcel directly ahead, drop (.) places it directly ahead. The separate run action executes the whole queue once and ends the episode. Nothing moves during editing. No deletion or retries. Use repeat2 through repeat9 to open a loop and end to close it. Each costs one decision. For example repeat3, go, end advances three cells. Loops may nest. The interpreter stops unsuccessfully after 1024 interpreter steps or on unbalanced brackets. Program digits open loops and ) closes them. Invalid execution, even after filling the last target, fails.
 
-grid contains rows from top to bottom. Only _ is walkable. F is a wall. Lowercase a-e are parcels and uppercase A-E are targets. Carry at most one parcel. Drop on empty floor or its matching target. A filled target (G) stays blocked. robot is [column,row,direction], zero based from top left, directions 0 north, 1 east, 2 south, 3 west. held is empty or the carried letter. program shows queued symbols. executed counts completed instructions. error reports a crash.
+grid contains rows from top to bottom. Only _ is walkable. F is a wall. Lowercase a-e are parcels and uppercase A-E are targets. Carry at most one parcel. Drop on empty floor or its matching target. A filled target (G) stays blocked. robot is [column,row,direction], zero based from top left, directions 0 north, 1 east, 2 south, 3 west. held is empty or the carried letter. program shows queued symbols. executed counts interpreter steps including loop control. error reports a crash.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 54 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 49 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient
@@ -34,6 +34,6 @@ The network is open. You may install packages (pip, apt), and you may search for
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
-You have 20 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+You have 45 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
 This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

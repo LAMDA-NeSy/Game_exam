@@ -18,8 +18,15 @@ function run(index,code) {
   const board = new Board(levels[index].map);
   const bot = new Robot(board);
   bot.setCode(code);
-  let error = null;
-  while(bot.codePos < code.length) {
+  let error = null, executed = 0, depth = 0;
+  for (const token of code) {
+    if (/[2-9]/.test(token)) depth++;
+    if (token === ')' && --depth < 0) break;
+  }
+  if (depth !== 0) error = 'Unbalanced loop';
+  while(!error && bot.codePos < code.length) {
+    if (executed >= 1024) { error = 'Interpreter limit'; break; }
+    executed++;
     try { bot.step(); } catch(e) {
       if(typeof e !== 'string') throw e;
       error = e;
@@ -27,7 +34,7 @@ function run(index,code) {
     }
   }
   return {grid:board.grid.map(row=>row.join('')),robot:bot.getPos(),held:bot.item||'',
-          executed:bot.codePos,error,won:!error && board.allDone()};
+          executed,error,won:!error && board.allDone()};
 }
 if(require.main===module) {
   const index = Number(process.argv[3]);

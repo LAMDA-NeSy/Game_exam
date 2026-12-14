@@ -13,6 +13,10 @@ from spectator import draw
 ACTIONS = {'left': '<', 'right': '>', 'go': '_', 'take': ',', 'drop': '.'}
 
 
+ACTIONS.update({f"repeat{i}": str(i) for i in range(2, 10)})
+ACTIONS["end"] = ")"
+
+
 class Adapter:
     def __init__(self, instance, assets=None):
         self.family = instance["family"]

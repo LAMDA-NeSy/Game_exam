@@ -12,7 +12,7 @@
   "env_id": "robotcoder-corridor",
   "family": "corridor",
   "seed": 42,
-  "max_steps": 26,
+  "max_steps": 19,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

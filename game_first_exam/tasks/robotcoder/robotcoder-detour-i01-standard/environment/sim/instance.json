@@ -12,7 +12,7 @@
   "env_id": "robotcoder-detour",
   "family": "detour",
   "seed": 42,
-  "max_steps": 54,
+  "max_steps": 49,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

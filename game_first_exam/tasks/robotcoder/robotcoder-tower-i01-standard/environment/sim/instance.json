@@ -12,7 +12,7 @@
   "env_id": "robotcoder-tower",
   "family": "tower",
   "seed": 42,
-  "max_steps": 47,
+  "max_steps": 43,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

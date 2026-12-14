@@ -15,8 +15,8 @@ def validate_metrics(final, instance):
     delivered = grid.count("G")
     ran = m["ran"]
     won = ran and not m["crashed"] and pending == 0
-    if (m["length"] + int(ran) != final["steps"] or m["executed"] > m["length"]
-            or m["crashed"] != (ran and m["executed"] < m["length"])
+    if (m["length"] + int(ran) != final["steps"] or m["executed"] > 1024
+            or (ran and not m["crashed"] and m["executed"] < m["length"]) or (m["crashed"] and not ran)
             or (not ran and m["executed"]) or 2 * delivered > m["executed"]
             or pending + delivered != TARGETS[family] or m["win"] != int(won)
             or final["success"] != won or final["return"] != int(won)

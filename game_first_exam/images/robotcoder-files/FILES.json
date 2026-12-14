@@ -1,12 +1,12 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:robotcoder-files-0.2.0@sha256:3b5fd91d19f87a130f8b0241c4885ace09acd7f0dbbcf73dc0e33f9148b0970f",
+  "image": "ghcr.io/mll-lab-nu/efe:robotcoder-files-0.3.0@sha256:68e988b8d135734c0a5aa572f72ac3a88de28b26dc920e965f6e9eb581d498e4",
   "source": "game_first_exam/benchmarks/robotcoder",
   "files": {
-    "adapter.py": "d3bd25297a3d44abb20d2d92cb6222b38b97ff8737315bdf3ec3ede55289b479",
-    "instance_schema.py": "d245c0ec1abd709a4f67dd45f8090792bea7ea7c8cd56ef989cffa32b2cdcddc",
-    "metric_rules.py": "1b37884dc8897b28b91597dbb4bc00062e0528f07e45959f6d890b3923d7495a",
+    "adapter.py": "eb572637bc1cc8fd6d259d81916c8bfe6b7d45377ea5775a963f20caa7612f4e",
+    "instance_schema.py": "258bf06714c3cf7533b8d08be232d6ced23f79a83b366c9ad968779f4d972484",
+    "metric_rules.py": "a72d68fcc424324ac09386f2c92f74eaad4570000fcabe2727a9d658a18c97a7",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
-    "robot.cjs": "ad0f9b47bf570daf1d0e1ffa2f83d7d5d51eba2aa9ceb55cad040eec56715bec",
+    "robot.cjs": "b5766e48939cb69da67aa47eda525a8f9a7ee61068005338218f77fa130c376b",
     "runtime_files.py": "312f3b0f86847c22ef074d59da6ca3f0674721e3feb76db33a7e40e359be75b2",
     "spectator.py": "bad4be3843f1f82bfd0f2ab3fdccfcc33e3b974db478532c66f2bf86d76fb6d2"
   }

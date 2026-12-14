@@ -1,7 +1,5 @@
 [
-  "take", "left", "go", "go", "right", "go", "go", "left", "drop", "left",
-  "left", "take", "left", "go", "go", "right", "go", "go", "left", "drop",
-  "left", "left", "take", "left", "go", "go", "right", "go", "go", "left",
-  "drop", "left", "left", "take", "left", "go", "right", "go", "go", "left",
+  "take", "left", "go", "repeat3", "go", "right", "go", "go", "left", "drop",
+  "left", "left", "take", "left", "go", "end", "right", "go", "go", "left",
   "go", "drop", "run"
 ]

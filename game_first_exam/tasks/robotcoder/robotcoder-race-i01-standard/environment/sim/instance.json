@@ -12,7 +12,7 @@
   "env_id": "robotcoder-race",
   "family": "race",
   "seed": 42,
-  "max_steps": 52,
+  "max_steps": 44,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

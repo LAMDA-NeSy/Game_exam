@@ -12,7 +12,7 @@
   "env_id": "robotcoder-stairs",
   "family": "stairs",
   "seed": 42,
-  "max_steps": 25,
+  "max_steps": 11,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

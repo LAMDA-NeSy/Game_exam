@@ -4,7 +4,7 @@ FIELDS = set()
 PROFILES = {"native-state-v1"}
 METRICS = {"win"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'parcel': (42, 20), 'pair': (42, 22), 'stairs': (42, 25), 'corridor': (42, 26), 'rows': (42, 29), 'cluster': (42, 30), 'shelves': (42, 29), 'square': (42, 36), 'loop': (42, 39), 'spiral': (42, 40), 'circuit': (42, 45), 'tower': (42, 47), 'race': (42, 52), 'detour': (42, 54)}
+SCENARIOS = {'parcel': (42, 18), 'pair': (42, 19), 'stairs': (42, 11), 'corridor': (42, 19), 'rows': (42, 18), 'cluster': (42, 26), 'shelves': (42, 12), 'square': (42, 16), 'loop': (42, 20), 'spiral': (42, 35), 'circuit': (42, 23), 'tower': (42, 43), 'race': (42, 44), 'detour': (42, 49)}
 
 
 def validate(value):

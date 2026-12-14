@@ -12,7 +12,7 @@
   "env_id": "robotcoder-pair",
   "family": "pair",
   "seed": 42,
-  "max_steps": 22,
+  "max_steps": 19,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

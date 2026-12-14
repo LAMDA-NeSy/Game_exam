@@ -12,7 +12,7 @@
   "env_id": "robotcoder-spiral",
   "family": "spiral",
   "seed": 42,
-  "max_steps": 40,
+  "max_steps": 35,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

@@ -12,7 +12,7 @@
   "env_id": "robotcoder-square",
   "family": "square",
   "seed": 42,
-  "max_steps": 36,
+  "max_steps": 16,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
