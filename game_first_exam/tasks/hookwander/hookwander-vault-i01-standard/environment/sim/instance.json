@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "hookwander",
+  "env_id": "hookwander-vault",
+  "family": "vault",
+  "seed": 42,
+  "max_steps": 68,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "c612da68356ca6d90228b86c7a57d2f30177d4c0364d65398d97ae5932b25068"
+}
