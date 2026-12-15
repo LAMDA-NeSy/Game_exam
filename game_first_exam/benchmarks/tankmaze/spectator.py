@@ -1,7 +1,6 @@
 import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from metric_rules import TARGETS
 
 
 def draw(s, family, steps, limit):
@@ -22,9 +21,8 @@ def draw(s, family, steps, limit):
     for cx, cy, _, _, owner, *_ in s["projectiles"]:
         x, y = 16+27*cx, 62+27*cy
         pen.ellipse((x-3, y-3, x+3, y+3), palette[owner])
-    goal, cap = TARGETS[family][-2:]
-    for j, text in enumerate(["MAZE DUEL", s["maze"], s["mode"], f"Green  {s['points']} / {goal}",
-                              f"Amber  {s['against']} / {cap}", f"{s['clock']:.1f} s", f"Turn {steps}/{limit}", s["status"]]):
+    for j, text in enumerate(["MAZE DUEL", s["maze"], s["mode"], f"Green  {s['points']}",
+                              f"Amber  {s['against']}", f"{s['clock']:.1f} s", f"Turn {steps}/{limit}", f"Share  {s['score_share']:.1%}"]):
         pen.text((608, 48+j*50), text, palette[j-3] if j in (3, 4) else "white",
                  font=ImageFont.load_default(size=20))
     return np.asarray(im)

@@ -12,13 +12,13 @@
   "env_id": "tankmaze-rally",
   "family": "rally",
   "seed": 42,
-  "max_steps": 31,
+  "max_steps": 155,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "score_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "d895238a63e8ae4897361c82c9bce513d90c2b07f1bac4ee01992bcf311e551e"
+  "initial_state_sha256": "0fd9ae1dad5b151f1bc001592ed28864e4985d5882ad1593074939b634204791"
 }

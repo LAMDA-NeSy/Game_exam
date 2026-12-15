@@ -12,10 +12,10 @@
   "env_id": "tankmaze-streak",
   "family": "streak",
   "seed": 42,
-  "max_steps": 41,
+  "max_steps": 155,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "score_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"

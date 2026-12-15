@@ -12,13 +12,13 @@
   "env_id": "tankmaze-corners",
   "family": "corners",
   "seed": 42,
-  "max_steps": 24,
+  "max_steps": 155,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "score_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "5b8ce32bd513c6e6969ffa5ebfe62d9be06eab7069d80fcdae6b6be9253279bf"
+  "initial_state_sha256": "88244fced04374f29439d29ce5219c3d2895b73d5fc1be5939b3663d85ee8093"
 }

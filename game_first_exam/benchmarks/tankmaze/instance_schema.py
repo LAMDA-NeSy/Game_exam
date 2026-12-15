@@ -2,9 +2,12 @@ BENCHMARK = "tankmaze"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
 PROFILES = {"native-state-v1"}
-METRICS = {"win"}
+METRICS = {"score_share"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'debut': (42, 19), 'circuit': (42, 19), 'corners': (42, 24), 'gates': (42, 28), 'sprint': (42, 25), 'escort': (42, 26), 'patrol': (42, 27), 'rally': (42, 31), 'chase': (42, 26), 'series': (42, 35), 'streak': (42, 41), 'champion': (42, 105)}
+SCENARIOS = dict.fromkeys((
+    "debut", "circuit", "corners", "gates", "sprint", "escort",
+    "patrol", "rally", "chase", "series", "streak", "champion",
+), (42, 155))
 
 
 def validate(value):
@@ -16,6 +19,6 @@ def validate(value):
     if value["capabilities"] != {"images": False, "action_mode": "enum", "timing": "action-stepped",
                                   "native_truncation": False}:
         raise ValueError("Unexpected capabilities")
-    if value["metric_spec"] != {"primary": "win", "reducer": "family_macro",
+    if value["metric_spec"] != {"primary": "score_share", "reducer": "family_macro",
                                 "reducer_version": "1.0.0", "success_label": "task_solved"}:
         raise ValueError("Unexpected scoring rules")

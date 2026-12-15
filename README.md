@@ -28,7 +28,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
-| [Tank Maze Duel](game_first_exam/tasks/tankmaze/README.md) | 12 | — | 迷宫对战与连续得分 | debut、circuit、corners、gates、sprint、escort、patrol、rally、chase、series、streak、champion |
+| [Tank Maze Duel](game_first_exam/tasks/tankmaze/README.md) | 12 | — | 三档对手、每档四图无放回随机抽取 | debut、circuit、corners、gates、sprint、escort、patrol、rally、chase、series、streak、champion |
 | MiniGrid | 18 | — | 导航、钥匙与门、障碍、记忆、跨越、多个房间 | 6 个任务族，每族 3 个固定 seed |
 | Crafter | 3 | 1 realtime | 生存、采集、制造、成就 | 原生 RGB 与成就记录；realtime 是额外的定时交互条件 |
 | TextWorld | 9 | — | 文字探索、寻宝、烹饪 | 冻结 `.z8` 游戏，通过原生引擎执行 |
@@ -245,7 +245,7 @@ harbor view jobs
 
 | 游戏 | 主指标 | 同时保留的信息 |
 |---|---|---|
-| Tank Maze Duel | 与三档电脑对战 | 地图、双方得分与失分上限 |
+| Tank Maze Duel | 12 局己方得分占比的平均值 | 随机地图、对手难度、双方比分与剩余时间 |
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |

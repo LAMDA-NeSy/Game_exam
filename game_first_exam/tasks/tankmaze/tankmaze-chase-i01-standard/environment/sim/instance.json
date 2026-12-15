@@ -12,13 +12,13 @@
   "env_id": "tankmaze-chase",
   "family": "chase",
   "seed": 42,
-  "max_steps": 26,
+  "max_steps": 155,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "score_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "0164e36cc156046cac246b313a413983441e2574f95c738f92eba40f79a29c0c"
+  "initial_state_sha256": "451e487018ec7db154a76ccc5b7464a892708aaf1fa48a30793e0dd030cc06c4"
 }

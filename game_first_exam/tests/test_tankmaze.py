@@ -21,7 +21,7 @@ from adapter import Adapter
 from config_schema import register_instance_schema, validate_instance
 from game_client import GameClient
 from grade import grade
-from metric_rules import validate_metrics
+from metric_rules import schedule, score_share, validate_metrics
 from server import Game, Handler
 
 register_instance_schema(instance_schema)
@@ -51,6 +51,44 @@ def play(task, script, output):
 
 
 class NativeTests(unittest.TestCase):
+    def test_schedule(self):
+        fixtures = list(schedule(42).values())
+        self.assertEqual(len(fixtures), 12)
+        self.assertEqual([layout for _, layout, _ in fixtures],
+                         [2, 1, 3, 0, 3, 2, 0, 1, 1, 3, 2, 0])
+        self.assertEqual({(m, a) for m, a, _ in fixtures},
+                         {(mode, layout) for mode in range(3) for layout in range(4)})
+
+    def test_score_share(self):
+        for own, opponent, finished, expected in [
+            (0, 0, True, 0), (0, 10, True, 0), (10, 0, True, 1),
+            (10, 5, True, 2/3), (5, 10, True, 1/3), (3, 3, True, .5),
+            (1, 0, True, 1), (1, 0, False, .1), (6, 8, False, 6/14),
+        ]:
+            with self.subTest(own=own, opponent=opponent, finished=finished):
+                state = {"points": own, "against": opponent, "ended": finished}
+                self.assertEqual(score_share(state), expected)
+
+    def test_partial_score_and_tampering(self):
+        config = load(CONTROL)
+        game = Adapter(config)
+        self.addCleanup(game.close)
+        total = 0
+        for action in json.loads((CONTROL / "solution/route.json").read_text()):
+            transition = game.step(action)
+            total += transition.reward
+            if game.metrics()["points"]:
+                break
+        self.assertEqual(total, 0.1)
+        self.assertFalse(game.success())
+        evidence = {"metrics": game.metrics(), "steps": game.steps, "return": total,
+                    "success": False, "terminated": False, "truncated": False}
+        validate_metrics(evidence, config)
+        for key, value in (("score_share", 1), ("ended", True), ("clock", -1), ("points", 2)):
+            altered = dict(evidence, metrics={**evidence["metrics"], key: value})
+            with self.assertRaises(ValueError):
+                validate_metrics(altered, config)
+
     def test_opening(self):
         config = load(CONTROL)
         game = Adapter(config)

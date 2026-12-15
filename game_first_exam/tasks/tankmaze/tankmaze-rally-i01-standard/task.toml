@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/tankmaze-rally-i01-standard"
-description = "On Gauntlet against Regular, score 4 points while conceding at most 1."
+description = "Play a full match on Bunkers against Regular and maximize your share of the points."
 keywords = ["game", "tankmaze", "arcade", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 154.0
+timeout_sec = 210.0
 network_mode = "public"
 
 [environment]

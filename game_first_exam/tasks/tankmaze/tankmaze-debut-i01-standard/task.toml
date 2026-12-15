@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/tankmaze-debut-i01-standard"
-description = "On Crossroads against Rookie, score 1 point while conceding at most 3."
+description = "Play a full match on Pinwheel against Rookie and maximize your share of the points."
 keywords = ["game", "tankmaze", "arcade", "standard-mode"]
 
 [metadata]

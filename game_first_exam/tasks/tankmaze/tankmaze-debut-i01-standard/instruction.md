@@ -1,16 +1,16 @@
 # Tank Maze Duel · debut
 
-On Crossroads against Rookie, score 1 point while conceding at most 3. Full completion scores 1. Any other outcome scores 0.
+Play a full match on Pinwheel against Rookie and maximize your share of the points. At the native finish your score is your points divided by the combined points. A 0–0 finish earns zero. For an unfinished match divide by the larger of 10 and the combined points. A 10–5 finish earns 2/3, a 5–10 loss earns 1/3 and stopping at 1–0 earns 1/10.
 
 ## Rules and controls
 
 Green is player zero. Each action holds an input for up to one simulated second. Use idle or concatenate one optional movement (W forward or S reverse), one optional turn (L left or R right), and optional F for the game fire button, in this order. Turning lasts the first 12 of 60 frames. A scored point ends an action and the native intermission runs automatically.
 
-The grid uses # for walls, * for hazards, 1 and 2 for spawns. Coordinates increase right and down. players entries are [x,y,heading in clockwise radians from right,ready]. projectiles entries are [x,y,vx,vy,owner,bounces,seconds left]. Wall rebounds can cost either player a point. points and against show the scores, clock the remaining live seconds. A native match ends after 120 seconds of play or ten points. An exam ends earlier if its objective is met or the opponent exceeds the allowed score.
+The grid uses # for walls, * for hazards, 1 and 2 for spawns. Coordinates increase right and down. players entries are [x,y,heading in clockwise radians from right,ready]. projectiles entries are [x,y,vx,vy,owner,bounces,seconds left]. points and against show the scores, clock the remaining live seconds. A native match ends after 120 seconds of play or ten points. The observation shows score_share, the current score if play stopped now. Step rewards are changes in this share. Continue until done. Only a final share of 1 counts as full success.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 19 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 155 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient

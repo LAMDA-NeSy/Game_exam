@@ -12,13 +12,13 @@
   "env_id": "tankmaze-debut",
   "family": "debut",
   "seed": 42,
-  "max_steps": 19,
+  "max_steps": 155,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "score_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "3987d173dcf657cf4306828126fe3c3e1bff9c731123845d40af5ab66fcd00a3"
+  "initial_state_sha256": "615e47bde7e89ca7377765f004a6112a2f8598e9d45bf062406cf02015db0b84"
 }
