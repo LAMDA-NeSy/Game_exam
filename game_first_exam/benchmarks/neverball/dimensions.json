@@ -11,7 +11,23 @@
     128,
     128
   ],
+  "textures/mtrl/coin-blue.jpg": [
+    256,
+    256
+  ],
   "textures/mtrl/coin-green-small.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/coin-pad-green-dark.png": [
+    128,
+    128
+  ],
+  "textures/mtrl/coin-red.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/coin-shiny.jpg": [
     256,
     256
   ],
@@ -43,6 +59,10 @@
     128,
     128
   ],
+  "textures/mtrl/mirror.png": [
+    32,
+    32
+  ],
   "textures/mtrl/rail.png": [
     32,
     32
@@ -68,6 +88,18 @@
     256
   ],
   "textures/mtrl/turf-grey.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/turf-red.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/turf-shiny-light.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/turf-shiny.jpg": [
     256,
     256
   ]

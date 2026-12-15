@@ -8,11 +8,11 @@
 | Simulator / robot | `neverball` / `game-agent` |
 | Family / instance | `ring` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 70 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 105 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Collect at least 30 in coin value and reach the gate on the ring course within 90 game seconds.
+Collect 30 in coin value to open the gates and enter one within 90 game seconds. Score 0.7 for finishing plus 0.3 × min(coins / 60, 1), including coin credit on failure.
 
 ## Difficulty
 The decision budget is 541.

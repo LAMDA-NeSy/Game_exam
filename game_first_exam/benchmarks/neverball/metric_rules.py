@@ -7,11 +7,25 @@ COURSES = {
     "goals": (45, 4050, 10, 100, -0.25,
               [(3, 3), (5, 1), (1, 1), (3, -1), (5, -3), (3, -5),
                (1, -3), (-1, -5), (-3, -3), (-1, -1), (-3, 1), (-1, 3)]),
+    "peasy": (120, 10802, 10, 20, -0.25, [(5, -1)]),
+    "corners": (60, 5400, 50, 196, -0.25, [(2, -18)]),
+    "slalom": (60, 5400, 50, 100, -0.25, [(1, -73)]),
+    "four": (90, 8101, 13, 130, -0.25, [(5, -27)]),
+    "zigzag": (60, 5400, 50, 178, -0.25, [(-1, -25)]),
     "easy": (90, 8101, 10, 18, -0.25, [(1, -17)]),
     "hole": (45, 4050, 20, 34, -0.25, [(1, -17)]),
     "greed": (90, 8101, 24, 220, -0.25, [(13, -13), (13, -25), (1, -25), (-11, -25), (-11, -13)]),
     "ring": (90, 8101, 30, 64, -0.3125, [(5, -1)]),
 }
+
+
+# Separate bonus targets keep coin collection useful after a gate opens.
+TARGETS = {"goals": 20, "easy": 12, "peasy": 12, "hole": 25, "corners": 55,
+           "four": 30, "greed": 45, "slalom": 75, "zigzag": 55, "ring": 60}
+
+
+def score(family, coins, won):
+    return 0.7 * won + 0.3 * min(coins / TARGETS[family], 1)
 
 
 def finite(v):
@@ -40,8 +54,10 @@ def validate_metrics(final, instance):
     # radius .75 and requires the entire .25-radius ball inside it.
     inside = 0 < y < 1.5 and any(math.hypot(x - gx, z - gz) < 0.500001 for gx, gz in goals)
     won = status == "GOAL"
+    expected = score(m["family"], m["coins"], won)
     if ((won and not (m["open"] and inside))
             or (not won and status != ("TIME" if ticks == last else "FALL" if y < floor else "PLAY"))
-            or m["win"] != int(won) or final["success"] != won or final["return"] != int(won)
+            or m["win"] != int(won) or final["success"] != won
+            or m["score"] != expected or not math.isclose(final["return"], expected, abs_tol=1e-10)
             or final["terminated"] != (status != "PLAY") or final["truncated"]):
         raise ValueError("Invalid native outcome")

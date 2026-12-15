@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/neverball-easy-i01-standard"
-description = "Collect at least 10 single coins and roll through the gate within 90 game seconds."
+description = "Collect 10 in coin value to open the gates and enter one within 90 game seconds. Score 0.7 for finishing plus 0.3 × min(coins / 12, 1), including coin credit on failure."
 keywords = ["game", "neverball", "strategy", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 600.0
+timeout_sec = 180.0
 network_mode = "public"
 
 [environment]

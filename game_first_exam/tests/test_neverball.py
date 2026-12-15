@@ -97,14 +97,25 @@ class NativeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     game.step("0 -5")
                 self.assertEqual(game.fingerprint(), config["initial_state_sha256"])
+                course_start = game.observe()["position"][2]
                 game.step("0 -4")
                 state = game.observe()
                 self.assertEqual(state["ticks"], 15)
                 self.assertAlmostEqual(state["tilt"][1], -9.88725, places=4)
                 self.assertAlmostEqual(state["velocity"][2], -0.16567, places=4)
-                self.assertLess(state["position"][2], -1)
+                self.assertLess(state["position"][2], course_start)
             finally:
                 game.close()
+
+    def test_collection_bonus(self):
+        from metric_rules import score, TARGETS
+        for name, target in TARGETS.items():
+            quota, total = COURSES[name][2:4]
+            self.assertTrue(quota < target <= total)
+            self.assertGreater(score(name, quota, False), 0)
+            self.assertLess(score(name, quota, True), 1)
+            self.assertEqual(score(name, total, False), 0.3)
+            self.assertEqual(score(name, target, True), 1)
 
     def test_clock_and_fall(self):
         for family, action, status in [("easy", "0 0", "TIME"), ("hole", "0 -4", "FALL")]:
@@ -113,14 +124,14 @@ class NativeTests(unittest.TestCase):
             try:
                 for step in range(1, config["max_steps"] + 1):
                     transition = game.step(action)
-                    self.assertEqual(transition.reward, 0)
+                    self.assertGreaterEqual(transition.reward, 0)
                     if transition.terminated:
                         break
                 self.assertTrue(transition.terminated)
                 self.assertFalse(game.success())
                 self.assertEqual(game.metrics()["status"], status)
                 self.assertEqual(game.metrics()["ticks"], 8101 if status == "TIME" else 222)
-                final = {"metrics": game.metrics(), "steps": step, "return": 0, "success": False,
+                final = {"metrics": game.metrics(), "steps": step, "return": game.score(), "success": False,
                          "terminated": True, "truncated": False}
                 validate_metrics(final, config)
                 final["metrics"]["status"] = "GOAL"
@@ -133,7 +144,7 @@ class NativeTests(unittest.TestCase):
 
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 5)
+        self.assertEqual(len(cases), 10)
         cases.append((CONTROL, EXAM / "tests/benchmarks/neverball/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:

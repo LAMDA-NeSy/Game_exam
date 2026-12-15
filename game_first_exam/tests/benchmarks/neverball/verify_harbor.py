@@ -63,7 +63,7 @@ def main():
     task_conventions.normalize(task)
     stamp_mtimes.stamp_tree(str(task), full=True)
     run("loss", ["-c", str(config)], {CONTROL}, 0)
-    print(f"PASS: 5 wins and one loss. Results in {batch}")
+    print(f"PASS: 10 wins and one loss. Results in {batch}")
 
 
 if __name__ == "__main__":

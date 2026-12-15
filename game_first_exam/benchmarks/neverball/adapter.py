@@ -1,7 +1,6 @@
 """Single-run adapter for the original Neverball server, using its fixed camera."""
 from hashlib import sha256
 import json
-import math
 from pathlib import Path
 import os
 import subprocess
@@ -9,6 +8,7 @@ import subprocess
 from contracts import Capabilities, Transition
 from encoding import state_hash
 from spectator import Course
+from metric_rules import score, TARGETS
 
 HERE = Path(__file__).resolve().parent
 ACTIONS = [f"{x} {z}" for x in range(-4, 5) for z in range(-4, 5)]
@@ -16,14 +16,22 @@ STATUS = ("PLAY", "TIME", "GOAL", "FALL")
 
 
 def prism(vertices):
-    """Project the vertical-sided collision solids in these five static levels."""
-    points = {(round(x, 5), round(z, 5)) for x, _, z in vertices}
+    """Convex footprint and height range. Bevels also retain their 3D vertices."""
+    points = sorted({(round(x, 5), round(z, 5)) for x, _, z in vertices})
     heights = {y for _, y, _ in vertices}
-    if len(heights) != 2 or len(points) * 2 != len(vertices):
-        raise ValueError("Unsupported solid")
-    cx, cz = (sum(axis) / len(points) for axis in zip(*points))
-    return [min(heights), max(heights),
-            sorted(points, key=lambda v: math.atan2(v[1] - cz, v[0] - cx))]
+
+    def half(sequence):
+        hull = []
+        for x, z in sequence:
+            while len(hull) >= 2:
+                (a, b), (c, d) = hull[-2:]
+                if (c - a) * (z - b) > (d - b) * (x - a):
+                    break
+                hull.pop()
+            hull.append((x, z))
+        return hull[:-1]
+
+    return [min(heights), max(heights), half(points) + half(reversed(points))]
 
 
 class Adapter:
@@ -36,6 +44,10 @@ class Adapter:
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         try:
             self.layout = self.read()
+            self.layout["bonus_target"] = TARGETS[self.family]
+            self.layout["bevels"] = {str(i): vertices for i, vertices in enumerate(self.layout["blocks"])
+                                     if len({v[1] for v in vertices}) != 2 or
+                                     len({(v[0], v[2]) for v in vertices}) * 2 != len(vertices)}
             self.layout["blocks"] = [prism(block) for block in self.layout["blocks"]]
             self.state = self.read()
             self.course = Course(self.family, self.layout)
@@ -62,19 +74,23 @@ class Adapter:
     def step(self, action):
         if self.state["status"] or action not in ACTIONS:
             raise ValueError("Invalid joystick input or closed level")
+        before = self.score()
         self.proc.stdin.write(action + "\n")
         self.proc.stdin.flush()
         self.state = self.read()
         self.steps += 1
         self.recent = self.recent[-12:] + [self.state["position"]]
-        return Transition(int(self.success()), bool(self.state["status"]))
+        return Transition(self.score() - before, bool(self.state["status"]))
 
     def success(self):
         return STATUS[self.state["status"]] == "GOAL"
 
+    def score(self):
+        return score(self.family, self.state["coins"], self.success())
+
     def metrics(self):
         s = self.state
-        return {"family": self.family, "win": int(self.success()), "decisions": self.steps,
+        return {"score": self.score(), "family": self.family, "win": int(self.success()), "decisions": self.steps,
                 "status": STATUS[s["status"]], "ticks": s["ticks"], "elapsed": s["elapsed"],
                 "coins": s["coins"], "open": bool(s["open"]), "position": s["position"],
                 "remaining_value": sum(item[1] for item in s["items"])}

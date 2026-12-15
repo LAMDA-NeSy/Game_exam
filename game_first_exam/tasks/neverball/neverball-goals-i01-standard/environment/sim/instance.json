@@ -15,10 +15,10 @@
   "max_steps": 270,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "86804a3612114f5571f15ab8621df62fe9c7d2e523fad2c30133d20628292c9f"
+  "initial_state_sha256": "52477b34fdcff190d28ab34f66fc3d2fc95c9e75521cbb3fe7a1880d63d19632"
 }
