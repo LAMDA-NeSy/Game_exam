@@ -22,6 +22,9 @@ needed.
   `initial_state_sha256` (the adapter fingerprint of the spawn-ready state), not a
   placeholder; the calibration was replay-verified against the pinned emulator.
 - Custom rooms use the upstream `replace_room` tile alphabet (`w ^ v < > b c s p .`).
+- Agent egress is the repository allowlist (model APIs and package registries only,
+  `scripts/set_agent_egress.py`), not open internet: GitHub, Hugging Face and the
+  general web stay closed during the exam.
 
 ## Exam matrix
 
