@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/fishingtrouble-eel-i01-standard"
-description = "By the end of day 5, land at least 35 fish including one Eel and earn at least 420 gold in total. Own at least level 2 of both line and sinker. Never miss an arrow sequence."
+description = "Day 5 targets are 455 total gold earned, 3 distinct fish species landed and 420 gold invested in equipment. Maximize your score over 5 days."
 keywords = ["game", "fishingtrouble", "simulation", "standard-mode"]
 
 [metadata]

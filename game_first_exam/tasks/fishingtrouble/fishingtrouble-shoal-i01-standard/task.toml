@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/fishingtrouble-shoal-i01-standard"
-description = "By the end of day 3, land at least 20 fish including 5 Basic2, earn at least 150 gold in total and own at least level 1 of both pole and sinker."
+description = "Day 3 targets are 175 total gold earned, 2 distinct fish species landed and 163 gold invested in equipment. Maximize your score over 3 days."
 keywords = ["game", "fishingtrouble", "simulation", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 180.0
+timeout_sec = 160.0
 network_mode = "public"
 
 [environment]

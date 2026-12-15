@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Land at least one fish on day 1 and reach the shop.
+Day 1 targets are 25 total gold earned, 1 distinct fish species landed and 20 gold invested in equipment. Maximize your score over 1 day.
 
 ## Difficulty
 The decision budget is 65.

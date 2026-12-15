@@ -8,11 +8,11 @@
 | Simulator / robot | `fishingtrouble` / `game-agent` |
 | Family / instance | `shoal` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 180 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 160 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-By the end of day 3, land at least 20 fish including 5 Basic2, earn at least 150 gold in total and own at least level 1 of both pole and sinker.
+Day 3 targets are 175 total gold earned, 2 distinct fish species landed and 163 gold invested in equipment. Maximize your score over 3 days.
 
 ## Difficulty
 The decision budget is 235.

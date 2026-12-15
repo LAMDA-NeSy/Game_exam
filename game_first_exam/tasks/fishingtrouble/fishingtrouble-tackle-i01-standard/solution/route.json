@@ -7,5 +7,6 @@
   "down", "right", "wait", "down_left", "up", "down", "up", "down_left", "wait", "up",
   "left", "down", "right", "up", "left", "down", "right", "up", "left", "down",
   "right", "left", "right", "left", "right", "left", "right", "left", "right", "left",
-  "right", "left", "right", "left", "right", "left", "right", "down", "use"
+  "right", "left", "right", "left", "right", "left", "right", "down", "use", "down",
+  "use"
 ]

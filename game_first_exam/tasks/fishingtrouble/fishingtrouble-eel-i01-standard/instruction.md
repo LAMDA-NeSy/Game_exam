@@ -1,6 +1,6 @@
 # Fishing Trouble · eel
 
-By the end of day 5, land at least 35 fish including one Eel and earn at least 420 gold in total. Own at least level 2 of both line and sinker. Never miss an arrow sequence. Full completion scores 1. Any other outcome scores 0.
+Day 5 targets are 455 total gold earned, 3 distinct fish species landed and 420 gold invested in equipment. Maximize your score over 5 days.
 
 ## Rules and controls
 
@@ -18,7 +18,8 @@ A decision holds the chosen keys for 12 ticks in cast, 24 in dive or 6 in arrows
 - `x,y` give hook position in pixels rightwards and down from the surface. Fish spawn between x=0 and 400. `fish` lists [species, x, y] within 340 pixels above to 540 below the hook. `mines` lists [x, y] in the same range. A mine can slow descent and release a fish. `depth` is camera depth, `deepest` the greatest rounded hook y during dives, `speed` base descent per tick, `length` the camera limit. You can steer about 155 pixels vertically relative to the camera. `vx,vy` and `ax,ay` describe steering velocity and acceleration per tick.
 - `time` is remaining dive or arrow time in simulated seconds. `load` lists unresolved fish. `weight` is the total hooked weight this day. Basic fish weigh 0.2 and sell for 5, Basic2 weigh 0.4 and sell for 14, Eel weigh 1.1 and sell for 40 before the hook multiplier.
 - `days` counts completed dives with their arrow challenges. `caught` is total fish landed, `landed` breaks it down by species, `missed` counts failed sequences and `best` is the longest streak of successful sequences within one day. `gold` is spendable cash. `earned` includes both sales and `instant` gold before spending.
-- Meet `target` in the shop. Days and misses are upper limits, all other thresholds are minima. You can buy upgrades in the final shop. Starting another day after the deadline, reaching the final shop short of a harvest goal or exceeding a miss limit ends the exam. `status` is PLAY, WIN or LOSS. Reward is 1 on a win and 0 otherwise. Also stop on the outer `done` at a budget cutoff.
+- Read the live fractions through `earned`, `species` and `invested` relative to `target`. The current normalized `score` is the sum of those capped ratios weighted by 0.55, 0.20 and 0.25 respectively. Rewards are changes in score. Spending does not reduce revenue. A species counts once its first arrow sequence is completed. Boost kills never add species. Only purchased gear counts as investment.
+- You may shop after the last dive. Full credit in the final shop ends play with WIN. Choosing another dive there closes the run with LOSS and preserves partial credit. Earlier mistakes do not end play. A budget cutoff also preserves the current score. Obey the outer `done` flag even if `status` is PLAY.
 
 ## Client
 

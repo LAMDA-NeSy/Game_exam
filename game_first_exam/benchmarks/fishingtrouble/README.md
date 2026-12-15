@@ -21,15 +21,17 @@ Every action presses and releases the selected keys. Inputs span 12 ticks in the
 
 ## Scoring
 
-Each objective replaces the full game's 30-day debt challenge with a shorter expedition. Complete all requirements together in the shop on or before the specified day. Upgrades count as soon as bought. Entering another day after the deadline, failing a final harvest requirement, or missing an arrow sequence on either of the last two exams ends the run. Purchases within the last shop remain available while the harvest goals are satisfied.
+Each expedition scores up to 55 points for cumulative revenue, 20 for distinct species landed and 25 for gold spent on permanent gear. Scale each component linearly from zero to its target and cap it separately. Divide the sum by 100. The five expeditions have equal weight.
 
-| Exam | Last day | Objective | Reference decisions | Limit |
-|---|---:|---|---:|---:|
-| landing | 1 | Land one fish | 22 | 65 |
-| tackle | 2 | Land 7 fish and buy a line and pole | 89 | 130 |
-| shoal | 3 | Land 20 including 5 Basic2, earn 150 and buy a pole and sinker | 185 | 235 |
-| deepwater | 4 | Reach 2000 depth, own level 2 line, land 26 including 11 Basic2, earn 275 and miss none | 301 | 355 |
-| eel | 5 | Land 35 including an Eel, earn 420, own level 2 line and sinker and miss none | 413 | 470 |
+These are independent shortened versions of the 30-day debt challenge. The final shop remains open for gear purchases. A full score there ends the exam. Starting a new expedition beyond the day limit closes the run with the current score. A budget cutoff keeps partial credit. Each transition rewards the difference in score.
+
+| Exam | Days | Earned | Species | Invested | Reference actions |
+|---|---:|---:|---:|---:|---:|
+| landing | 1 | 25 | 1 | 20 | 36 |
+| tackle | 2 | 65 | 2 | 63 | 91 |
+| shoal | 3 | 175 | 2 | 163 | 186 |
+| deepwater | 4 | 310 | 3 | 283 | 303 |
+| eel | 5 | 455 | 3 | 420 | 416 |
 
 Boost collisions pay partial gold immediately. Only successful arrow sequences add to landed fish. The isolated verifier reconciles the sealed daily sales and any unsold catch with the species totals. It applies each day's hook multiplier and per-fish rounding, adds immediate gold and checks the balance against cumulative equipment costs. It also checks the longest streak, elapsed ticks, date, phase, termination, reward and exam thresholds. The daily sales ledger stays outside the agent observation.
 

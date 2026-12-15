@@ -221,12 +221,12 @@ def draw(o, family, steps, limit):
         label(d, right, 256, f"MISSED   {o['missed']}", 15, MIST, "rm")
         label(d, x, 295, f"Line {o['line']}     Pole {o['pole']}     Sinker {o['sinker']}", 16)
     d.line((x, 331, right, 331), BLUE, 2)
-    label(d, x, 358, "OBJECTIVES", 15, MIST)
+    label(d, x, 358, f"SCORE    {100*o['score']:.1f} / 100", 15, MIST)
     for i, (k, threshold) in enumerate((k, v) for k, v in o["target"].items() if k != "days"):
-        value = o["landed"].get(k, o.get(k))
-        passed = value == 0 if k == "missed" else value >= threshold
+        value = o[k]
+        passed = value >= threshold
         y = 391+30*i
         d.ellipse((x, y-4, x+8, y+4), TEAL if passed else BLUE)
-        label(d, x+18, y, k.title() if k != "Basic2" else "Basic2", 16)
+        label(d, x+18, y, k.title(), 16)
         label(d, right, y, f"{value} / {threshold}", 16, TEAL if passed else PAPER, "rm")
     return np.asarray(img)

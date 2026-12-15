@@ -245,7 +245,7 @@ harbor view jobs
 
 | 游戏 | 主指标 | 同时保留的信息 |
 |---|---|---|
-| Fishing Trouble | 达成规定的渔获与经济目标 | 捕获、结算和升级进度 |
+| Fishing Trouble | 按累计收入、鱼种数和装备投入分别计 55、20、25 分 | 1 到 5 天的独立经营挑战 |
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |

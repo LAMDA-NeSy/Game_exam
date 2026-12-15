@@ -8,7 +8,7 @@ import subprocess
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import PRICES, TARGETS, lost, qualifies
+from metric_rules import PRICES, TARGETS, lost, progress, qualifies
 from runtime_files import validate
 from spectator import draw
 
@@ -45,7 +45,8 @@ class Adapter:
     def observe(self):
         status = "WIN" if self.success() else "LOSS" if lost(self.state, self.family) else "PLAY"
         public = {k: v for k, v in self.state.items() if k not in ("sales", "pending")}
-        return deepcopy({**public, "status": status, "target": TARGETS[self.family]})
+        return deepcopy({**public, **progress(self.state, self.family),
+                         "status": status, "target": TARGETS[self.family]})
 
     def success(self):
         return qualifies(self.state, self.family)
@@ -53,18 +54,20 @@ class Adapter:
     def step(self, action):
         if self.success() or lost(self.state, self.family) or action not in ACTIONS:
             raise ValueError("Fishing exam complete or unknown input")
+        before = progress(self.state, self.family)["score"]
         self.proc.stdin.write(json.dumps(action) + "\n")
         self.proc.stdin.flush()
         self._receive()
         self.history = state_hash([self.history, action])
         self.steps += 1
         won = self.success()
-        return Transition(int(won), won or lost(self.state, self.family))
+        reward = progress(self.state, self.family)["score"] - before
+        return Transition(reward, won or lost(self.state, self.family))
 
     def metrics(self):
         fields = ("phase", "days", "ticks", "gold", "earned", "instant", "caught", "missed",
                   "best", "deepest", "landed", "paid", "sales", "pending", *PRICES)
-        return {"family": self.family, "win": int(self.success()),
+        return {"family": self.family, "win": int(self.success()), **progress(self.state, self.family),
                 **{key: deepcopy(self.state[key]) for key in fields}}
 
     def fingerprint(self):

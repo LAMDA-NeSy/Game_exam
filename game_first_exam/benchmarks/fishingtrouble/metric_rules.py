@@ -4,11 +4,11 @@ from collections import Counter
 from math import ceil
 
 TARGETS = {
-    "landing": dict(days=1, caught=1),
-    "tackle": dict(days=2, line=1, pole=1, caught=7),
-    "shoal": dict(days=3, caught=20, Basic2=5, earned=150, pole=1, sinker=1),
-    "deepwater": dict(days=4, caught=26, Basic2=11, earned=275, line=2, deepest=2000, missed=0),
-    "eel": dict(days=5, caught=35, Eel=1, earned=420, line=2, sinker=2, missed=0),
+    "landing": dict(days=1, earned=25, species=1, invested=20),
+    "tackle": dict(days=2, earned=65, species=2, invested=63),
+    "shoal": dict(days=3, earned=175, species=2, invested=163),
+    "deepwater": dict(days=4, earned=310, species=3, invested=283),
+    "eel": dict(days=5, earned=455, species=3, invested=420),
 }
 PRICES = {
     "line": (10, 100, 300, 640, 950),
@@ -22,24 +22,23 @@ VALUE = {"Basic": 5, "Basic2": 14, "Eel": 40, "Jelly": 90, "Biggo": 130, "Cthulh
 MULTIPLIER = (1, 1.2, 1.5, 1.9, 2.3, 3)
 
 
-def _harvest(m, goal):
-    return all((m["landed"][key] if key in VALUE else m[key]) >= value
-               for key, value in goal.items() if key not in PRICES and key not in ("days", "missed"))
+def progress(m, family):
+    goal = TARGETS[family]
+    species = sum(n > 0 for n in m["landed"].values())
+    invested = sum(sum(prices[:m[k]]) for k, prices in PRICES.items())
+    points = (55 * min(1, m["earned"] / goal["earned"])
+              + 20 * min(1, species / goal["species"])
+              + 25 * min(1, invested / goal["invested"]))
+    return {"species": species, "invested": invested, "score": round(points / 100, 8)}
 
 
 def lost(m, family):
-    goal = TARGETS[family]
-    if "missed" in goal and m["missed"] > goal["missed"]:
-        return True
-    if m["days"] >= goal["days"]:
-        return m["phase"] != "shop" or not _harvest(m, goal)
-    return False
+    return m["days"] >= TARGETS[family]["days"] and m["phase"] != "shop"
 
 
 def qualifies(m, family):
-    goal = TARGETS[family]
-    return (m["phase"] == "shop" and not lost(m, family) and _harvest(m, goal)
-            and all(m[k] >= goal.get(k, 0) for k in PRICES))
+    return (m["days"] == TARGETS[family]["days"] and m["phase"] == "shop"
+            and progress(m, family)["score"] == 1)
 
 
 def validate_metrics(final, instance):
@@ -88,7 +87,10 @@ def validate_metrics(final, instance):
             or m["earned"] != sale_gold + m["instant"] or m["best"] > largest
             or (not m["missed"] and m["best"] != largest)):
         raise ValueError("Catch or sale mismatch")
+    expected = progress(m, family)
+    if any(type(m[k]) is not type(v) or m[k] != v for k, v in expected.items()):
+        raise ValueError("Invalid expedition score")
     won = qualifies(m, family)
-    if (m["win"] != int(won) or final["success"] != won or final["return"] != int(won)
+    if (m["win"] != int(won) or final["success"] != won or not abs(final["return"] - expected["score"]) < 1e-8
             or final["terminated"] != (won or lost(m, family)) or final["truncated"]):
         raise ValueError("Invalid fishing verdict")

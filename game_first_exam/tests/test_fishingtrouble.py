@@ -76,20 +76,22 @@ class NativeTests(unittest.TestCase):
         self.addCleanup(game.close)
         before = game.fingerprint()
         game.observe()["fish"].clear()
-        game.observe()["target"]["caught"] = 0
+        game.observe()["target"]["species"] = 0
         game.frame()
-        self.assertEqual(game.observe()["target"]["caught"], 1)
+        self.assertEqual(game.observe()["target"]["species"], 1)
         self.assertNotIn("sales", game.observe())
         with self.assertRaises(ValueError):
             game.step("skip")
         self.assertEqual(before, game.fingerprint())
         self.assertEqual(game.state, native[0])
+        total = 0
         for action, row in zip(actions, native[1:], strict=True):
             transition = game.step(action)
             self.assertEqual(game.state, row)
-            self.assertEqual(transition.reward, int(row["phase"] == "shop"))
+            total += transition.reward
+            self.assertAlmostEqual(total, game.metrics()["score"])
         self.assertTrue(game.success())
-        self.assertEqual(game.metrics()["sales"], [[0, ["Basic"]]])
+        self.assertEqual(game.metrics()["sales"], [[0, ["Basic"] * 5]])
         self.assertEqual(game.metrics()["gold"], 5)
         with self.assertRaises(ValueError):
             game.step("wait")
@@ -119,8 +121,11 @@ class NativeTests(unittest.TestCase):
                     break
                 game.step("wait")
             self.assertEqual(game.observe()["arrows"][0][1][0], "up")
-            self.assertTrue(game.step("left").terminated)
-            self.assertEqual(game.observe()["status"], "LOSS")
+            self.assertFalse(game.step("left").terminated)
+            for key in ("right", "down", "use"):
+                result = game.step(key)
+            self.assertEqual(result.terminated, exam == "landing")
+            self.assertEqual(game.observe()["status"], "LOSS" if exam == "landing" else "PLAY")
             self.assertEqual(game.metrics()["missed"], 1)
             self.assertEqual(game.metrics()["caught"], 0)
             self.assertEqual(game.metrics()["days"], 1)
@@ -134,15 +139,29 @@ class NativeTests(unittest.TestCase):
             game.step(action)
         m = game.metrics()
         self.assertEqual((m["line"], m["pole"]), (1, 1))
-        self.assertEqual(m["earned"]-m["gold"], 30)
+        self.assertEqual(m["earned"]-m["gold"], 63)
         result = {"metrics": m, "steps": game.steps, "terminated": True, "truncated": False,
                   "success": True, "return": 1}
         validate_metrics(result, config)
         for key, invalid in [("sales", []), ("pending", ["Basic"]), ("landed", {}),
                              ("earned", m["earned"]+1), ("ticks", 0), ("pole", 0),
-                             ("caught", m["caught"]-1), ("instant", 100), ("win", 0)]:
+                             ("caught", m["caught"]-1), ("instant", 100), ("win", 0),
+                             ("species", 3), ("invested", 30), ("score", 0.9)]:
             with self.subTest(key=key), patch.dict(m, {key: invalid}), self.assertRaises(ValueError):
                 validate_metrics(result, config)
+
+    def test_partial_credit(self):
+        config = load(CONTROL)
+        game = Adapter(config)
+        self.addCleanup(game.close)
+        for action in json.loads((CONTROL / "solution/route.json").read_text())[:-2]:
+            game.step(action)
+        self.assertFalse(game.success())
+        m = game.metrics()
+        self.assertEqual((m["earned"], m["species"], m["invested"]), (25, 1, 0))
+        self.assertEqual(m["score"], .75)
+        validate_metrics({"metrics": m, "steps": game.steps, "terminated": False,
+                          "truncated": False, "success": False, "return": .75}, config)
 
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]

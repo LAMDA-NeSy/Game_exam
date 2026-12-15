@@ -8,11 +8,11 @@
 | Simulator / robot | `fishingtrouble` / `game-agent` |
 | Family / instance | `tackle` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 220 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 165 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-By the end of day 2, land at least 7 fish and buy both the first line and first pole upgrades.
+Day 2 targets are 65 total gold earned, 2 distinct fish species landed and 63 gold invested in equipment. Maximize your score over 2 days.
 
 ## Difficulty
 The decision budget is 130.

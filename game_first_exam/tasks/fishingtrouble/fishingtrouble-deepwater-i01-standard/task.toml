@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/fishingtrouble-deepwater-i01-standard"
-description = "By the end of day 4, reach a hook depth of at least 2000, own at least level 2 line, land at least 26 fish including 11 Basic2 and earn at least 275 gold in total. Never miss an arrow sequence."
+description = "Day 4 targets are 310 total gold earned, 3 distinct fish species landed and 283 gold invested in equipment. Maximize your score over 4 days."
 keywords = ["game", "fishingtrouble", "simulation", "standard-mode"]
 
 [metadata]

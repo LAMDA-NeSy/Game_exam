@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-By the end of day 5, land at least 35 fish including one Eel and earn at least 420 gold in total. Own at least level 2 of both line and sinker. Never miss an arrow sequence.
+Day 5 targets are 455 total gold earned, 3 distinct fish species landed and 420 gold invested in equipment. Maximize your score over 5 days.
 
 ## Difficulty
 The decision budget is 470.

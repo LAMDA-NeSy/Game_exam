@@ -1,6 +1,6 @@
 # Fishing Trouble · shoal
 
-By the end of day 3, land at least 20 fish including 5 Basic2, earn at least 150 gold in total and own at least level 1 of both pole and sinker. Full completion scores 1. Any other outcome scores 0.
+Day 3 targets are 175 total gold earned, 2 distinct fish species landed and 163 gold invested in equipment. Maximize your score over 3 days.
 
 ## Rules and controls
 
@@ -18,7 +18,8 @@ A decision holds the chosen keys for 12 ticks in cast, 24 in dive or 6 in arrows
 - `x,y` give hook position in pixels rightwards and down from the surface. Fish spawn between x=0 and 400. `fish` lists [species, x, y] within 340 pixels above to 540 below the hook. `mines` lists [x, y] in the same range. A mine can slow descent and release a fish. `depth` is camera depth, `deepest` the greatest rounded hook y during dives, `speed` base descent per tick, `length` the camera limit. You can steer about 155 pixels vertically relative to the camera. `vx,vy` and `ax,ay` describe steering velocity and acceleration per tick.
 - `time` is remaining dive or arrow time in simulated seconds. `load` lists unresolved fish. `weight` is the total hooked weight this day. Basic fish weigh 0.2 and sell for 5, Basic2 weigh 0.4 and sell for 14, Eel weigh 1.1 and sell for 40 before the hook multiplier.
 - `days` counts completed dives with their arrow challenges. `caught` is total fish landed, `landed` breaks it down by species, `missed` counts failed sequences and `best` is the longest streak of successful sequences within one day. `gold` is spendable cash. `earned` includes both sales and `instant` gold before spending.
-- Meet `target` in the shop. Days and misses are upper limits, all other thresholds are minima. You can buy upgrades in the final shop. Starting another day after the deadline, reaching the final shop short of a harvest goal or exceeding a miss limit ends the exam. `status` is PLAY, WIN or LOSS. Reward is 1 on a win and 0 otherwise. Also stop on the outer `done` at a budget cutoff.
+- Read the live fractions through `earned`, `species` and `invested` relative to `target`. The current normalized `score` is the sum of those capped ratios weighted by 0.55, 0.20 and 0.25 respectively. Rewards are changes in score. Spending does not reduce revenue. A species counts once its first arrow sequence is completed. Boost kills never add species. Only purchased gear counts as investment.
+- You may shop after the last dive. Full credit in the final shop ends play with WIN. Choosing another dive there closes the run with LOSS and preserves partial credit. Earlier mistakes do not end play. A budget cutoff also preserves the current score. Obey the outer `done` flag even if `status` is PLAY.
 
 ## Client
 
@@ -46,6 +47,6 @@ The network is open. You may install packages (pip, apt), and you may search for
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
-You have 180 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+You have 160 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
 This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
