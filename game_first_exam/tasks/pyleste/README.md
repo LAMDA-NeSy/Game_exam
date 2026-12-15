@@ -32,8 +32,9 @@ needed.
 | pyleste-custom-tower-i01-standard | custom-tower | custom platform tower | leave through the top edge | 900 frames (30 s) |
 | pyleste-custom-spire-i01-standard | custom-spire | custom spring-and-balloon spire | leave through the top edge | 300 frames (10 s) |
 
-Replay-verified solutions used for calibration: 2100 m room 34 frames, custom tower
-147 frames, custom spire 79 frames; a spike death is detected in 10 frames.
+Replay-verified solutions used for calibration: 100 m room 67 frames, 2100 m room
+34 frames, custom tower 147 frames, custom spire 79 frames; a spike death is detected
+in 10 frames.
 
 ## Calibration TODO (before real evaluation)
 
@@ -108,9 +109,10 @@ line):
 [frame 34] room exit -> next room's spawn
 ```
 
-Three solved exams rendered from the live emulator state (first frame, 25%, 50%, 75%,
+Four solved exams rendered from the live emulator state (first frame, 25%, 50%, 75%,
 last frame):
 
+![100 m room](demo-100m.png)
 ![2100 m room](demo-2100m.png)
 ![custom tower](demo-tower.png)
 ![custom spire](demo-spire.png)
