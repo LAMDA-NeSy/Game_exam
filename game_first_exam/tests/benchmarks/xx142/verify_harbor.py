@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from progression import progression
 import stamp_mtimes
 import task_conventions
 from prepare_games import load_suite, prepare
@@ -54,6 +55,10 @@ def main():
 
     run("wins", ["--game-suite", "xx142", "--standard"], {row["name"] for row in suite["tasks"]}, 1)
 
+    summary = json.loads((batch / "wins/game-report/summary.json").read_text())
+    if progression([summary])["score"] != 100:
+        raise ValueError("Expected 100 progression points for eight wins")
+
     # Replace only the staged oracle. The original task and scenario stay fixed.
     rows = [row for row in suite["tasks"] if row["name"] == CONTROL]
     config = prepare(suite, plans, rows, batch / "control.json")
@@ -62,7 +67,7 @@ def main():
     task_conventions.normalize(task)
     stamp_mtimes.stamp_tree(str(task), full=True)
     run("loss", ["-c", str(config)], {CONTROL}, 0)
-    print(f"PASS: 5 wins and one loss. Results in {batch}")
+    print(f"PASS: 8 wins and one loss. Results in {batch}")
 
 
 if __name__ == "__main__":

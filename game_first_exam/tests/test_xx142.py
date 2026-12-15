@@ -50,6 +50,48 @@ def play(task, script, output):
     return json.loads((output / "final.json").read_text())
 
 
+sys.path.insert(0, str(EXAM / "tests/benchmarks/xx142"))
+from progression import POINTS, progression
+
+
+class ProgressionTests(unittest.TestCase):
+    def report(self, mask):
+        tasks, trials = {}, []
+        for i, family in enumerate(POINTS):
+            task = f"xx142-{family}-i01-standard"
+            digest = (TASKS / task / "DIGEST").read_text().strip()
+            tasks[task] = dict(benchmark="xx142", family=family, digest=digest)
+            win = (mask >> i) & 1
+            trials.append(dict(task=task, family=family, digest=digest, valid=True, success=win,
+                               primary_metric="win", primary_score=win, native_metrics={"win": win}))
+        return dict(tasks=tasks, trials=trials, agent="oracle", model=None, complete=True,
+                    report_runner_version="test", report_code_sha256={})
+
+    def test_progression(self):
+        weights = [2, 4, 6, 8, 12, 16, 22, 30]
+        self.assertEqual(list(POINTS.values()), weights)
+        for mask in range(256):
+            report = self.report(mask)
+            report["trials"].reverse()
+            result = progression([report])
+            expected = sum(w for i, w in enumerate(weights) if mask & (1 << i))
+            self.assertEqual(result["score"], expected)
+            self.assertEqual(result["clear_rate"], bin(mask).count("1") / 8)
+
+    def test_progression_rejects_bad_evidence(self):
+        for key, value in (("valid", False), ("digest", "other"), ("success", 0), ("primary_score", 0.5)):
+            report = self.report(255)
+            report["trials"][0][key] = value
+            with self.assertRaises(ValueError):
+                progression([report])
+        report = self.report(255)
+        with self.assertRaises(ValueError):
+            progression([report, report])
+        del report["tasks"][report["trials"].pop()["task"]]
+        with self.assertRaises(ValueError):
+            progression([report])
+
+
 class NativeTests(unittest.TestCase):
     def test_opening(self):
         config = load(CONTROL)
@@ -192,9 +234,14 @@ class NativeTests(unittest.TestCase):
             finally:
                 game.close()
 
+    def test_each_native_level_once(self):
+        from metric_rules import LEVELS
+        instances = [load(t) for t in TASKS.glob("*-standard")]
+        self.assertCountEqual([LEVELS[d["family"]] for d in instances], [(i,) for i in range(8)])
+
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 5)
+        self.assertEqual(len(cases), 8)
         cases.append((CONTROL, EXAM / "tests/benchmarks/xx142/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:

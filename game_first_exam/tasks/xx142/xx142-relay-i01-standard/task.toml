@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/xx142-relay-i01-standard"
-description = "Clear level 3 and then level 5, navigating a side passage and a four-way junction."
+description = "Reach the exit of native level 5. Exit contact scores 1, otherwise 0."
 keywords = ["game", "xx142", "strategy", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 85.0
+timeout_sec = 95.0
 network_mode = "public"
 
 [environment]

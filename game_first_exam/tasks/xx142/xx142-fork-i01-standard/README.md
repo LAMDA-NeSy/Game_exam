@@ -8,11 +8,11 @@
 | Simulator / robot | `xx142` / `game-agent` |
 | Family / instance | `fork` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 240 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Reach the exit of level 1 beyond the two doors in the branching hall.
+Reach the exit of native level 1. Exit contact scores 1, otherwise 0.
 
 ## Difficulty
 The decision budget is 1820.

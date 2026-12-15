@@ -8,14 +8,14 @@
 | Simulator / robot | `xx142` / `game-agent` |
 | Family / instance | `relay` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 85 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 95 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Clear level 3 and then level 5, navigating a side passage and a four-way junction.
+Reach the exit of native level 5. Exit contact scores 1, otherwise 0.
 
 ## Difficulty
-The decision budget is 2340.
+The decision budget is 1300.
 
 ## Reference solution
 The oracle replays a route through the public client.

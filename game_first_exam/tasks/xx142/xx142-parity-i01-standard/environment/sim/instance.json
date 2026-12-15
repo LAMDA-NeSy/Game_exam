@@ -12,7 +12,7 @@
   "env_id": "xx142-parity",
   "family": "parity",
   "seed": 42,
-  "max_steps": 1040,
+  "max_steps": 520,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "92166d4240a32290a4bbc5aa08bab9358aabce7ba107a76ae8253f5fa1ec62ed"
+  "initial_state_sha256": "242d228ab502a995e16ebd1b0ce29039454f660bd50a43c1363f68c4dcf4b408"
 }

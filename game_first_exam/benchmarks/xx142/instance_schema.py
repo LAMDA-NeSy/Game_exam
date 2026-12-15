@@ -4,7 +4,7 @@ FIELDS = set()
 PROFILES = {"native-state-v1"}
 METRICS = {"win"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'echo': (42, 780), 'fork': (42, 1820), 'parity': (42, 1040), 'relay': (42, 2340), 'core': (42, 2340)}
+SCENARIOS = {'echo': (42, 780), 'fork': (42, 1820), 'parity': (42, 520), 'passage': (42, 1040), 'toggles': (42, 520), 'relay': (42, 1300), 'rings': (42, 1300), 'core': (42, 1040)}
 
 
 def validate(value):

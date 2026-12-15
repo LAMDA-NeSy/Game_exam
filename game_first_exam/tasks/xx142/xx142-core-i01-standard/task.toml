@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/xx142-core-i01-standard"
-description = "Clear level 6 and then reach the memory core inside the two rings of level 7."
+description = "Reach the exit of native level 7. Exit contact scores 1, otherwise 0."
 keywords = ["game", "xx142", "strategy", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 80.0
+timeout_sec = 90.0
 network_mode = "public"
 
 [environment]

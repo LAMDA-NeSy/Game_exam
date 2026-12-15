@@ -8,14 +8,14 @@
 | Simulator / robot | `xx142` / `game-agent` |
 | Family / instance | `parity` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 90 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 120 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Reach the exit of level 4 and then level 2, where several switches control the same doors.
+Reach the exit of native level 2. Exit contact scores 1, otherwise 0.
 
 ## Difficulty
-The decision budget is 1040.
+The decision budget is 520.
 
 ## Reference solution
 The oracle replays a route through the public client.

@@ -12,7 +12,7 @@
   "env_id": "xx142-relay",
   "family": "relay",
   "seed": 42,
-  "max_steps": 2340,
+  "max_steps": 1300,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "5e43d83fe9dbee407490f98101180acf9fe3a1a1ec41177d3db7783f8fabc348"
+  "initial_state_sha256": "15c530540f3d4600ed857027b62c0a396a8c72601a89feca1a3d457d6ef57ca6"
 }

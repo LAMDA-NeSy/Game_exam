@@ -1,6 +1,6 @@
 # xx142-b2.exe
 
-Five independent time-loop puzzles use all eight original levels of [Ben Clark and Salvatore Previti's 2019 game](https://github.com/bencoder/js13k-2019/tree/39bd729b5f18f82bda6c7b1e094e70521c09fbfd). The [task index](../../tasks/xx142/README.md) links each recording and its frozen instruction.
+Eight independent time-loop puzzles use all eight original levels of [Ben Clark and Salvatore Previti's 2019 game](https://github.com/bencoder/js13k-2019/tree/39bd729b5f18f82bda6c7b1e094e70521c09fbfd). The [task index](../../tasks/xx142/README.md) links each recording and its frozen instruction.
 
 ## Native game
 
@@ -14,22 +14,33 @@ The eight reference routes and the losing control were also run against the unch
 
 The symbolic observation exposes the full active level, including collision lines, switch modes and door links, instead of the scrolling WebGL camera. It does not include future maps, recorded movement vectors or planned actions. The audit fingerprint includes a digest of current and prior movement histories. The schematic replay draws the live map and clocks once at startup and after every decision. The common recorder encodes at 6 fps, so playback is slower than the native 20 Hz clock. The trusted action log retains every tick.
 
-The adapter starts the next specified level immediately after an exit and discards all previous ghosts. Completion of the last level is the only native win. Rewinds do not end the exam. The verifier checks the selected level sequence, contact coordinates against the original exit radius, loop lengths, manual rewind costs, final clock and total step count. It grades sealed evidence without rerunning user code.
+Exit contact completes one independent exam. Rewinds do not end the exam. The verifier checks the selected level sequence, contact coordinates against the original exit radius, loop lengths, manual rewind costs, final clock and total step count. It grades sealed evidence without rerunning user code.
 
 | Exam | Native level IDs | Decision limit | Reference steps | Planning challenge |
 |---|---|---:|---:|---|
 | echo | 0 | 780 | 190 | Hold one momentary switch while moving on |
 | fork | 1 | 1820 | 644 | Coordinate separate branches and two doors |
-| parity | 4, 2 | 1040 | 413 | Time overlapping effects on shared doors, including single-use switches |
-| relay | 3, 5 | 2340 | 1080 | Chain a persistent toggle with momentary controls, then coordinate a junction |
-| core | 6, 7 | 2340 | 1281 | Synchronize long detours and pass through two nested barriers |
+| parity | 2 | 520 | 242 | Account for switches that act on the same doors |
+| passage | 3 | 1040 | 562 | Chain a persistent toggle with momentary controls |
+| toggles | 4 | 520 | 171 | Time the effects of earlier paths |
+| relay | 5 | 1300 | 518 | Coordinate switches at a junction |
+| rings | 6 | 1300 | 658 | Synchronize long detours |
+| core | 7 | 1040 | 623 | Pass through two nested barriers |
 
-The order follows the dependencies between switches and simultaneous paths. The compact parity maps need fewer movements than fork but require reasoning about several overlapping door changes. The budget relative to the reference route decreases from 4.11× to 1.83× across the suite. Each exam allows 600 s. The ordering estimates difficulty from the mechanics and reference play. Model runs were outside this validation.
+The suite follows the original level order. Each action budget covers the reference route with room to retry portions of a loop.
 
 ## Standard evaluation
 
-Version 2.0.0 sets the agent deadlines to 600 / 600 / 90 / 85 / 80 seconds in exam order. The simulator retains the same puzzles, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
+Each native level is one independent exam. Exit contact earns 1 and every other valid result earns 0. The progression score adds the points for cleared levels in original order (2, 4, 6, 8, 12, 16, 22 and 30), up to 100. The standard Harbor mean still reports the fraction of levels cleared. A failed level never blocks another.
 
-Each of the [five exams](../../tasks/xx142/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Run `bash game_first_exam/tests/benchmarks/xx142/verify_harbor.command` to verify all eight routes and the losing control.
 
-Run `bash game_first_exam/tests/benchmarks/xx142/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
+## Progression score
+
+Run the following command at the repository root with one complete GameRecords summary or one summary per level. Supply exactly one valid trial per level, all from the same model and frozen tasks.
+
+```sh
+python3 game_first_exam/tests/benchmarks/xx142/progression.py jobs/JOB_NAME/game-report/summary.json
+```
+
+The versioned calculator (`xx142-progression/1`) reports points per level, total points, clears and clear rate. It reads the original summaries without overwriting them. The last two levels account for 52 points. The weights prioritize later levels and were chosen after the initial calibration run. Level order does not imply measured difficulty. Report both metrics when comparing agents.

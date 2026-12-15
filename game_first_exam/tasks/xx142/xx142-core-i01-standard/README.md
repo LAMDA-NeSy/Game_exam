@@ -8,14 +8,14 @@
 | Simulator / robot | `xx142` / `game-agent` |
 | Family / instance | `core` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 80 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 90 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Clear level 6 and then reach the memory core inside the two rings of level 7.
+Reach the exit of native level 7. Exit contact scores 1, otherwise 0.
 
 ## Difficulty
-The decision budget is 2340.
+The decision budget is 1040.
 
 ## Reference solution
 The oracle replays a route through the public client.

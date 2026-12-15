@@ -2,7 +2,7 @@
 
 import math
 
-LEVELS = {"echo": (0,), "fork": (1,), "parity": (4, 2), "relay": (3, 5), "core": (6, 7)}
+LEVELS = {'echo': (0,), 'fork': (1,), 'parity': (2,), 'passage': (3,), 'toggles': (4,), 'relay': (5,), 'rings': (6,), 'core': (7,)}
 EXITS = ((448, 224), (480, 288), (448, 352), (480, 288),
          (448, 384), (192, 32), (576, 703), (496, 478))
 TICKS = 260
