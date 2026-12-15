@@ -113,13 +113,15 @@ line):
 [frame 34] room exit -> next room's spawn
 ```
 
-Four solved exams rendered from the live emulator state (first frame, 25%, 50%, 75%,
-last frame):
+Four solved exams rendered from the emulator's own `print(p8.game)` room text (first
+frame, 25%, 50%, 75%, last frame):
 
 ![100 m room](demo-100m.png)
 ![2100 m room](demo-2100m.png)
 ![custom tower](demo-tower.png)
 ![custom spire](demo-spire.png)
 
-The frames come from the emulator's native state (terrain, spikes, balloons, springs and
-the player hitbox); Pyleste itself draws no pixels.
+The figures are the emulator's `p8.game` text output, the same view the upstream README's
+Sample Usage shows. The upstream README's animated GIFs (hosted on
+`celesteclassic.github.io` and imgur) are screen recordings of the original PICO-8 game
+itself; Pyleste's `_draw` is a stub and has no pixel renderer.
