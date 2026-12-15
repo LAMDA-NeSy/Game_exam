@@ -92,7 +92,7 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(game.observe()["stock"]["planks"], 45)
 
     def test_imports_are_not_production(self):
-        config = load(TASKS / "inklinetown-smokehouse-i01-standard")
+        config = load(CONTROL)
         game = Adapter(config)
         self.addCleanup(game.close)
         for command in ("homes 29 28 x 5", "homes 29 34 x 5", "trade smoked buy 12",
@@ -104,9 +104,13 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(state["made"]["smoked"], 0)
         self.assertEqual(state["made"]["fish"], 0)
         self.assertFalse(game.success())
+        m = game.metrics()
+        self.assertTrue(0 < m["development"] < 1 / 6)
+        validate_metrics({"metrics": m, "steps": 7, "success": False, "terminated": False,
+                          "truncated": False, "return": m["development"]}, config)
 
     def test_census_production_and_crown_evidence(self):
-        task = TASKS / "inklinetown-village-i01-standard"
+        task = CONTROL
         config = load(task)
         game = Adapter(config)
         self.addCleanup(game.close)
@@ -119,11 +123,13 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(game.observe()["status"], "WIN")
         with self.assertRaises(ValueError):
             game.step("wait")
-        for key, value in (("rank", 0), ("orders", 0), ("seconds", 0),
-                           ("state", "lost"), ("coins", -1), ("houses", [])):
+        self.assertEqual(len(m["years"]), 6)
+        self.assertEqual(m["state"], "over")
+        for key, value in (("rank", 0), ("orders", 0), ("seconds", 0), ("years", []),
+                           ("state", "lost"), ("development", 0.9), ("houses", [])):
             with patch.dict(m, {key: value}), self.assertRaises(ValueError):
                 validate_metrics(final, config)
-        with patch.dict(m["made"], {"bread": 0}), self.assertRaises(ValueError):
+        with patch.dict(m["years"][0], {"food": 0}), self.assertRaises(ValueError):
             validate_metrics(final, config)
         m["census"]["citizens"] += 1
         with self.assertRaises(ValueError):
@@ -131,7 +137,7 @@ class NativeTests(unittest.TestCase):
         self.assertNotEqual(m["census"], game.metrics()["census"])
 
     def test_abandonment_stops_mid_action(self):
-        config = load(TASKS / "inklinetown-industry-i01-standard")
+        config = load(CONTROL)
         game = Adapter(config)
         self.addCleanup(game.close)
         for action in ["homes 29 28 x 5", "homes 29 34 x 5", "wait", "wait"]:
@@ -166,7 +172,7 @@ class NativeTests(unittest.TestCase):
 
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 5)
+        self.assertEqual(len(cases), 2)
         cases.append((CONTROL, EXAM / "tests/benchmarks/inklinetown/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:

@@ -9,8 +9,7 @@ from metric_rules import progress
 
 INK, CREAM, GOLD, MINT = "#163345", "#fff3d7", "#ffc75a", "#7adccd"
 W, H, SIDE = 1024, 640, 688
-NAMES = {"settlers": "First settlers", "smokehouse": "The smokehouse", "industry": "Local industry",
-         "provisions": "Food and fabric", "village": "A royal charter"}
+NAMES = {"settlers": "Island 42", "village": "Island 68"}
 NOUNS = {"food": "Fed homes", "bread": "Homes with bread", "cloth": "Homes with cloth",
          "faith": "Homes with faith", "orders": "Crown deliveries", "rank": "Village rank"}
 SIGNS = {"townhall": "H", "fishery": "F", "smokehouse": "S", "lumberjack": "L", "sawmill": "P",
@@ -86,14 +85,14 @@ def draw(state, family, steps, limit, last):
     d.rectangle((0, 56, SIDE-1, 583), "#28687e")
     map_view(d, state)
     text(d, 24, 28, "INKLINE TOWN", 24)
-    text(d, 225, 28, "ISLAND SURVEY   /   42", 15, MINT)
+    text(d, 225, 28, f'ISLAND   /   {state["seed"]}', 15, MINT)
     seconds = state["seconds"]
     text(d, SIDE-24, 28, f'{seconds//60:02d}m {seconds%60:02d}s    /    {steps} of {limit}', 17, GOLD, "rm")
     status = "LIMIT" if steps == limit and state["status"] == "PLAY" else state["status"]
     d.rectangle((SIDE, 0, W, 55), MINT if status == "WIN" else GOLD)
     text(d, SIDE+20, 28, NAMES[family], 21, INK)
     text(d, W-20, 28, status, 16, INK, "rm")
-    text(d, SIDE+21, 85, "CHARTER GOALS", 15, MINT)
+    text(d, SIDE+21, 85, f'YEAR {state["target"]["orders"]}    /    SCORE {state["development"]*100:.2f}', 15, MINT)
     s = progress(state)
     goals = state["target"]
     entries = [(NOUNS.get(k, k.title()), s[k], n) for k, n in goals.items() if k != "made"]
@@ -131,7 +130,7 @@ def draw(state, family, steps, limit, last):
         text(d, x, 570, value, 22)
     text(d, 24, 612, "MAYOR", 15, GOLD)
     text(d, 110, 612, last or "Found a settlement", 20)
-    text(d, SIDE-24, 612, f'{s["residents"]} residents   /   {s["citizens"]} citizens', 16, CREAM, "rm")
+    text(d, SIDE-24, 612, f'{s["residents"]} residents   /   {state["census"]["citizens"]} citizens', 16, CREAM, "rm")
     rank = ("Hamlet", "Village", "Town", "City")[state["rank"]]
     text(d, SIDE+22, 612, rank, 18, GOLD)
     text(d, W-22, 612, f'{state["orders"]} delivered', 16, CREAM, "rm")

@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/inklinetown-village-i01-standard"
-description = "Earn village rank and fulfil one crown order. Reach 72 residents including 24 citizens, 30 approval, 10 homes with bread, 8 with cloth and 10 with faith. Produce at least 10 wheat, 7 flour, 12 bread, 8 wool and 7 cloth in the last minute."
+description = "Govern island 68 for the entire 45-minute term."
 keywords = ["game", "inklinetown", "simulation", "standard-mode"]
 
 [metadata]
@@ -20,7 +20,7 @@ family = "village"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
 oracle = "full"
-instance_seed = 42
+instance_seed = 68
 expert_time_estimate_hours = 0.5
 
 [verifier]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 100.0
+timeout_sec = 360.0
 network_mode = "public"
 
 [environment]

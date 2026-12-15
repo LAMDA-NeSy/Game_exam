@@ -6,16 +6,16 @@
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Inkline Town has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `inklinetown` / `game-agent` |
-| Family / instance | `village` / seed 42 |
+| Family / instance | `village` / seed 68 |
 | Oracle | `full` |
-| Agent time budget | 100 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 360 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Earn village rank and fulfil one crown order. Reach 72 residents including 24 citizens, 30 approval, 10 homes with bread, 8 with cloth and 10 with faith. Produce at least 10 wheat, 7 flour, 12 bread, 8 wool and 7 cloth in the last minute.
+Govern island 68 for the entire 45-minute term. Average six annual scores. Each year awards up to 25 points for 50 residents, 20 for 15 fed homes, 15 for 35 approval, 20 for village rank and 20 for a cumulative number of completed crown deliveries equal to the year number. Each component scales proportionally from zero to its cap. Approval earns nothing in an empty town. A partial year counts in proportion to time elapsed while the town remains in play. A lost town keeps only completed years. Unplayed years contribute zero.
 
 ## Difficulty
-The decision budget is 44.
+270 decisions with seed 68.
 
 ## Reference solution
 The oracle replays a route through the public client.

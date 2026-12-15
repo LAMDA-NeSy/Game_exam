@@ -10,6 +10,6 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI, MiniHack/NLE and Inkline Town. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
-[Inkline Town integration notes](game_first_exam/benchmarks/inklinetown/README.md) — Use the game's headless town simulation and edit commands to plan settlements, production and requests. Five independently scored tasks run the pinned upstream logic as a build-time dependency. Cold builds require network access. Recordings are independent visualizations of engine data.
+[Inkline Town integration notes](game_first_exam/benchmarks/inklinetown/README.md) — Use the game's headless town simulation and edit commands to plan settlements, production and requests. Two independent six-year terms run the pinned upstream logic as a build-time dependency. Cold builds require network access. Recordings are independent visualizations of engine data.
 
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.

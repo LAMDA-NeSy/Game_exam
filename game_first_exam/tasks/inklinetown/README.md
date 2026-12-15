@@ -1,13 +1,14 @@
 # Inkline Town
 
-Each exam has one fixed instance. The full objective earns 1, any other valid outcome earns 0. All five scores have equal weight.
+Each island allows 270 decisions and 360 seconds of agent time. The annual targets are shared but the coasts and resources differ.
 
-| Exam | Goal | Decisions | Seconds | Reference |
-|---|---|---:|---:|---|
-| 1. [settlers](inklinetown-settlers-i01-standard/) | Settle at least 36 residents and feed at least 10 homes at the same time. | 12 | 240 | [Win](../../../docs/demos/inklinetown/settlers-win.mp4) |
-| 2. [smokehouse](inklinetown-smokehouse-i01-standard/) | Reach 36 residents and 9 fed homes. Produce at least 10 fish and 6 smoked fish in the last minute. | 18 | 220 | [Win](../../../docs/demos/inklinetown/smokehouse-win.mp4) |
-| 3. [industry](inklinetown-industry-i01-standard/) | Reach 64 residents, 15 fed homes and 25 approval. Produce at least 10 fish, 8 wood, 7 planks and 5 stone in the last minute. | 24 | 110 | [Win](../../../docs/demos/inklinetown/industry-win.mp4) |
-| 4. [provisions](inklinetown-provisions-i01-standard/) | Reach 72 residents and 30 approval with bread in at least 10 homes. Produce at least 10 fish, 12 wheat, 7 flour, 12 bread, 8 wool and 6 cloth in the last minute. | 32 | 105 | [Win](../../../docs/demos/inklinetown/provisions-win.mp4) |
-| 5. [village](inklinetown-village-i01-standard/) | Earn village rank and fulfil one crown order. Reach 72 residents including 24 citizens, 30 approval, 10 homes with bread, 8 with cloth and 10 with faith. Produce at least 10 wheat, 7 flour, 12 bread, 8 wool and 7 cloth in the last minute. | 44 | 100 | [Win](../../../docs/demos/inklinetown/village-win.mp4) |
+Average six annual scores. Each year awards up to 25 points for 50 residents, 20 for 15 fed homes, 15 for 35 approval, 20 for village rank and 20 for a cumulative number of completed crown deliveries equal to the year number. Each component scales proportionally from zero to its cap. Approval earns nothing in an empty town. A partial year counts in proportion to time elapsed while the town remains in play. A lost town keeps only completed years. Unplayed years contribute zero.
 
-[Loss control](../../../docs/demos/inklinetown/settlers-loss.mp4) · [Engine and setup](../../benchmarks/inklinetown/README.md)
+Each row contributes equally. The primary metric is `development` on a 0–1 scale. Step rewards are changes in that metric. Full credit sets both win and success.
+
+| Exam | Starting conditions | Seed | Decisions | Seconds | Reference |
+|---|---|---:|---:|---:|---|
+| 1. [settlers](inklinetown-settlers-i01-standard/) | Govern island 42 for the entire 45-minute term. | 42 | 270 | 360 | [Full score](../../../docs/demos/inklinetown/settlers-win.mp4) |
+| 2. [village](inklinetown-village-i01-standard/) | Govern island 68 for the entire 45-minute term. | 68 | 270 | 360 | [Full score](../../../docs/demos/inklinetown/village-win.mp4) |
+
+[Zero-score control](../../../docs/demos/inklinetown/settlers-loss.mp4) · [Engine and setup](../../benchmarks/inklinetown/README.md)

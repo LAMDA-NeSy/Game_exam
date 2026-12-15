@@ -8,14 +8,14 @@
 | Simulator / robot | `inklinetown` / `game-agent` |
 | Family / instance | `settlers` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 240 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 360 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Settle at least 36 residents and feed at least 10 homes at the same time.
+Govern island 42 for the entire 45-minute term. Average six annual scores. Each year awards up to 25 points for 50 residents, 20 for 15 fed homes, 15 for 35 approval, 20 for village rank and 20 for a cumulative number of completed crown deliveries equal to the year number. Each component scales proportionally from zero to its cap. Approval earns nothing in an empty town. A partial year counts in proportion to time elapsed while the town remains in play. A lost town keeps only completed years. Unplayed years contribute zero.
 
 ## Difficulty
-The decision budget is 12.
+270 decisions with seed 42.
 
 ## Reference solution
 The oracle replays a route through the public client.

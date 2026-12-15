@@ -2,9 +2,9 @@ BENCHMARK = "inklinetown"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
 PROFILES = {"native-state-v1"}
-METRICS = {"win"}
+METRICS = {"development"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'settlers': (42, 12), 'smokehouse': (42, 18), 'industry': (42, 24), 'provisions': (42, 32), 'village': (42, 44)}
+SCENARIOS = {'settlers': (42, 270), 'village': (68, 270)}
 
 
 def validate(value):
@@ -16,6 +16,6 @@ def validate(value):
     if value["capabilities"] != {"images": False, "action_mode": "text", "timing": "action-stepped",
                                   "native_truncation": False}:
         raise ValueError("Unexpected capabilities")
-    if value["metric_spec"] != {"primary": "win", "reducer": "family_macro",
+    if value["metric_spec"] != {"primary": "development", "reducer": "family_macro",
                                 "reducer_version": "1.0.0", "success_label": "task_solved"}:
         raise ValueError("Unexpected scoring rules")

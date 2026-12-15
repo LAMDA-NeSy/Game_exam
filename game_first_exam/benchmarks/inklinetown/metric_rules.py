@@ -1,15 +1,11 @@
 """Score the town panel and independently check the census against its households."""
 
-TARGETS = {
-    "settlers": dict(residents=36, food=10),
-    "smokehouse": dict(residents=36, food=9, made=dict(fish=10, smoked=6)),
-    "industry": dict(residents=64, food=15, approval=25,
-                     made=dict(fish=10, wood=8, planks=7, stone=5)),
-    "provisions": dict(residents=72, bread=10, approval=30,
-                       made=dict(fish=10, wheat=12, flour=7, bread=12, wool=8, cloth=6)),
-    "village": dict(rank=1, orders=1, residents=72, citizens=24, approval=30,
-                    bread=10, cloth=8, faith=10, made=dict(wheat=10, flour=7, bread=12, wool=8, cloth=7)),
-}
+from math import isclose
+
+YEAR = 450
+YEARS = 6
+GOALS = {"residents": 50, "food": 15, "approval": 35, "rank": 1}
+WEIGHTS = {"residents": 25, "food": 20, "approval": 15, "rank": 20, "orders": 20}
 GOODS = {"wood", "planks", "stone", "ore", "tools", "fish", "smoked", "wheat", "flour",
          "bread", "wool", "cloth", "furniture"}
 NEEDS = ("food", "bread", "cloth", "faith", "furniture")
@@ -17,20 +13,26 @@ NEEDS = ("food", "bread", "cloth", "faith", "furniture")
 
 def progress(state):
     c = state["census"]
-    return {"residents": c["settlers"] + c["citizens"], "citizens": c["citizens"],
-            **{key: c[key] for key in NEEDS},
-            **{key: state[key] for key in ("approval", "rank", "orders", "made")}}
+    return {"residents": c["settlers"] + c["citizens"], "food": c["food"],
+            "approval": state["approval"], "rank": state["rank"], "orders": state["orders"]}
 
 
-def qualifies(state, family):
-    goal = TARGETS[family]
-    totals = progress(state)
-    if state["state"] != "playing" or state["coins"] < 0:
-        return False
-    if "made" in goal and state["seconds"] < 60:
-        return False
-    return (all(totals[k] >= n for k, n in goal.items() if k != "made")
-            and all(totals["made"][k] >= n for k, n in goal.get("made", {}).items()))
+def target(year):
+    return {**GOALS, "orders": year}
+
+
+def annual(row, year):
+    goals = target(year)
+    return sum(weight * min(1, max(0, row[key]) / goals[key])
+               for key, weight in WEIGHTS.items() if key != "approval" or row["residents"])
+
+
+def development(state, years):
+    points = sum(annual(row, i) for i, row in enumerate(years, 1))
+    fraction = (state["seconds"] % YEAR) / YEAR
+    if fraction and state["state"] == "playing":
+        points += fraction * annual(progress(state), len(years) + 1)
+    return points / (YEARS * 100)
 
 
 def integer(value, lo=0, hi=None):
@@ -83,8 +85,10 @@ def validate_metrics(final, instance):
     seconds = m["seconds"]
     integer(seconds)
     lost = m["state"] == "lost"
-    if (m["state"] not in ("playing", "lost")
-            or m["reason"] not in (("bankrupt", "revolt", "abandoned", "dismissed") if lost else ("none",))
+    reasons = {"lost": ("bankrupt", "revolt", "abandoned", "dismissed"),
+               "over": ("over",), "playing": ("none",)}
+    if (m["state"] not in reasons or m["reason"] not in reasons[m["state"]]
+            or seconds > YEAR * YEARS or (not lost and (m["state"] == "over") != (seconds == YEAR * YEARS))
             or not 0 <= final["steps"] * 10 - seconds <= (9 if lost else 0)):
         raise ValueError("Inconsistent game clock or fate")
     integer(m["rank"], 0, min(3, seconds // 120))
@@ -101,7 +105,26 @@ def validate_metrics(final, instance):
             integer(value)
         if seconds >= 60 and made["bread"] % 2:
             raise ValueError("Bread is produced in pairs")
-    won = qualifies(m, family)
-    if (m["win"] != int(won) or final["return"] != int(won) or final["success"] != won
-            or final["terminated"] != (won or lost) or final["truncated"]):
+    years = m["years"]
+    completed = (seconds - int(lost)) // YEAR
+    if type(years) is not list or len(years) != completed:
+        raise ValueError("Missing or repeated annual report")
+    rank = orders = 0
+    for i, row in enumerate(years, 1):
+        if not isinstance(row, dict) or set(row) != set(WEIGHTS):
+            raise ValueError("Unknown annual series")
+        integer(row["residents"], 0, 4096 * 12)
+        integer(row["food"], 0, 4096)
+        integer(row["approval"], -100, 100)
+        integer(row["rank"], rank, 3)
+        integer(row["orders"], orders, i * YEAR // 270)
+        rank, orders = row["rank"], row["orders"]
+    if (rank > m["rank"] or orders > m["orders"]
+            or (years and not lost and seconds % YEAR == 0 and years[-1] != progress(m))):
+        raise ValueError("Annual report conflicts with the final census")
+    value = development(m, years)
+    if (type(m["development"]) not in (int, float) or m["development"] != value
+            or m["win"] != int(value == 1) or final["success"] != (value == 1)
+            or not isclose(final["return"], value, abs_tol=1e-10, rel_tol=0)
+            or final["terminated"] != (m["state"] != "playing") or final["truncated"]):
         raise ValueError("Inconsistent town verdict")

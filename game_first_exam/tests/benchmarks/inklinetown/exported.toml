@@ -7,21 +7,6 @@ source_task = "Inkline Town-settlers"
 protocol = "game-standard/2.2"
 
 [[tasks]]
-name = "inklinetown-smokehouse-i01-standard"
-source_task = "Inkline Town-smokehouse"
-protocol = "game-standard/2.2"
-
-[[tasks]]
-name = "inklinetown-industry-i01-standard"
-source_task = "Inkline Town-industry"
-protocol = "game-standard/2.2"
-
-[[tasks]]
-name = "inklinetown-provisions-i01-standard"
-source_task = "Inkline Town-provisions"
-protocol = "game-standard/2.2"
-
-[[tasks]]
 name = "inklinetown-village-i01-standard"
 source_task = "Inkline Town-village"
 protocol = "game-standard/2.2"

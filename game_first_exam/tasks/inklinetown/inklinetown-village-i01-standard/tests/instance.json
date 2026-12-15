@@ -11,14 +11,14 @@
   "benchmark": "inklinetown",
   "env_id": "inklinetown-village",
   "family": "village",
-  "seed": 42,
-  "max_steps": 44,
+  "seed": 68,
+  "max_steps": 270,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "development",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "76938f68b0b6a44235c85d1a4e73cf6640af3b64607c74ad753f1bf2d2135177"
+  "initial_state_sha256": "26f48ee4e2b43ec5e64c51d51e927bb2f9639ed0edaa56016e76b93523fc5270"
 }

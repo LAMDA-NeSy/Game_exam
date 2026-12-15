@@ -1,6 +1,6 @@
 # Inkline Town
 
-Start as mayor of a small, rich island. Extend the ring road, give settlers a place to live and connect workshops to local resources. Later exams ask you to coordinate production with deliveries to homes, improve street appeal and answer the crown.
+Start as mayor of a small, rich island. Extend the ring road, give settlers a place to live and connect workshops to local resources. Sustain the town across six annual reviews on each of two islands, including winter shortages and crown deliveries.
 
 ## Original game and attribution
 
@@ -24,15 +24,11 @@ Node 24 runs the author's TypeScript headless entry point directly. The game cre
 
 The read-only view projects the island, building status and staff, household needs, town panel, notices and open crown request. A state fingerprint also commits to the charter and action history. The agent receives structured observations. The recording draws an independent overhead survey of the same map with the latest mayoral command and goals. Buildings and trees use diagram symbols. The centre H marks the hall. Each frame represents a decision boundary, including the initial state.
 
-| Exam | Focus | Reference decisions | Budget |
-|---|---|---:|---:|
-| settlers | Feed ten homes and reach 36 residents | 4 | 12 |
-| smokehouse | Fish locally and smoke the catch | 9 | 18 |
-| industry | Supply food, timber, planks and stone at once | 15 | 24 |
-| provisions | Serve bread while maintaining food and textile production | 21 | 32 |
-| village | Earn village rank, fulfil a crown order and retain citizens | 30 | 44 |
-
-Check all requirements simultaneously, including a nonnegative treasury and a town still in play. Production objectives use the original goods panel's rolling minute and require at least one complete minute. Buying goods leaves local production unchanged. The isolated verifier checks the game clock, residential tiers and capacity, household needs against the census, production report, rank, crown deliveries and terminal flags. The adapter accepts any route that meets the thresholds.
+Each 45-minute term spans six 450-second years. The simulator preserves
+each completed annual census summary in the state fingerprint. The verifier
+checks the clock, household totals, rank, production report, cumulative crown
+orders and final annual report. Towns can lose through bankruptcy, revolt,
+abandonment or dismissal. The unmodified game determines the end of term.
 
 ## Standalone setup
 
@@ -46,8 +42,13 @@ python runtime_files.py "$INKLINETOWN_PATH"
 
 ## Standard evaluation
 
-Version 2.0.0 sets the agent deadlines to 240 / 220 / 110 / 105 / 100 seconds in exam order. The simulator retains the same challenges, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
+[Version 3.0.0](../../tasks/inklinetown/README.md) runs 2 independent trials. Each island allows 270 decisions and 360 seconds of agent time. The annual targets are shared but the coasts and resources differ.
 
-Each of the [five exams](../../tasks/inklinetown/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Average six annual scores. Each year awards up to 25 points for 50 residents, 20 for 15 fed homes, 15 for 35 approval, 20 for village rank and 20 for a cumulative number of completed crown deliveries equal to the year number. Each component scales proportionally from zero to its cap. Approval earns nothing in an empty town. A partial year counts in proportion to time elapsed while the town remains in play. A lost town keeps only completed years. Unplayed years contribute zero.
 
-Run `bash game_first_exam/tests/benchmarks/inklinetown/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
+The suite averages `development` across trials on a 0–1 scale. Only 1 sets win and success.
+Step rewards are changes in the current score. Agent time includes planning and tool calls.
+Each run starts from a fresh native state and is reproducible with its published seed.
+
+Run `bash game_first_exam/tests/benchmarks/inklinetown/verify_harbor.command` with Docker
+and the project Harbor environment active to check all reference routes and a zero-score control.

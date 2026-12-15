@@ -1,10 +1,10 @@
 # Inkline Town · settlers
 
-Settle at least 36 residents and feed at least 10 homes at the same time. Full completion scores 1. Any other outcome scores 0.
+Govern island 42 for the entire 45-minute term. Average six annual scores. Each year awards up to 25 points for 50 residents, 20 for 15 fed homes, 15 for 35 approval, 20 for village rank and 20 for a cumulative number of completed crown deliveries equal to the year number. Each component scales proportionally from zero to its cap. Approval earns nothing in an empty town. A partial year counts in proportion to time elapsed while the town remains in play. A lost town keeps only completed years. Unplayed years contribute zero.
 
 ## Rules and controls
 
-You are the mayor on a small, rich island at the start of a 45-minute term. Every threshold is a minimum. Meet all goals together with a nonnegative treasury at the end of a decision. A lost town ends the attempt. Each command advances 10 seconds of game time. The game pauses while you think.
+You are the mayor on a small, rich island at the start of a 45-minute term. Each decision advances 10 game seconds. Six years of 450 seconds each span the full term. The game pauses while you plan. Bankruptcy, revolt, abandonment or dismissal can end play early. Protect homes and factories with firewatch stations. Winters can strain food stocks.
 
 ## Map
 
@@ -47,13 +47,13 @@ A cottage can rise to a citizens' home with bread, cloth, faith, local appeal of
 
 ## Observation and scoring
 
-Read `target` for the minima. Residents equal `census.settlers` plus `census.citizens`. Needs in `census` count homes currently supplied. `made` reports local output per minute, initially null and estimated at 30–50 seconds. Production goals first count at 60 seconds, then always use the most recent 60 seconds. `stock` counts goods in storage. `orders` counts completed crown deliveries and `crown` shows any open order with seconds left. `ledger` reports the latest taxes, trade, upkeep and administration per minute. `approval` moves toward `outlook` over time.
+Read `target` for the current year’s ceilings and `years` for completed annual reports. Residents equal `census.settlers` plus `census.citizens`. Needs in `census` count homes currently supplied. `made` reports local output per minute, initially null and estimated at 30–50 seconds. After 60 seconds the report covers the most recent minute. `stock` counts goods in storage. `orders` counts completed crown deliveries and `crown` shows any open order with seconds left. `ledger` reports the latest taxes, trade, upkeep and administration per minute. `approval` moves toward `outlook` over time.
 
-Each `houses` row gives [x, y, map symbol, residents, needs, appeal]. Needs use F for food, B for bread, C for cloth, R for faith, T for furniture and dashes for missing needs. Each `buildings` row gives [kind, x, y, size, status, assigned staff, staff needed, inventory, upgrade level]. `status` at the top level is PLAY, WIN or LOSS. Reward is 1 only for success. Stop when the client reports `done`, including time and step limits.
+Each `houses` row gives [x, y, map symbol, residents, needs, appeal]. Needs use F for food, B for bread, C for cloth, R for faith, T for furniture and dashes for missing needs. Each `buildings` row gives [kind, x, y, size, status, assigned staff, staff needed, inventory, upgrade level]. `status` at the top level is PLAY, WIN, OVER or LOSS. The current score is `development` on a 0–1 scale. Rewards are changes in this score. Only 1 counts as full success. Stop when the client reports `done`, including time and step limits.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 12 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 270 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient
@@ -77,6 +77,6 @@ The network is open. You may install packages (pip, apt), and you may search for
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
-You have 240 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+You have 360 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
 This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

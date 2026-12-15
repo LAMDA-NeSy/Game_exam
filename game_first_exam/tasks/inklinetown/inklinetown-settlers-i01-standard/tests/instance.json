@@ -12,13 +12,13 @@
   "env_id": "inklinetown-settlers",
   "family": "settlers",
   "seed": 42,
-  "max_steps": 12,
+  "max_steps": 270,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "development",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "ccef40b2bb281406867ee3f12c82189b79077c12e24651038e5cb27e2d9cf65b"
+  "initial_state_sha256": "4b67da4b5c17dbdc9b04beb579b83fc523388b2bae10a8787b90ab61804d00f1"
 }

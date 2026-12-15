@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/inklinetown-settlers-i01-standard"
-description = "Settle at least 36 residents and feed at least 10 homes at the same time."
+description = "Govern island 42 for the entire 45-minute term."
 keywords = ["game", "inklinetown", "simulation", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 240.0
+timeout_sec = 360.0
 network_mode = "public"
 
 [environment]
