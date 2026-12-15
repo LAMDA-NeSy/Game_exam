@@ -1,0 +1,19 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:crowds-files-0.9.0@sha256:13bfa90338ba745a992c4933000e8765e68f4f5574736b2e24bda22f585b78ec",
+  "source": "game_first_exam/benchmarks/crowds",
+  "files": {
+    "Connection.js": "447b784f243fba48eb693f152a9297fe2b513bc1112197c727fd28db87fabaf8",
+    "Peep.js": "21d1a5c4d6fad3a343d68994d2f01641a09fd2baa993f96e5e1155a3d97f1a10",
+    "Simulations.js": "19a012bd8510efc592fc9408e74163ff8db34328f3245c7eeffea1755eb62de3",
+    "UPSTREAM-LICENSE": "5537d4d10b76b81b6e8dfd8b644480a4b1efa332fbb0cdb61126c5be781ef7b4",
+    "adapter.py": "a7c3cda9e9a5ced968e412745851336dddf106da2cabc592135584837819811f",
+    "engine.cjs": "b1c38f1492d77d807cd62dfe85b86b0a7c4ed9e7251b8a9b48602e15eb48ffe6",
+    "headless.cjs": "26f75b526c5ae3ab3170136af97d51e4fe6b85bb9e16336ee5827721c3307b5a",
+    "instance_schema.py": "bc4623e3f8d447bdb10a113644bd2cf59090e7ea278dc273467fb8c931fac55d",
+    "metric_rules.py": "234c9d858e28b26aeb0fdd2e2b44c0f2230fcc55174c7c18ec26deb2802f02e3",
+    "native_game.py": "487c6327dbacb4c1b96229f4ea8ea7f9f8296140a632606379024cbbfdbc6bc5",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "scenarios.json": "6a17481e86cd80ce1a83558a4a5c13d94fa5ed43fd26efd0589fa11554a8d810",
+    "spectator.py": "ca7fdfbe075b3c846ac6e81f0142f3507039d7818b2301ec11761262f7572bf5"
+  }
+}

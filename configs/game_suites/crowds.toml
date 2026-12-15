@@ -1,0 +1,80 @@
+schema_version = "game-suite/2.1"
+version = "9.0.0"
+tier = "development"
+name = "games-crowds-v9.0.0"
+files_images = ["connection-files", "game-files", "crowds-files"]
+
+[[tasks]]
+name = "crowds-bridge-i01-standard"
+benchmark = "crowds"
+family = "bridge"
+
+[[tasks]]
+name = "crowds-cascade-i01-standard"
+benchmark = "crowds"
+family = "cascade"
+
+[[tasks]]
+name = "crowds-deadline-i01-standard"
+benchmark = "crowds"
+family = "deadline"
+
+[[tasks]]
+name = "crowds-firebreak-i01-standard"
+benchmark = "crowds"
+family = "firebreak"
+
+[[tasks]]
+name = "crowds-quarantine-i01-standard"
+benchmark = "crowds"
+family = "quarantine"
+
+[[tasks]]
+name = "crowds-lifeline-i01-standard"
+benchmark = "crowds"
+family = "lifeline"
+
+[[tasks]]
+name = "crowds-spark-i01-standard"
+benchmark = "crowds"
+family = "spark"
+
+[[tasks]]
+name = "crowds-threshold-i01-standard"
+benchmark = "crowds"
+family = "threshold"
+
+[[tasks]]
+name = "crowds-tipping-i01-standard"
+benchmark = "crowds"
+family = "tipping"
+
+[[tasks]]
+name = "crowds-coalition-i01-standard"
+benchmark = "crowds"
+family = "coalition"
+
+[[tasks]]
+name = "crowds-balance-i01-standard"
+benchmark = "crowds"
+family = "balance"
+
+[[tasks]]
+name = "crowds-consensus-i01-standard"
+benchmark = "crowds"
+family = "consensus"
+
+[[tasks]]
+name = "crowds-forum-i01-standard"
+benchmark = "crowds"
+family = "forum"
+
+[[tasks]]
+name = "crowds-dissent-i01-standard"
+benchmark = "crowds"
+family = "dissent"
+
+[[tasks]]
+name = "crowds-pluralism-i01-standard"
+benchmark = "crowds"
+family = "pluralism"

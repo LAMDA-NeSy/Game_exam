@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "crowds",
+  "env_id": "crowds-lifeline",
+  "family": "lifeline",
+  "seed": 51606,
+  "max_steps": 60,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "coverage",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "5cbf3f4d275bc3f7812ff46bdd4f8306af2914fe422ba18458b34984bb71a1f1"
+}

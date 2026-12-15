@@ -1,0 +1,77 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "crowds-bridge-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-bridge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-cascade-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-cascade"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-deadline-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-deadline"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-firebreak-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-firebreak"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-quarantine-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-quarantine"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-lifeline-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-lifeline"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-spark-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-spark"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-threshold-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-threshold"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-tipping-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-tipping"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-coalition-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-coalition"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-balance-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-balance"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-consensus-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-consensus"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-forum-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-forum"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-dissent-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-dissent"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crowds-pluralism-i01-standard"
+source_task = "The Wisdom and/or Madness of Crowds-pluralism"
+protocol = "game-standard/2.2"

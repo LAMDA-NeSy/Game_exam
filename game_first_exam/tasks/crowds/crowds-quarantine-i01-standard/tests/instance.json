@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "crowds",
+  "env_id": "crowds-quarantine",
+  "family": "quarantine",
+  "seed": 41605,
+  "max_steps": 42,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "coverage",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "ff7c6e89d1658463c8d306ea3a9848fd5fa9c69b22a8c85266a11e9ec2498386"
+}
