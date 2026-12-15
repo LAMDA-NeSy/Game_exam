@@ -2,7 +2,7 @@ FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49
 ENV PYTHONUNBUFFERED=1 MPLBACKEND=Agg
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:pyleste-files-0.1.0@sha256:2132f2946920afe8a29f738999906212d13abf00bd72cdddc1b79b40da0cd31a /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:pyleste-files-0.1.0@sha256:53aa9353a71600cfebba60652c4b37c2cd07bc22dfc6916b2a35e2874fee06c9 /requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir -r /srv/requirements.txt
 RUN git clone https://github.com/CelesteClassic/Pyleste /srv/pyleste \
     && git -C /srv/pyleste checkout db213e980908fb69c9ba7ddd3d4f215a450bc50f \
@@ -14,8 +14,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:pyleste-files-0.1.0@sha256:2132f2946920afe8a29f738999906212d13abf00bd72cdddc1b79b40da0cd31a /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:pyleste-files-0.1.0@sha256:2132f2946920afe8a29f738999906212d13abf00bd72cdddc1b79b40da0cd31a /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:pyleste-files-0.1.0@sha256:53aa9353a71600cfebba60652c4b37c2cd07bc22dfc6916b2a35e2874fee06c9 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:pyleste-files-0.1.0@sha256:53aa9353a71600cfebba60652c4b37c2cd07bc22dfc6916b2a35e2874fee06c9 /instance_schema.py /srv/instance_schema.py
 COPY instance.json /srv/instance.json
 ENV PYLESTE_DIR=/srv/pyleste
 WORKDIR /srv

@@ -224,7 +224,7 @@ class Adapter:
                     if 0 <= xx < 128 and 0 <= yy < 128:
                         if c == 8 and over:
                             c = over
-                        P[xx, yy] = PALETTE[c & 15]
+                        P[yy, xx] = PALETTE[c & 15]
 
     def _map_layer(self, P, rx, ry, layers):
         for ty in range(16):
@@ -243,7 +243,7 @@ class Adapter:
                     x = int(round(cx)) + dx
                     y = int(round(cy)) + dy
                     if 0 <= x < 128 and 0 <= y < 128:
-                        P[x, y] = c
+                        P[y, x] = c
 
     def _player_spr(self, g, p, mask):
         on_ground = p.is_solid(0, 1)
