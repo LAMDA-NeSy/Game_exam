@@ -18,8 +18,7 @@ robot = "game-agent"
 family = "custom-tower"
 dynamics = "static"
 protocol = "game-standard/2.2"
-oracle = "none"
-oracle_evidence = "No shipped reference solution: the calibration solution was replay-verified offline against the pinned emulator (see the benchmark README)."
+oracle = "full"
 instance_seed = 2
 expert_time_estimate_hours = 0.5
 

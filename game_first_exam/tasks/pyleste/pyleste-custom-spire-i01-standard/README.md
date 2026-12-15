@@ -7,7 +7,7 @@
 | Twin | — (none: Pyleste has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `pyleste` / `game-agent` |
 | Family / instance | `custom-spire` / seed 3 |
-| Oracle | `none` — No shipped reference solution: the calibration solution was replay-verified offline against the pinned emulator (see the benchmark README). |
+| Oracle | `full` |
 | Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
@@ -18,7 +18,7 @@ Climb the frozen custom spire room: one spring launch, then timed up-dashes at f
 Custom room: a spring bounce and a chain of four balloon dash refills; the dashes must be timed near the top of each ascent and up-spikes punish a wrong step.
 
 ## Reference solution
-None shipped (`oracle = none`). A scripted spring-and-dash controller was replayed on the pinned emulator: 79 frames to the room exit. The calibration inputs are not part of the task image.
+See `solution/`. `solve.sh` replays `actions.json` through the public client: 79 frames to the room exit (replay-verified against the pinned emulator).
 
 ## Verification
 The isolated verifier checks the sealed trusted record: `completion_score` is 100 only for the native room-exit outcome (`outcome = "exited"`), `native_frames` equals the accepted step count, `native_max_frames` equals the frozen frame budget, and the outcome is consistent with the native ending. It does not replay the trajectory. Pyleste has no pixel output, so there is no audit video.

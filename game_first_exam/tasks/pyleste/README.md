@@ -34,7 +34,8 @@ needed.
 
 Replay-verified solutions used for calibration: 100 m room 67 frames, 2100 m room
 34 frames, custom tower 147 frames, custom spire 79 frames; a spike death is detected
-in 10 frames.
+in 10 frames. All four tasks ship that replay under `solution/`
+(`oracle = full`).
 
 ## Calibration TODO (before real evaluation)
 
