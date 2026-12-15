@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/technitilt-prism-i01-standard"
-description = "On table 1, reach at least 70 points, boss HP at most 1000 and coreBalls at least 1 simultaneously before losing. A higher boss rank satisfies the HP condition."
+description = "Start on table 1 and maximize boss defeats and native points in one five-boss run."
 keywords = ["game", "technitilt", "arcade", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 180.0
+timeout_sec = 300.0
 network_mode = "public"
 
 [environment]

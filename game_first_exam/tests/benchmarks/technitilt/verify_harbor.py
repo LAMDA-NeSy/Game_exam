@@ -30,7 +30,8 @@ def verify(job, expected, score):
         final = json.loads((data / "final.json").read_text())
         reward = json.loads((path.parent / "verifier/reward.json").read_text())
         recording = json.loads((data / "recording.json").read_text())
-        if (final["reason"] not in ("native_terminated", "step_limit") or final["metrics"]["win"] != score
+        if (final["reason"] not in ("native_terminated", "step_limit") or final["metrics"]["pinball_score"] != score
+                or final["metrics"]["win"] != score
                 or reward["result_valid"] != 1 or reward["primary_score"] != score
                 or any(reward[k] for k in ("infra_error", "sim_error", "environment_error"))):
             raise ValueError(f"Unexpected result for {name}")
@@ -64,7 +65,7 @@ def main():
     task_conventions.normalize(task)
     stamp_mtimes.stamp_tree(str(task), full=True)
     run("loss", ["-c", str(config)], {CONTROL}, 0)
-    print(f"PASS: 8 wins and one loss. Results in {batch}")
+    print(f"PASS: 2 wins and one loss. Results in {batch}")
 
 
 if __name__ == "__main__":

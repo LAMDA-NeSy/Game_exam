@@ -8,14 +8,16 @@
 | Simulator / robot | `technitilt` / `game-agent` |
 | Family / instance | `prism` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 180 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 300 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-On table 1, reach at least 70 points, boss HP at most 1000 and coreBalls at least 1 simultaneously before losing. A higher boss rank satisfies the HP condition.
+Start on table 1 and maximize boss defeats and native points in one five-boss run.
+
+Defeat up to five consecutive bosses in one run. Each boss defeated earns 12 points. Native points earn another 40 × min(points / 50,000, 1). The normalized score is the sum divided by 100. Full credit requires all five bosses and at least 50,000 native points. A loss or budget stop retains credit based on the final state.
 
 ## Difficulty
-The decision budget is 30.
+The decision budget is 1250. Tables alternate after each boss.
 
 ## Reference solution
 The oracle replays a route through the public client.

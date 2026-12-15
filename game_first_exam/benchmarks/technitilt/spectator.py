@@ -1,4 +1,5 @@
 from math import cos, sin
+from metric_rules import defeated, score
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -14,9 +15,9 @@ def draw(s, family, steps, limit):
         x, y = 56 + x*.7, 14 + y*.7
         d.ellipse((x-5, y-5, x+5, y+5), "#ffffff" if role == "core" else "#ffbf65")
     for i, line in enumerate(["TECHNICOLOR TILT", family.upper(), s["phase"].upper(),
-                              f"Points   {s['points']}", f"Boss HP   {s['hp']}",
-                              f"Reserve   {s['coreBalls']}", f"Charge   {s['power']:.2f}",
-                              f"Actions   {steps} / {limit}", s["status"]]):
+                              f"Points   {s['points']:,.2f}", f"Boss HP   {s['hp']:.2f}",
+                              f"Reserve   {s['coreBalls']}", f"Bosses defeated   {defeated(s)} / 5",
+                              f"Actions   {steps} / {limit}", f"Score   {100 * score(s):.2f} / 100"]):
         d.text((370, 36+i*47), line, "#71e5ce" if i in (0, 8) else "white",
                font=ImageFont.load_default(size=22))
     return np.asarray(im)

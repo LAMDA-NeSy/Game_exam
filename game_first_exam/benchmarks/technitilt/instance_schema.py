@@ -2,9 +2,9 @@ BENCHMARK = "technitilt"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
 PROFILES = {"native-state-v1"}
-METRICS = {"win"}
+METRICS = {"pinball_score"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'prism': (42, 30), 'arc': (42, 36), 'glow': (42, 47), 'flare': (42, 62), 'pulse': (42, 76), 'corona': (42, 81), 'nova': (42, 107), 'spectrum': (42, 107)}
+SCENARIOS = {"prism": (42, 1250), "arc": (42, 1250)}
 
 
 def validate(value):
@@ -16,6 +16,6 @@ def validate(value):
     if value["capabilities"] != {"images": False, "action_mode": "enum", "timing": "action-stepped",
                                   "native_truncation": False}:
         raise ValueError("Unexpected capabilities")
-    if value["metric_spec"] != {"primary": "win", "reducer": "family_macro",
+    if value["metric_spec"] != {"primary": "pinball_score", "reducer": "family_macro",
                                 "reducer_version": "1.0.0", "success_label": "task_solved"}:
         raise ValueError("Unexpected scoring rules")

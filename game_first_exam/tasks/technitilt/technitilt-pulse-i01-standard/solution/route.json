@@ -1,9 +1,0 @@
-[
-  "launch", "launch", "idle", "idle", "right", "idle", "left", "idle", "left", "idle",
-  "both", "both", "both", "left", "right", "both", "right", "idle", "idle", "both",
-  "both", "both", "right", "idle", "right", "left", "both", "both", "idle", "both",
-  "idle", "idle", "idle", "pick0", "left", "idle", "idle", "right", "both", "both",
-  "right", "left", "idle", "idle", "pick0", "right", "right", "right", "right", "both",
-  "left", "idle", "idle", "left", "idle", "both", "right", "both", "left", "idle",
-  "idle", "idle", "pick0", "idle", "left", "idle"
-]

@@ -71,6 +71,45 @@ class NativeTests(unittest.TestCase):
         game.step("idle")
         self.assertEqual(game.observe()["phase"], "battle")
 
+    def test_progress(self):
+        for phase, rank, hp, points, count, value in (
+            ("transition", 0, 0, 2500, 1, .14),
+            ("launch", 1, 1400, 2500, 1, .14),
+            ("battle", 2, 1, 55000, 2, .64),
+            ("lose", 3, 1500, 25000, 3, .56),
+            ("win", 4, 0, 25000, 5, .80),
+            ("win", 4, 0, 50000, 5, 1.0),
+        ):
+            with self.subTest(phase=phase, rank=rank, points=points):
+                metrics = dict(phase=phase, rank=rank, hp=hp, points=points, coreBalls=0,
+                               bosses_defeated=count, win=int(value == 1), family="prism", pinball_score=value)
+                final = dict(metrics=metrics, success=value == 1, terminated=phase in ("win", "lose"), truncated=False)
+                final["return"] = value
+                validate_metrics(final, load(CONTROL))
+                with self.assertRaises(ValueError):
+                    validate_metrics(dict(final, metrics=dict(metrics, bosses_defeated=count + 1)), load(CONTROL))
+                with self.assertRaises(ValueError):
+                    validate_metrics(dict(final, metrics=dict(metrics, hp=0 if hp else 1)), load(CONTROL))
+                with self.assertRaises(ValueError):
+                    validate_metrics(dict(final, metrics=dict(metrics, pinball_score=.1)), load(CONTROL))
+
+    def test_live_partial_credit(self):
+        game = Adapter(load(CONTROL))
+        self.addCleanup(game.close)
+        moves = json.loads((CONTROL / "solution/route.json").read_text())
+        total = 0
+        for move in moves:
+            result = game.step(move)
+            total += result.reward
+            if game.state["phase"] == "transition":
+                break
+        self.assertFalse(result.terminated)
+        self.assertFalse(game.success())
+        self.assertEqual(game.metrics()["bosses_defeated"], 1)
+        self.assertAlmostEqual(total, game.metrics()["pinball_score"])
+        self.assertGreater(total, .12)
+        self.assertLess(total, 1)
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:
@@ -89,7 +128,7 @@ class NativeTests(unittest.TestCase):
 
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 8)
+        self.assertEqual(len(cases), 2)
         cases.append((CONTROL, EXAM / "tests/benchmarks/technitilt/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:

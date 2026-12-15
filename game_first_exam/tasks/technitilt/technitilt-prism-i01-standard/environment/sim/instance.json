@@ -12,10 +12,10 @@
   "env_id": "technitilt-prism",
   "family": "prism",
   "seed": 42,
-  "max_steps": 30,
+  "max_steps": 1250,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "pinball_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"

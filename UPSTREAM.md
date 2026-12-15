@@ -10,6 +10,6 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI, MiniHack/NLE and Technicolor Tilt. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
-[Technicolor Tilt integration notes](game_first_exam/benchmarks/technitilt/README.md) — Two pinball tables with increasing score and reserve objectives. Cold builds fetch the pinned release. Replays use schematic views.
+[Technicolor Tilt integration notes](game_first_exam/benchmarks/technitilt/README.md) — Two independent runs with alternating tables, five consecutive bosses and partial credit for points. Cold builds fetch the pinned release. Replays use schematic views.
 
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.
