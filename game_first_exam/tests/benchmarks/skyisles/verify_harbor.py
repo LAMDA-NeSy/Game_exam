@@ -48,7 +48,7 @@ def main():
     suite, plans = load_suite("skyisles")
 
     def run(label, args, expected, score):
-        concurrency = int(os.environ.get("SKYISLES_ORACLE_WORKERS", "1"))
+        concurrency = int(os.environ.get("GAME_ORACLE_WORKERS", "1"))
         subprocess.run(["harbor", "run", *args, "--n-concurrent", str(concurrency), "-c", "configs/harbor/oracle.json",
                         "--plugin", "game_harbor:GameRecords", "--jobs-dir", str(batch),
                         "--job-name", label, "-y"], cwd=ROOT, check=True)

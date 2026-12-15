@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/skyisles-stars-i01-standard"
-description = "Play the full five-chime mural sequence and enter the portal to the bonus island. A single respawn or wrong chime ends this exam in failure."
+description = "Visit 7 distinct outer islands, play the five chimes in mural order and enter the portal to the bonus island."
 keywords = ["game", "skyisles", "platformer", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 190.0
+timeout_sec = 135.0
 network_mode = "public"
 
 [environment]

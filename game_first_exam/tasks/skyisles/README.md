@@ -1,13 +1,13 @@
 # Sky Isles
 
-Each exam has one fixed instance. The full objective earns 1, any other valid outcome earns 0. All five scores have equal weight.
+Each run covers the whole game. Earn up to 20% for distinct outer islands visited, scaled linearly up to the target. An island counts when standing on it at a decision boundary. Home, bonus and bridges do not count. Earn 10% for each note in the longest correct prefix of the mural, up to 50%. Playing the wrong note resets the current sequence but preserves the best prefix. Respawns are allowed. Crossing the open portal ends the run and awards 30%. A cutoff keeps earned points. The suite averages the five scores equally.
 
-| Exam | Goal | Decisions | Seconds | Reference |
-|---|---|---:|---:|---|
-| 1. [meadow](skyisles-meadow-i01-standard/) | Land on the grass of the meadow island. The bridge does not count. | 125 | 240 | [Win](../../../docs/demos/skyisles/meadow-win.mp4) |
-| 2. [sun](skyisles-sun-i01-standard/) | Play the first chime of the mural correctly. | 225 | 240 | [Win](../../../docs/demos/skyisles/sun-win.mp4) |
-| 3. [leaf](skyisles-leaf-i01-standard/) | Play the first two chimes of the mural in order. | 435 | 210 | [Win](../../../docs/demos/skyisles/leaf-win.mp4) |
-| 4. [harmony](skyisles-harmony-i01-standard/) | Play the full five-chime mural sequence to open the portal. | 790 | 200 | [Win](../../../docs/demos/skyisles/harmony-win.mp4) |
-| 5. [stars](skyisles-stars-i01-standard/) | Play the full five-chime mural sequence and enter the portal to the bonus island. A single respawn or wrong chime ends this exam in failure. | 610 | 190 | [Win](../../../docs/demos/skyisles/stars-win.mp4) |
+| Exam | Outer islands | Decisions | Seconds | Reference |
+|---|---:|---:|---:|---|
+| 1. [meadow](skyisles-meadow-i01-standard/) | 3 | 760 | 235 | [Win](../../../docs/demos/skyisles/meadow-win.mp4) |
+| 2. [sun](skyisles-sun-i01-standard/) | 4 | 690 | 210 | [Win](../../../docs/demos/skyisles/sun-win.mp4) |
+| 3. [leaf](skyisles-leaf-i01-standard/) | 5 | 620 | 185 | [Win](../../../docs/demos/skyisles/leaf-win.mp4) |
+| 4. [harmony](skyisles-harmony-i01-standard/) | 6 | 550 | 160 | [Win](../../../docs/demos/skyisles/harmony-win.mp4) |
+| 5. [stars](skyisles-stars-i01-standard/) | 7 | 480 | 135 | [Win](../../../docs/demos/skyisles/stars-win.mp4) |
 
 [Loss control](../../../docs/demos/skyisles/meadow-loss.mp4) · [Engine and setup](../../benchmarks/skyisles/README.md)

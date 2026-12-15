@@ -8,14 +8,16 @@
 | Simulator / robot | `skyisles` / `game-agent` |
 | Family / instance | `harmony` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 200 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 160 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Play the full five-chime mural sequence to open the portal.
+Visit 6 distinct outer islands, play the five chimes in mural order and enter the portal to the bonus island.
+
+See [instructions](instruction.md) for the score formula.
 
 ## Difficulty
-The decision budget is 790.
+550 decisions.
 
 ## Reference solution
 The oracle replays a route through the public client.

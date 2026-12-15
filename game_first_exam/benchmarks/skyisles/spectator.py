@@ -12,13 +12,7 @@ INK, DEEP, PALE, PAPER = "#193654", "#142C48", "#ACC7DA", "#FFFBEA"
 GOLD, AQUA = "#FFCD6B", "#5DE1BD"
 COLORS = {"sun": GOLD, "leaf": "#FCA893", "moon": AQUA,
           "wave": "#80DAFF", "star": "#CCB1FF"}
-GOALS = {
-    "meadow": "Land on Meadow",
-    "sun": "Ring the Sun chime",
-    "leaf": "Ring Sun and Leaf",
-    "harmony": "Play all five chimes",
-    "stars": "Reach Star Isle",
-}
+GOALS = {'meadow': '3 islands + portal', 'sun': '4 islands + portal', 'leaf': '5 islands + portal', 'harmony': '6 islands + portal', 'stars': '7 islands + portal'}
 
 
 def project(x, y, z):

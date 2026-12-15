@@ -12,13 +12,13 @@
   "env_id": "skyisles-leaf",
   "family": "leaf",
   "seed": 42,
-  "max_steps": 435,
+  "max_steps": 620,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "performance",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "e77ad2acd1c58aadb1303a55b5b2abb744e4a04ae67b263196a8c89a8c5dd526"
+  "initial_state_sha256": "fd15ba1afee8c2fe2cc207915b7950c463e3ec938a59bdbbb8c34d2e7629343a"
 }

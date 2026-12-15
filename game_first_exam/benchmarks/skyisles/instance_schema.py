@@ -2,9 +2,9 @@ BENCHMARK = "skyisles"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
 PROFILES = {"native-state-v1"}
-METRICS = {"win"}
+METRICS = {"performance"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'meadow': (42, 125), 'sun': (42, 225), 'leaf': (42, 435), 'harmony': (42, 790), 'stars': (42, 610)}
+SCENARIOS = {'meadow': (42, 760), 'sun': (42, 690), 'leaf': (42, 620), 'harmony': (42, 550), 'stars': (42, 480)}
 
 
 def validate(value):
@@ -16,6 +16,6 @@ def validate(value):
     if value["capabilities"] != {"images": False, "action_mode": "enum", "timing": "action-stepped",
                                   "native_truncation": False}:
         raise ValueError("Unexpected capabilities")
-    if value["metric_spec"] != {"primary": "win", "reducer": "family_macro",
+    if value["metric_spec"] != {"primary": "performance", "reducer": "family_macro",
                                 "reducer_version": "1.0.0", "success_label": "task_solved"}:
         raise ValueError("Unexpected scoring rules")

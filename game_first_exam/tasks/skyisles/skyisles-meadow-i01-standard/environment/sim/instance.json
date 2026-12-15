@@ -12,13 +12,13 @@
   "env_id": "skyisles-meadow",
   "family": "meadow",
   "seed": 42,
-  "max_steps": 125,
+  "max_steps": 760,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "performance",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "b1ac684ebeb0e9ed5fb45651b9b9b6f2cee2d37b403a8048e99a8d70ed1df94a"
+  "initial_state_sha256": "dd91d211aedc855e30ebe8fb3d151ac74168606279e1d2d6c0583879a8666360"
 }

@@ -245,7 +245,7 @@ harbor view jobs
 
 | 游戏 | 主指标 | 同时保留的信息 |
 |---|---|---|
-| Sky Isles | 完成指定登陆、风铃序列或穿越传送门 | 风铃进度、失足次数、落点和传送门状态 |
+| Sky Isles | 探索外岛、按序鸣响风铃并穿越传送门 | 探索占 20%，正确序列占 50%，穿越传送门占 30% |
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |

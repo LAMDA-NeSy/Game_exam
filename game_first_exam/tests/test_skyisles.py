@@ -112,16 +112,14 @@ class NativeTests(unittest.TestCase):
             game.step("E")
         self.assertEqual(game.observe()["near"], "moon")
         result = game.step("ring")
-        self.assertTrue(result.terminated)
+        self.assertFalse(result.terminated)
         self.assertEqual(result.reward, 0)
-        self.assertEqual(game.observe()["status"], "LOSS")
-        with self.assertRaises(ValueError):
-            game.step("wait")
+        self.assertEqual(game.observe()["status"], "PLAY")
         metrics = game.metrics()
-        final = {"metrics": metrics, "steps": 7, "terminated": True,
+        final = {"metrics": metrics, "steps": 7, "terminated": False,
                  "success": False, "return": 0, "truncated": False}
         validate_metrics(final, config)
-        for field, bad in [("ticks", 30), ("progress", 1), ("crossing", [-5.2, 2.1, 3.4])]:
+        for field, bad in [("ticks", 30), ("best_progress", 1), ("performance", 1), ("progress", 1), ("crossing", [-5.2, 2.1, 3.4])]:
             with patch.dict(metrics, {field: bad}), self.assertRaises(ValueError):
                 validate_metrics(final, config)
         metrics["notes"][0]["position"] = [0, 0, 0]
@@ -133,14 +131,18 @@ class NativeTests(unittest.TestCase):
         game = Adapter(config)
         self.addCleanup(game.close)
         route = TASKS / "skyisles-harmony-i01-standard/solution/route.json"
-        for action in json.loads(route.read_text()):
+        moves = json.loads(route.read_text())
+        for action in moves[:len(moves) - moves[::-1].index("ring")]:
             self.assertFalse(game.step(action).terminated)
         self.assertFalse(game.step("ring").terminated)
         self.assertEqual(game.observe()["ring"], "replay")
         self.assertTrue(game.observe()["open"])
         final = {"metrics": game.metrics(), "steps": game.steps, "terminated": False,
-                 "success": False, "return": 0, "truncated": False}
+                 "success": False, "return": 0.7, "truncated": False}
         validate_metrics(final, config)
+        self.assertEqual(game.observe()["performance"], 0.7)
+        with patch.dict(final["metrics"]["visits"][0], {"position": [0, 0, 0]}), self.assertRaises(ValueError):
+            validate_metrics(final, config)
         final["metrics"]["notes"][-1]["type"] = "correct"
         with self.assertRaises(ValueError):
             validate_metrics(final, config)
