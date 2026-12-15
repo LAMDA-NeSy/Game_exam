@@ -32,7 +32,8 @@ const dt = 1 / 120;
 const round = n => +n.toFixed(3);
 const xyz = v => v.toArray().map(round);
 let ticks = 0, held = 'coast', feature = null, events = [];
-let line = [], last = [], banked = 0;
+let line = [], last = [], banked = 0, total = 0;
+const banks = [];
 
 function tick() {
     ticks++;
@@ -57,6 +58,8 @@ function tick() {
         last = line;
         line = [];
         banked = value;
+        total += value;
+        banks.push({ticks, value, awards: last});
         events.push('bank');
     }
 }
@@ -85,7 +88,7 @@ function state() {
         balance: round(grind?.balance ?? (body.manual.active ? body.manual.balance : 0)),
         hold: round(grind?.time ?? (body.manual.active ? body.manual.time : 0)),
         line, pending: tracker.combo * tracker.mult, idle: tracker.inLine ? round(tracker.idle) : 0,
-        last, banked, best: tracker.best
+        last, banked, best: tracker.best, total, banks
     };
 }
 

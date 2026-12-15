@@ -2,9 +2,9 @@ BENCHMARK = "skatepark"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
 PROFILES = {"native-state-v1"}
-METRICS = {"win"}
+METRICS = {"performance"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'kickoff': (42, 55), 'medley': (42, 70), 'rotation': (42, 80), 'transfer': (42, 120), 'coastline': (42, 145)}
+SCENARIOS = {'kickoff': (42, 38), 'medley': (42, 55), 'rotation': (42, 80), 'transfer': (42, 120), 'coastline': (42, 145)}
 
 
 def validate(value):
@@ -16,6 +16,6 @@ def validate(value):
     if value["capabilities"] != {"images": False, "action_mode": "enum", "timing": "action-stepped",
                                   "native_truncation": False}:
         raise ValueError("Unexpected capabilities")
-    if value["metric_spec"] != {"primary": "win", "reducer": "family_macro",
+    if value["metric_spec"] != {"primary": "performance", "reducer": "family_macro",
                                 "reducer_version": "1.0.0", "success_label": "task_solved"}:
         raise ValueError("Unexpected scoring rules")

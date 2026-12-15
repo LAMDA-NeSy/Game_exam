@@ -1,38 +1,20 @@
-"""Check the native combo ledger and goals independently of the Node process."""
+"""Validate every native settlement in one unassisted Pro free skate."""
 
-from math import isfinite
+from math import isclose, isfinite
 
-RAIL = ["flat rail", "Boardslide", 120]
-LEDGE = ["long ledge", "50-50 Grind", 144]
-CURB = ["nw curb", "50-50 Grind", 120]
 TARGETS = {
-    "kickoff": dict(points=250, tricks=["Kickflip"], manual_ticks=0, course=[], speed=2),
-    "medley": dict(points=2400, tricks=["Kickflip", "Tre Flip"], manual_ticks=90,
-                   course=[], speed=1),
-    "rotation": dict(points=8000, tricks=["FS 180 Kickflip", "BS 180 Heelflip", "Tre Flip",
-                                          "Pop Shove-It"], manual_ticks=90, course=[], speed=1),
-    "transfer": dict(points=8000, tricks=["Tre Flip"], manual_ticks=90,
-                     course=[RAIL, LEDGE], speed=1),
-    "coastline": dict(points=25000, tricks=["Kickflip", "Tre Flip"], manual_ticks=90,
-                      course=[RAIL, LEDGE, CURB], speed=1),
+    "kickoff": {"total": 2400, "best": 2000},
+    "medley": {"total": 38000, "best": 30000},
+    "rotation": {"total": 115000, "best": 90000},
+    "transfer": {"total": 275000, "best": 225000},
+    "coastline": {"total": 450000, "best": 375000},
 }
 
 
-def qualifies(m, family):
+def performance(m, family):
     target = TARGETS[family]
-    if (m["mode"] != "ride" or m["speed"] < target["speed"]
-            or m["banked"] < target["points"]):
-        return False
-    last = m["last"]
-    if not all(any(name.endswith(trick) for name, *_ in last) for trick in target["tricks"]):
-        return False
-    manual = max((t for name, _, _, t in last if name == "Manual"), default=0)
-    if manual < target["manual_ticks"]:
-        return False
-    remaining = iter(last)
-    return all(any(site == feature and name == style and t >= duration
-                   for name, _, site, t in remaining)
-               for feature, style, duration in target["course"])
+    return (0.65 * min(1, m["total"] / target["total"])
+            + 0.35 * min(1, m["best"] / target["best"]))
 
 
 def check_line(line, value, ticks):
@@ -71,7 +53,7 @@ def validate_metrics(final, instance):
     if (m["family"] != family or m["controls"] != "pro"
             or m["mode"] not in ("ride", "air", "grind", "bail")):
         raise ValueError("Unexpected exam or rider state")
-    for key in ("ticks", "pending", "banked", "best", "win"):
+    for key in ("ticks", "total", "pending", "banked", "best", "win"):
         if type(m[key]) is not int or m[key] < 0:
             raise ValueError("Invalid native counter")
     if type(m["speed"]) not in (float, int) or not isfinite(m["speed"]) or m["speed"] < 0:
@@ -80,12 +62,27 @@ def validate_metrics(final, instance):
     ticks = m["ticks"]
     if not 0 <= 18 * final["steps"] - ticks <= (17 if fall else 0):
         raise ValueError("Unexpected physics clock")
-    held = check_line(m["line"], m["pending"], ticks)
-    held += check_line(m["last"], m["banked"], ticks)
-    if (held + (138 if m["banked"] else 0) > ticks or m["best"] < m["banked"]
-            or bool(m["best"]) != bool(m["last"]) or (fall and m["pending"])):
-        raise ValueError("Inconsistent bank history")
-    won = qualifies(m, family)
-    if (m["win"] != int(won) or final["success"] != won or final["return"] != int(won)
-            or final["terminated"] != (won or fall) or final["truncated"]):
+    banks = m["banks"]
+    previous = total = best = 0
+    if not isinstance(banks, list) or len(banks) > ticks // 138:
+        raise ValueError("Invalid bank history")
+    for bank in banks:
+        when, value, awards = bank["ticks"], bank["value"], bank["awards"]
+        if (type(when) is not int or not previous < when <= ticks
+                or type(value) is not int or value <= 0
+                or check_line(awards, value, when - previous) + 138 > when - previous):
+            raise ValueError("Invalid banked combo")
+        total += value
+        best = max(best, value)
+        previous = when
+    check_line(m["line"], m["pending"], ticks - previous)
+    if (m["last"] != (banks[-1]["awards"] if banks else [])
+            or m["banked"] != (banks[-1]["value"] if banks else 0)
+            or total != m["total"] or best != m["best"] or (fall and m["pending"])):
+        raise ValueError("Inconsistent settled scores")
+    score = performance(m, family)
+    won = score == 1
+    if (m["performance"] != score or m["win"] != int(won) or final["success"] != won
+            or not isclose(final["return"], score, rel_tol=0, abs_tol=1e-10)
+            or final["terminated"] != fall or final["truncated"]):
         raise ValueError("Inconsistent skatepark result")

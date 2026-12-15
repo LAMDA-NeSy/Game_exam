@@ -8,14 +8,16 @@
 | Simulator / robot | `skatepark` / `game-agent` |
 | Family / instance | `medley` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 220 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 150 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Bank a combo worth at least 2,400 points with a Kickflip, a Tre Flip and a Manual lasting at least 0.75 s. Finish riding at 1 m/s or faster.
+Free skate for up to 55 decisions. Aim for 38,000 banked points overall and 30,000 in your best settled combo.
+
+See [instructions](instruction.md) for the score formula.
 
 ## Difficulty
-The decision budget is 70.
+55 decisions.
 
 ## Reference solution
 The oracle replays a route through the public client.

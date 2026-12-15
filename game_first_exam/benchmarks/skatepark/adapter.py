@@ -8,7 +8,7 @@ import subprocess
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import TARGETS, qualifies
+from metric_rules import TARGETS, performance
 from runtime_files import validate
 from spectator import draw
 
@@ -47,26 +47,29 @@ class Adapter:
                 "action_schema": {"type": "string", "enum": list(ACTIONS)}}
 
     def observe(self):
-        status = "WIN" if self.success() else "LOSS" if self.state["mode"] == "bail" else "PLAY"
-        return deepcopy({**self.state, "status": status, "target": TARGETS[self.family]})
+        status = "BAIL" if self.state["mode"] == "bail" else "PLAY"
+        return deepcopy({**self.state, "status": status, "target": TARGETS[self.family],
+                         "performance": performance(self.state, self.family)})
 
     def success(self):
-        return qualifies(self.state, self.family)
+        return performance(self.state, self.family) == 1
 
     def step(self, action):
-        if action not in ACTIONS or self.success() or self.state["mode"] == "bail":
+        if action not in ACTIONS or self.steps >= self.limit or self.state["mode"] == "bail":
             raise ValueError("Unknown skatepark input or closed run")
+        before = performance(self.state, self.family)
         self.proc.stdin.write(json.dumps(action) + "\n")
         self.proc.stdin.flush()
         self._receive()
         self.steps += 1
         self.history = state_hash([self.history, action])
-        won = self.success()
-        return Transition(int(won), won or self.state["mode"] == "bail")
+        return Transition(performance(self.state, self.family) - before, self.state["mode"] == "bail")
 
     def metrics(self):
-        fields = ("controls", "ticks", "mode", "speed", "line", "pending", "last", "banked", "best")
+        fields = ("controls", "ticks", "mode", "speed", "line", "pending", "last", "banked",
+                  "best", "total", "banks")
         return {"family": self.family, "win": int(self.success()),
+                "performance": performance(self.state, self.family),
                 **{key: deepcopy(self.state[key]) for key in fields}}
 
     def fingerprint(self):

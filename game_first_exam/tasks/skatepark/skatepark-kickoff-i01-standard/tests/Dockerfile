@@ -4,8 +4,8 @@ COPY test.sh instance.json /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /grade.py /tests/grade.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /tests/reducers.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /config_schema.py /tests/config_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:skatepark-files-0.1.0@sha256:e47acd580c9dbb6658afd7ae5bec3c655c0ee05c48f6ed3e0009c699f40051a2 /instance_schema.py /tests/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:skatepark-files-0.1.0@sha256:e47acd580c9dbb6658afd7ae5bec3c655c0ee05c48f6ed3e0009c699f40051a2 /metric_rules.py /tests/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:skatepark-files-0.2.0@sha256:9f7f96e712447c6f2b79683449cb3eab2f34b98212f93f5b467cd36d8f36ee92 /instance_schema.py /tests/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:skatepark-files-0.2.0@sha256:9f7f96e712447c6f2b79683449cb3eab2f34b98212f93f5b467cd36d8f36ee92 /metric_rules.py /tests/metric_rules.py
 RUN chmod +x /tests/test.sh
 # resources (PROTOCOL §6) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py

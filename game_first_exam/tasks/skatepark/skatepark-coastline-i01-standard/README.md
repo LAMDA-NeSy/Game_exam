@@ -8,14 +8,16 @@
 | Simulator / robot | `skatepark` / `game-agent` |
 | Family / instance | `coastline` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 70 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 95 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Bank at least 25,000 points in one combo. In order, Boardslide the flat rail for at least 1 s, 50-50 Grind the long ledge for at least 1.2 s and 50-50 Grind the nw curb for at least 1 s. Include a Kickflip, a Tre Flip and a Manual of at least 0.75 s anywhere in the combo. Finish riding at 1 m/s or faster.
+Free skate for up to 145 decisions. Aim for 450,000 banked points overall and 375,000 in your best settled combo.
+
+See [instructions](instruction.md) for the score formula.
 
 ## Difficulty
-The decision budget is 145.
+145 decisions.
 
 ## Reference solution
 The oracle replays a route through the public client.

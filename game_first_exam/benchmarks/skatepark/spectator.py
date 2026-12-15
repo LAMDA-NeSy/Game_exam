@@ -142,10 +142,10 @@ def draw(obs, family, step, limit, trail):
     line = obs["line"] or obs["last"]
     active = bool(obs["line"])
     score = obs["pending"] if active else obs["banked"]
-    goal = obs["target"]["points"]
+    goal = obs["target"]["best"]
     left, right = PANEL+20, W-20
     label(d, left, 78, "OPEN COMBO" if active else "BANKED", 15, SLATE)
-    label(d, right, 78, f"GOAL  {goal:,}", 15, MELON, "rm")
+    label(d, right, 78, f"BEST  {goal:,}", 15, MELON, "rm")
     label(d, left, 119, f"{score:,}", 45, AQUA if not active else PAPER)
     label(d, right, 119, f"x{len(line)}", 25, MELON, "rm")
     d.rounded_rectangle((left, 153, right, 159), 3, fill="#43506a")
@@ -156,19 +156,15 @@ def draw(obs, family, step, limit, trail):
         label(d, right, 187, "BASE", 14, SLATE, "rm")
     else:
         target = obs["target"]
-        label(d, left, 187, "REQUIRED IN ONE COMBO", 14, SLATE)
-        requirements = [f"{site.title()}   /   {ticks/120:g} s" for site, _, ticks in target["course"]]
-        requirements.extend(target["tricks"])
-        if target["manual_ticks"]:
-            requirements.append(f"Manual   /   {target['manual_ticks']/120:g} s")
-        requirements.append(f"Ride away   /   {target['speed']} m/s")
+        label(d, left, 187, "FREE SKATE", 14, SLATE)
+        requirements = [f"Total    {target['total']:,}", f"Best    {target['best']:,}"]
         for i, item in enumerate(requirements):
             label(d, left, 217+27*i, item, 17, PAPER)
     for i, (name, pts, _, _) in enumerate(line[-10:]):
         yy = 215 + 25*i
         label(d, left, yy, name if len(name) <= 23 else "..." + name[-20:], 15, PAPER)
         label(d, right, yy, f"+{pts}", 15, MELON, "rm")
-    label(d, left, 482, "BANK CLOCK", 14, SLATE)
+    label(d, left, 482, f"TOTAL {obs['total']:,}", 14, SLATE)
     label(d, right, 482, f"{min(1.15, obs['idle']):.2f} / 1.15 s", 16, PAPER, "rm")
     action = obs["held"].upper()
     motion = obs["flip"] or obs["grind"] or ("Manual" if obs["manual"] else obs["mode"])

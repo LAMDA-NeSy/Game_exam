@@ -70,8 +70,8 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(game.state["controls"], "pro")
         self.assertEqual(game.state["position"], [9, 0, 3])
         start = game.fingerprint()
-        game.observe()["target"]["tricks"].clear()
-        self.assertEqual(game.observe()["target"]["tricks"], ["Kickflip"])
+        game.observe()["target"].clear()
+        self.assertEqual(game.observe()["target"]["total"], 2400)
         for action in ("auto", "reset", "flipflip", "pushleft"):
             with self.assertRaises(ValueError):
                 game.step(action)
@@ -86,10 +86,10 @@ class NativeTests(unittest.TestCase):
         for _ in range(8):
             if game.step("coast").terminated:
                 break
-        self.assertEqual(game.observe()["status"], "WIN")
+        self.assertEqual(game.observe()["status"], "PLAY")
         self.assertEqual(game.state["last"], [["Kickflip", 250, None, 0]])
-        with self.assertRaises(ValueError):
-            game.step("coast")
+        self.assertAlmostEqual(game.metrics()["performance"], .65 * 250 / 2400 + .35 * 250 / 2000)
+        self.assertEqual(game.state["total"], 250)
 
     def test_bail_stops_inside_action(self):
         config = load(CONTROL)
@@ -98,36 +98,30 @@ class NativeTests(unittest.TestCase):
         for action in ["push"] * 15 + ["flip", "left", "left", "coast", "coast"]:
             if game.step(action).terminated:
                 break
-        self.assertEqual(game.observe()["status"], "LOSS")
+        self.assertEqual(game.observe()["status"], "BAIL")
         self.assertIn("bail", game.state["events"])
         self.assertLess(game.state["ticks"], 18 * game.steps)
         self.assertEqual(game.state["pending"], 0)
         with self.assertRaises(ValueError):
             game.step("push")
 
-    def test_grind_evidence_and_clock(self):
-        task = TASKS / "skatepark-coastline-i01-standard"
-        config = load(task)
+    def test_two_banks_and_unsettled_points(self):
+        config = load(TASKS / "skatepark-coastline-i01-standard")
         game = Adapter(config)
         self.addCleanup(game.close)
-        for action in json.loads((task / "solution/route.json").read_text()):
+        for action in (["flip"] + ["coast"] * 12) * 2 + ["flip"] + ["coast"] * 5:
             game.step(action)
         metrics = game.metrics()
-        self.assertEqual(metrics["banked"], 26847)
-        self.assertEqual([row[2] for row in metrics["last"] if row[2]],
-                         ["flat rail", "long ledge", "nw curb"])
-        final = {"metrics": metrics, "steps": game.steps, "terminated": True,
-                 "success": True, "return": 1, "truncated": False}
+        self.assertEqual((metrics["total"], metrics["best"], metrics["pending"]), (500, 250, 250))
+        final = dict(metrics=metrics, steps=game.steps, terminated=False, success=False, truncated=False)
+        final["return"] = metrics["performance"]
         validate_metrics(final, config)
-        for field, value in [("ticks", 10), ("mode", "air"), ("banked", 99999),
-                             ("speed", 0), ("controls", "auto"), ("best", 0),
-                             ("last", metrics["last"][::-1])]:
-            with patch.dict(metrics, {field: value}), self.assertRaises(ValueError):
+        for field in ("total", "best", "performance", "banked", "ticks"):
+            with patch.dict(metrics, {field: 888888}), self.assertRaises(ValueError):
                 validate_metrics(final, config)
-        metrics["last"][0][3] = 1
+        metrics["banks"][0]["awards"][0][1] += 1
         with self.assertRaises(ValueError):
             validate_metrics(final, config)
-        self.assertGreaterEqual(game.metrics()["last"][0][3], 120)
 
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]

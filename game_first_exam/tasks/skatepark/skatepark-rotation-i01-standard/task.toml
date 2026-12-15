@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/skatepark-rotation-i01-standard"
-description = "Bank at least 8,000 points in one combo containing an FS 180 Kickflip, a BS 180 Heelflip, a Tre Flip, a Pop Shove-It and a Manual lasting at least 0.75 s. Finish riding at 1 m/s or faster."
+description = "Free skate for up to 80 decisions. Aim for 115,000 banked points overall and 90,000 in your best settled combo."
 keywords = ["game", "skatepark", "sports", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 180.0
+timeout_sec = 120.0
 network_mode = "public"
 
 [environment]

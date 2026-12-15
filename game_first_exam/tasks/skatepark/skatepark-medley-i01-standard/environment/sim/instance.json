@@ -12,13 +12,13 @@
   "env_id": "skatepark-medley",
   "family": "medley",
   "seed": 42,
-  "max_steps": 70,
+  "max_steps": 55,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "performance",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "959104ab70db322151a5d6a037f3db5d0f7d0d3649209c078993e54d9169dab4"
+  "initial_state_sha256": "8593573af1ada25767a2c761e2b048296d8e745821e3e1e3ab099f68a771ebd5"
 }

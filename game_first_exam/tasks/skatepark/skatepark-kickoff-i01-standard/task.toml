@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/skatepark-kickoff-i01-standard"
-description = "Land a Kickflip and bank at least 250 points in that combo. Finish riding at 2 m/s or faster."
+description = "Free skate for up to 38 decisions. Aim for 2,400 banked points overall and 2,000 in your best settled combo."
 keywords = ["game", "skatepark", "sports", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 240.0
+timeout_sec = 195.0
 network_mode = "public"
 
 [environment]

@@ -8,14 +8,16 @@
 | Simulator / robot | `skatepark` / `game-agent` |
 | Family / instance | `rotation` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 180 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 120 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Bank at least 8,000 points in one combo containing an FS 180 Kickflip, a BS 180 Heelflip, a Tre Flip, a Pop Shove-It and a Manual lasting at least 0.75 s. Finish riding at 1 m/s or faster.
+Free skate for up to 80 decisions. Aim for 115,000 banked points overall and 90,000 in your best settled combo.
+
+See [instructions](instruction.md) for the score formula.
 
 ## Difficulty
-The decision budget is 80.
+80 decisions.
 
 ## Reference solution
 The oracle replays a route through the public client.

@@ -8,14 +8,16 @@
 | Simulator / robot | `skatepark` / `game-agent` |
 | Family / instance | `kickoff` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 240 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 195 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Land a Kickflip and bank at least 250 points in that combo. Finish riding at 2 m/s or faster.
+Free skate for up to 38 decisions. Aim for 2,400 banked points overall and 2,000 in your best settled combo.
+
+See [instructions](instruction.md) for the score formula.
 
 ## Difficulty
-The decision budget is 55.
+38 decisions.
 
 ## Reference solution
 The oracle replays a route through the public client.

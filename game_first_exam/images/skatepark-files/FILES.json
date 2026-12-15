@@ -1,13 +1,13 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:skatepark-files-0.1.0@sha256:e47acd580c9dbb6658afd7ae5bec3c655c0ee05c48f6ed3e0009c699f40051a2",
+  "image": "ghcr.io/mll-lab-nu/efe:skatepark-files-0.2.0@sha256:9f7f96e712447c6f2b79683449cb3eab2f34b98212f93f5b467cd36d8f36ee92",
   "source": "game_first_exam/benchmarks/skatepark",
   "files": {
-    "adapter.py": "c04fe17b9b42b2167190660508868c0f6e631d3599b14a42b14d6f390a12e7d2",
-    "instance_schema.py": "111a4e44e8cb9662a47dce7760674fd904585d391b8c6f0d7bd6235087d17d8b",
-    "metric_rules.py": "710dc999bbfcb3be19de19336e5d753e9a7b4b9b67066dd97c36b236ba2a406c",
-    "park.mjs": "ca794e693d8666ba29268be1a3a4fa7cc77152e5c0487500b89e8bb354cc718f",
+    "adapter.py": "6052abe48d5271b945656e594efb01da3ec71c509da05b59bc59024d2768d423",
+    "instance_schema.py": "0449e261805ae4f3c8a0dbf1948702f4f00b68032f71fc8bea4f8a42748b1b37",
+    "metric_rules.py": "6885eff19078ecdd42c01db2391da737aaf47b51546dd676a152eccc37a4903b",
+    "park.mjs": "64aa91a9e9debabe6ae73903fa7296c751c0d8522296dfa5e39bb8469c3e971d",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "runtime_files.py": "5a581a4d337c55aca07523b7e18af176c92cade4917365b23ca74081e44b22c7",
-    "spectator.py": "c55fe325f1ae066377dfcb3149ded8a05cfc7079e5946556a87f987fc1b56de3"
+    "spectator.py": "104613c6c861567980fc8574f4c89cc3826bb9b80930775850198f2c72733b5f"
   }
 }

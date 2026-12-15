@@ -1,6 +1,1 @@
-[
-  "push", "push", "push", "push", "push", "push", "push", "push", "push", "push",
-  "flip", "coast", "coast", "coast", "coast", "pushflip", "coast", "coast", "coast", "coast",
-  "manual", "manual", "manual", "manual", "manual", "manual", "coast", "coast", "coast", "coast",
-  "coast", "coast", "coast", "coast"
-]
+["pushflip", "left", "left", "left", "coast", "pushflip", "left", "left", "left", "coast", "pushflip", "left", "left", "left", "coast", "pushflip", "left", "left", "left", "coast", "pushflip", "left", "left", "left", "coast", "pushflip", "left", "left", "left", "coast", "pushflip", "left", "left", "left", "coast", "pushflip", "left", "left", "left", "coast", "pushflip", "left", "left", "left", "coast", "coast", "coast", "coast", "coast", "coast", "coast", "coast", "coast", "coast", "coast"]

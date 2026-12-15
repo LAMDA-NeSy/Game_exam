@@ -16,15 +16,9 @@ The observation contains rider telemetry rounded to three decimals, the held inp
 
 ## Objectives and scoring
 
-A line banks when the native clock passes 1.15 seconds of idle riding. Air, grinds, manuals and kickturns can extend a line. Each scored award adds its base points and increases the multiplier by one. A bail clears the active line. Only the latest banked line can qualify. The rider must also be in ride mode at the required speed. The isolated verifier checks the native award lists, hold durations, multipliers, final status and tick counts. Timing thresholds are in whole ticks. Multiple routes and extra tricks are allowed.
+Each settled combo contributes its native value to total. The largest settled combo is best. Score = 0.65 × min(total / total target, 1) + 0.35 × min(best / best target, 1). Pending points do not count. A bail ends the run and preserves earlier settlements. Reaching a target does not stop play. Each step rewards the change in score. Full credit requires both targets. The isolated verifier checks each settlement and its multiplier against the elapsed ticks.
 
-| Exam | Focus | Minimum points | Reference points | Decisions used / allowed |
-|---|---|---:|---:|---:|
-| kickoff | Bank a Kickflip at speed | 250 | 250 | 24 / 55 |
-| medley | Connect two flips and a Manual | 2,400 | 2,526 | 34 / 70 |
-| rotation | Land both 180 directions, four flip types and a Manual | 8,000 | 8,310 | 46 / 80 |
-| transfer | Link the flat rail and long ledge with trick and balance requirements | 8,000 | 10,794 | 86 / 120 |
-| coastline | Extend the line across a third feature at the northwest curb | 25,000 | 26,847 | 108 / 145 |
+See the [five equally weighted sessions](../../tasks/skatepark/README.md) for all thresholds.
 
 ## Host setup
 
@@ -37,8 +31,6 @@ python runtime_files.py "$SKATEPARK_PATH"
 
 ## Standard evaluation
 
-Version 2.0.0 sets the agent deadlines to 240 / 220 / 180 / 80 / 70 seconds in exam order. The simulator retains the same challenges, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
-
-Each of the [five exams](../../tasks/skatepark/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Suite 3.0.0 uses the continuous performance metric. Session 1 demonstrates a mixed line. Longer sessions demonstrate the native multiplier using repeated spinning Tre Flips. The game awards repeated tricks even when launched from rest.
 
 Run `bash game_first_exam/tests/benchmarks/skatepark/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.

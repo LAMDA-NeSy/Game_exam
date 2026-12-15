@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/skatepark-transfer-i01-standard"
-description = "Bank at least 8,000 points in one combo. Boardslide the flat rail for at least 1 s, then do a 50-50 Grind on the long ledge for at least 1.2 s. Include a Tre Flip and a Manual of at least 0.75 s anywhere in that combo. Finish riding at 1 m/s or faster."
+description = "Free skate for up to 120 decisions. Aim for 275,000 banked points overall and 225,000 in your best settled combo."
 keywords = ["game", "skatepark", "sports", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 80.0
+timeout_sec = 105.0
 network_mode = "public"
 
 [environment]

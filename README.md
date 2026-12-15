@@ -245,7 +245,7 @@ harbor view jobs
 
 | 游戏 | 主指标 | 同时保留的信息 |
 |---|---|---|
-| Golden Hour Skatepark | 达成指定特技和滑行目标 | 特技种类、分数、落地与摔倒记录 |
+| Golden Hour Skatepark | 自由滑结算总分占 65%，最高连击占 35% | 全部已结算连击、落地和摔倒记录 |
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |
