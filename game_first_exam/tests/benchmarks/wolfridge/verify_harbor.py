@@ -1,6 +1,7 @@
 """Run all oracle matches and one losing control without calling a model."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -29,7 +30,7 @@ def verify(job, expected, score):
         final = json.loads((data / "final.json").read_text())
         reward = json.loads((path.parent / "verifier/reward.json").read_text())
         recording = json.loads((data / "recording.json").read_text())
-        if (final["reason"] not in ("native_terminated", "step_limit") or final["metrics"]["win"] != score
+        if (final["reason"] != ("native_terminated" if score else "agent_finished") or final["metrics"]["win"] != score
                 or reward["result_valid"] != 1 or reward["primary_score"] != score
                 or any(reward[k] for k in ("infra_error", "sim_error", "environment_error"))):
             raise ValueError(f"Unexpected result for {name}")
@@ -47,7 +48,7 @@ def main():
     suite, plans = load_suite("wolfridge")
 
     def run(label, args, expected, score):
-        subprocess.run(["harbor", "run", *args, "-c", "configs/harbor/oracle.json",
+        subprocess.run(["harbor", "run", *args, "--n-concurrent", os.getenv("GAME_ORACLE_WORKERS", "1"), "-c", "configs/harbor/oracle.json",
                         "--plugin", "game_harbor:GameRecords", "--jobs-dir", str(batch),
                         "--job-name", label, "-y"], cwd=ROOT, check=True)
         verify(batch / label, expected, score)

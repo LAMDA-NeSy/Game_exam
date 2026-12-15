@@ -6,16 +6,18 @@
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Wolf Ridge Snowboard has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `wolfridge` / `game-agent` |
-| Family / instance | `landing` / seed 42 |
+| Family / instance | `landing` / seed 46 |
 | Oracle | `full` |
-| Agent time budget | 240 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 210 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Ride at least 350 m and land a trick worth at least 200 points.
+Ride the entire slope on seed 46. Aim for 3,000 metres and 36,000 native points.
+
+See [instructions](instruction.md) for the score formula.
 
 ## Difficulty
-The decision budget is 110.
+650 decisions.
 
 ## Reference solution
 The oracle replays a route through the public client.

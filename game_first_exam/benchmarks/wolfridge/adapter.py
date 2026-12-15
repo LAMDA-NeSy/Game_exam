@@ -8,7 +8,7 @@ import subprocess
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import TARGETS, lost, qualifies
+from metric_rules import TARGETS, performance
 from runtime_files import validate
 from spectator import draw
 
@@ -25,7 +25,8 @@ class Adapter:
         self.history = state_hash([self.family, instance["seed"]])
         folder = Path(os.environ.get("WOLFRIDGE_PATH", "/opt/wolf"))
         validate(folder)
-        self.proc = subprocess.Popen(["node", str(HOST), str(folder.resolve())], text=True,
+        self.proc = subprocess.Popen(["node", str(HOST), str(folder.resolve()),
+                                      str(instance["seed"])], text=True,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         try:
             self._receive()
@@ -43,27 +44,29 @@ class Adapter:
                 "action_schema": {"type": "string", "enum": list(ACTIONS)}}
 
     def observe(self):
-        status = "WIN" if self.success() else "LOSS" if lost(self.state, self.family) else "PLAY"
-        return deepcopy({**self.state, "status": status, "target": TARGETS[self.family]})
+        status = "OVER" if self.state["over"] else "PLAY"
+        return deepcopy({**self.state, "status": status, "target": TARGETS[self.family],
+                         "performance": performance(self.state, self.family)})
 
     def success(self):
-        return qualifies(self.state, self.family)
+        return performance(self.state, self.family) == 1
 
     def step(self, action):
-        if self.success() or lost(self.state, self.family) or action not in ACTIONS:
+        if self.steps >= self.limit or self.state["over"] or action not in ACTIONS:
             raise ValueError("Run complete or unknown snowboard input")
+        before = performance(self.state, self.family)
         self.proc.stdin.write(json.dumps(action) + "\n")
         self.proc.stdin.flush()
         self._receive()
         self.history = state_hash([self.history, action])
         self.steps += 1
-        won = self.success()
-        return Transition(int(won), won or lost(self.state, self.family))
+        return Transition(performance(self.state, self.family) - before, self.state["over"])
 
     def metrics(self):
         fields = ("mode", "ticks", "distance", "hp", "coins", "best", "points", "tricks",
                   "crashes", "over", "grounded", "crashed")
         return {"family": self.family, "win": int(self.success()),
+                "performance": performance(self.state, self.family),
                 **{k: self.state[k] for k in fields}}
 
     def fingerprint(self):

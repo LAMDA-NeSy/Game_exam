@@ -1,12 +1,12 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:wolfridge-files-0.1.0@sha256:0ab2b2faac7d7e82def8b620572f0d2a52896c65b09db9c1dbca7bddacfb5a90",
+  "image": "ghcr.io/mll-lab-nu/efe:wolfridge-files-0.2.0@sha256:6efb8632d3088c6d7c5db3d5f0de2cb43168bd32f367cd2e7083ccb9a59bda71",
   "source": "game_first_exam/benchmarks/wolfridge",
   "files": {
-    "adapter.py": "c8c104645e84e2e495f9798d84db4254253903865881256272b91651ceedafa7",
-    "instance_schema.py": "e3b2541e5a55cefe126f4fde6bc6650cf5ed66af9f3fdfed8e8cff6233e50d9b",
-    "metric_rules.py": "08d0b9dad268d8e7a98cea32b9759f66f93891e9a69e3c6d82ea66cfc3b726b1",
+    "adapter.py": "f0c2e351a2fcfa78ac6f08892ba1e2f24ad2d49ce6a970c7ea00efde2ce8b174",
+    "instance_schema.py": "e9e4a08699e8693ecfbbe49f5012fd9bb19475576422ba33b25ac56564eef0d3",
+    "metric_rules.py": "eb76cb47bb9b648bbadbfd4ad9eebd7b84bd5e74617e8935e72679cf550b52c1",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
-    "ride.mjs": "d5df91e0d74dd87199fedc12579b6eaf163d967d6dab4a7521b2b6dda9a3265f",
+    "ride.mjs": "97731156b37b10b9b9c55eaafd685011dd021f4cff9b019983e47be6add8fca8",
     "runtime_files.py": "244503a93dc9ca5f9672d9c4a60f3b0432ba66ff94ac4e9ee2d528bde45d57b7",
     "spectator.py": "8add58866a9fe735e18d845f3c32900fb7bdd0c6004e3a5178186fd08d190eaa"
   }

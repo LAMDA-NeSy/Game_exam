@@ -5,6 +5,8 @@ import readline from 'node:readline';
 import { join } from 'node:path';
 
 const base = process.argv[2];
+const courseSeed = Number(process.argv[3] || 42);
+if (!Number.isSafeInteger(courseSeed) || courseSeed < 1) throw Error('Bad course seed');
 const read = file => fs.readFileSync(join(base, file), 'utf8');
 const noop = () => {};
 const blank = new Proxy({}, {get: () => noop});
@@ -45,7 +47,7 @@ const context = vm.createContext({
 context.window = context;
 // The clock and RNG include scene generation. No assets or persistent profile are loaded.
 vm.runInContext(`
-  let seed = 42;
+  let seed = ${courseSeed};
   Math.random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
   const EpochDate = Date;
   Date = class extends EpochDate {

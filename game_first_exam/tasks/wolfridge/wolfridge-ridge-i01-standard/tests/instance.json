@@ -11,14 +11,14 @@
   "benchmark": "wolfridge",
   "env_id": "wolfridge-ridge",
   "family": "ridge",
-  "seed": 42,
-  "max_steps": 135,
+  "seed": 43,
+  "max_steps": 650,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "performance",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "8fb88f674b9c6e7efd996ad6c29fd62b1e42d454fab1d3eafd6d1c9b4bfbea94"
+  "initial_state_sha256": "ae50eab4b2ea7e87407c74c13cc3b9a38d24a9ecffc6f5a6ce0708045dff0259"
 }

@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/wolfridge-ridge-i01-standard"
-description = "Ride at least 650 m and land a trick worth at least 400 points. Finish with at least 8 coins, 3200 total points and 50 health."
+description = "Ride the entire slope on seed 43. Aim for 3,750 metres and 40,000 native points."
 keywords = ["game", "wolfridge", "sports", "standard-mode"]
 
 [metadata]
@@ -20,7 +20,7 @@ family = "ridge"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
 oracle = "full"
-instance_seed = 42
+instance_seed = 43
 expert_time_estimate_hours = 0.5
 
 [verifier]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 225.0
+timeout_sec = 195.0
 network_mode = "public"
 
 [environment]

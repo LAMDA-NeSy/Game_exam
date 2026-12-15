@@ -11,14 +11,14 @@
   "benchmark": "wolfridge",
   "env_id": "wolfridge-landing",
   "family": "landing",
-  "seed": 42,
-  "max_steps": 110,
+  "seed": 46,
+  "max_steps": 650,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "performance",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "b7b7257fb702fc395fc13f84c8ab01fc0ac7bcfed5645d52d25cba7651ca0bde"
+  "initial_state_sha256": "556f6ad0b6fab86d12d53b8412f10d8bb39c8e13ac6a56c3b92033c8da17167b"
 }

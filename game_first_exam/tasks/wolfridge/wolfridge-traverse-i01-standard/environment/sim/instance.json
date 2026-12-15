@@ -12,10 +12,10 @@
   "env_id": "wolfridge-traverse",
   "family": "traverse",
   "seed": 42,
-  "max_steps": 235,
+  "max_steps": 650,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "performance",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"

@@ -1,13 +1,13 @@
 # Wolf Ridge Snowboard
 
-Each exam has one fixed instance. The full objective earns 1, any other valid outcome earns 0. All five scores have equal weight.
+Ride until native game over or the 650-decision safety limit. Recoverable crashes cost health and play continues. Reaching either target never ends a run. Score = 0.45 × min(distance / distance target, 1) + 0.55 × min(points / points target, 1). The native points include distance, ten points per coin and banked tricks. The game keeps earned score after the last crash. Public cutoffs use the same formula on the last sealed state. The five deterministic courses have equal weight.
 
-| Exam | Goal | Decisions | Seconds | Reference |
-|---|---|---:|---:|---|
-| 1. [landing](wolfridge-landing-i01-standard/) | Ride at least 350 m and land a trick worth at least 200 points. | 110 | 240 | [Win](../../../docs/demos/wolfridge/landing-win.mp4) |
-| 2. [ridge](wolfridge-ridge-i01-standard/) | Ride at least 650 m and land a trick worth at least 400 points. Finish with at least 8 coins, 3200 total points and 50 health. | 135 | 225 | [Win](../../../docs/demos/wolfridge/ridge-win.mp4) |
-| 3. [forest](wolfridge-forest-i01-standard/) | Ride at least 1300 m and land a trick worth at least 900 points. Finish with at least 15 coins, 12000 total points and 60 health. | 185 | 100 | [Win](../../../docs/demos/wolfridge/forest-win.mp4) |
-| 4. [summit](wolfridge-summit-i01-standard/) | Ride at least 1950 m and land a trick worth at least 1600 points. Finish with at least 17 coins, 22000 total points and 75 health. | 210 | 95 | [Win](../../../docs/demos/wolfridge/summit-win.mp4) |
-| 5. [traverse](wolfridge-traverse-i01-standard/) | Ride at least 2600 m and land a trick worth at least 2000 points. Finish with at least 18 coins, 34000 total points and 100 health. Never crash. | 235 | 90 | [Win](../../../docs/demos/wolfridge/traverse-win.mp4) |
+| Exam | Seed | Distance target | Points target | Seconds | Reference distance / points | Replay |
+|---|---:|---:|---:|---:|---:|---|
+| 1. [landing](wolfridge-landing-i01-standard/) | 46 | 3,000 | 36,000 | 210 | 3,082 / 37,636 | [Run](../../../docs/demos/wolfridge/landing-win.mp4) |
+| 2. [ridge](wolfridge-ridge-i01-standard/) | 43 | 3,750 | 40,000 | 195 | 4,378 / 40,745 | [Run](../../../docs/demos/wolfridge/ridge-win.mp4) |
+| 3. [forest](wolfridge-forest-i01-standard/) | 54 | 3,950 | 53,500 | 180 | 3,988 / 54,461 | [Run](../../../docs/demos/wolfridge/forest-win.mp4) |
+| 4. [summit](wolfridge-summit-i01-standard/) | 51 | 4,200 | 61,000 | 165 | 4,260 / 61,803 | [Run](../../../docs/demos/wolfridge/summit-win.mp4) |
+| 5. [traverse](wolfridge-traverse-i01-standard/) | 42 | 5,000 | 64,000 | 150 | 5,063 / 64,315 | [Run](../../../docs/demos/wolfridge/traverse-win.mp4) |
 
-[Loss control](../../../docs/demos/wolfridge/landing-loss.mp4) · [Engine and setup](../../benchmarks/wolfridge/README.md)
+[Zero-action control](../../../docs/demos/wolfridge/landing-loss.mp4) · [Engine and setup](../../benchmarks/wolfridge/README.md)

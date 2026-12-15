@@ -1,25 +1,20 @@
-"""Verify the sealed run independently of the snowboard simulation."""
+"""Verify the sealed downhill run independently of the snowboard simulation."""
 
-# Minimum distance, health, coins, best individual trick and total points.
-LEVELS = {
-    "landing": (350, 1, 0, 200, 0),
-    "ridge": (650, 50, 8, 400, 3200),
-    "forest": (1300, 60, 15, 900, 12000),
-    "summit": (1950, 75, 17, 1600, 22000),
-    "traverse": (2600, 100, 18, 2000, 34000),
+from math import isclose
+
+TARGETS = {
+    "landing": {"distance": 3000, "points": 36000},
+    "ridge": {"distance": 3750, "points": 40000},
+    "forest": {"distance": 3950, "points": 53500},
+    "summit": {"distance": 4200, "points": 61000},
+    "traverse": {"distance": 5000, "points": 64000},
 }
-TARGETS = {family: dict(zip(("distance", "hp", "coins", "best", "points"), values))
-           for family, values in LEVELS.items()}
 
 
-def qualifies(m, family):
-    return (not m["over"] and not m["crashed"] and m["grounded"]
-            and (family != "traverse" or m["crashes"] == 0)
-            and all(m[k] >= threshold for k, threshold in TARGETS[family].items()))
-
-
-def lost(m, family):
-    return m["over"] or (family == "traverse" and m["crashes"] > 0)
+def performance(m, family):
+    target = TARGETS[family]
+    return (0.45 * min(1, m["distance"] / target["distance"])
+            + 0.55 * min(1, m["points"] / target["points"]))
 
 
 def validate_metrics(final, instance):
@@ -44,7 +39,9 @@ def validate_metrics(final, instance):
             or m["best"] > m["tricks"] or bool(m["best"]) != bool(m["tricks"])
             or m["points"] != m["distance"] + m["tricks"] + 10*m["coins"]):
         raise ValueError("Invalid distance or score decomposition")
-    won = qualifies(m, family)
-    if (m["win"] != int(won) or final["success"] != won or final["return"] != int(won)
-            or final["terminated"] != (won or lost(m, family)) or final["truncated"]):
-        raise ValueError("Invalid result")
+    score = performance(m, family)
+    won = score == 1
+    if (m["performance"] != score or m["win"] != int(won) or final["success"] != won
+            or not isclose(final["return"], score, rel_tol=0, abs_tol=1e-10)
+            or final["terminated"] != m["over"] or final["truncated"]):
+        raise ValueError("Invalid run result")

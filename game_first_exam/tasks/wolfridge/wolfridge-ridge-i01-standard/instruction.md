@@ -1,10 +1,10 @@
 # Wolf Ridge Snowboard · ridge
 
-Ride at least 650 m and land a trick worth at least 400 points. Finish with at least 8 coins, 3200 total points and 50 health. Full completion scores 1. Any other outcome scores 0.
+Ride the entire slope on seed 43. Aim for 3,750 metres and 40,000 native points.
 
 ## Rules and controls
 
-Ride solo on a snowboard. A run starts on the open slope. Every 650 m the terrain changes to ridge, forest, steep and back to open. Avoid trees, rocks, animals and avalanches. The ridge drops away beyond the central lane. Snowboard motion has inertia. A fall costs health, stalls the board, then the rider normally gets up. Health recovers over time and hearts can restore it. Zero health leads to game over. In traverse, the first action containing a crash ends the exam.
+Ride solo on a snowboard. A run starts on the open slope. Every 650 m the terrain changes to ridge, forest, steep and back to open. Avoid trees, rocks, animals and avalanches. The ridge drops away beyond the central lane. Snowboard motion has inertia. A fall costs health, stalls the board, then the rider normally gets up. Health recovers over time and hearts can restore it. Zero health leads to game over.
 
 ## Controls
 
@@ -18,11 +18,15 @@ Each action advances up to 0.30 seconds of riding. Pick a literal string from th
 
 Read `distance` (whole metres), `x` (metres right of centre), `speed` (forward), `vx` (right), `vy` (up), `height` above snow, `pitch` and `yaw` in radians. Velocities use metres per second. `half_width` marks the approximate flat part of the current `stage`. Each entry of `objects` has [kind, absolute x, metres ahead, radius or width parameter, height]. Heights for coins and hearts are above snow. Kicker positions indicate the approach edge. Objects cover up to 90 m ahead, 2 m behind and 23 m either side of the centre. `avalanche` is metres behind or null.
 
-`points` = distance + 10 per coin + cumulative `tricks`. `best` is the highest single banked trick award including any multiplier. Other fields include `combo`, `coins`, rounded-down `hp`, `grounded`, `crashed`, `crashes` and `over`. Complete all thresholds in `target` simultaneously while on the snow and riding upright. You can continue past the minimum distance. Reward is 1 on success and 0 otherwise. `status` is PLAY, WIN or LOSS. Also stop when the outer `done` signals a budget cutoff.
+`points` = distance + 10 per coin + cumulative `tricks`. `best` is the highest single banked trick award including any multiplier. Other fields include `combo`, `coins`, rounded-down `hp`, `grounded`, `crashed`, `crashes` and `over`.
+
+## Scoring
+
+Ride until native game over or the 650-decision safety limit. Recoverable crashes cost health and play continues. Reaching either target never ends a run. Score = 0.45 × min(distance / distance target, 1) + 0.55 × min(points / points target, 1). The native points include distance, ten points per coin and banked tricks. The game keeps earned score after the last crash. Public cutoffs use the same formula on the last sealed state. The observation includes `target`, `performance` and `status` (PLAY or OVER). Reward is the change in performance. Only full credit sets success. Stop on `done`.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 135 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 650 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient
@@ -46,6 +50,6 @@ The network is open. You may install packages (pip, apt), and you may search for
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
-You have 225 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+You have 195 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
 This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

@@ -245,7 +245,7 @@ harbor view jobs
 
 | 游戏 | 主指标 | 同时保留的信息 |
 |---|---|---|
-| Wolf Ridge Snowboard | 达到指定里程和该题全部附加条件 | 距离、生命、特技分、金币及摔倒次数 |
+| Wolf Ridge Snowboard | 单局连续下滑，距离占 45%，原生积分占 55% | 5 条种子雪道、里程、金币与特技积分 |
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |

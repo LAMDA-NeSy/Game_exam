@@ -1,6 +1,5 @@
+"""The opening observation has zero distance and no awards."""
+
 from game_client import GameClient
 
-game = GameClient()
-state = game.observe()
-while not state["done"]:
-    state = game.step('left', state["step"])
+GameClient().observe()

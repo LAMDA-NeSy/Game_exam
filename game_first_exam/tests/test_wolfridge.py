@@ -69,7 +69,7 @@ class NativeTests(unittest.TestCase):
         folder = Path(os.environ.get("WOLFRIDGE_PATH", "/opt/wolf"))
         actions = json.loads((CONTROL / "solution/route.json").read_text())
         commands = "".join(json.dumps(action) + "\n" for action in actions)
-        raw = subprocess.check_output(["node", str(adapter.HOST), str(folder), "--full-mesh"],
+        raw = subprocess.check_output(["node", str(adapter.HOST), str(folder), str(load(CONTROL)["seed"]), "--full-mesh"],
                                       input=commands, text=True)
         rows = list(map(json.loads, raw.splitlines()))
         self.assertEqual(len(rows), len(actions) + 1)
@@ -92,7 +92,7 @@ class NativeTests(unittest.TestCase):
         before = game.fingerprint()
         game.observe()["objects"].clear()
         game.observe()["target"]["distance"] = 0
-        self.assertEqual(game.observe()["target"]["distance"], 2600)
+        self.assertEqual(game.observe()["target"]["distance"], 5000)
         with self.assertRaises(ValueError):
             game.step("skip")
         self.assertEqual(before, game.fingerprint())
@@ -100,12 +100,13 @@ class NativeTests(unittest.TestCase):
             result = game.step("jump" if step == 1 else "grab")
             if result.terminated:
                 break
-        self.assertTrue(result.terminated)
-        self.assertEqual(game.observe()["status"], "LOSS")
+        self.assertFalse(result.terminated)
+        self.assertGreater(game.state["crashes"], 0)
+        self.assertEqual(game.observe()["status"], "PLAY")
         self.assertGreater(game.state["hp"], 0)
         metrics = game.metrics()
-        final = {"metrics": metrics, "steps": step, "terminated": True,
-                 "success": False, "return": 0, "truncated": False}
+        final = {"metrics": metrics, "steps": step, "terminated": False,
+                 "success": False, "return": metrics["performance"], "truncated": False}
         validate_metrics(final, config)
         for k, bad in [("distance", 3000), ("hp", 150), ("mode", "ski"), ("ticks", 0),
                        ("coins", 2_000), ("crashes", 0), ("best", -5), ("points", 9000)]:
@@ -119,6 +120,8 @@ class NativeTests(unittest.TestCase):
             if game.step("coast").terminated:
                 break
         self.assertFalse(game.success())
+        self.assertTrue(game.state["over"])
+        self.assertGreater(game.metrics()["performance"], 0)
         self.assertGreater(game.state["distance"], 350)
 
     def test_expired_session_cannot_win(self):
@@ -145,7 +148,8 @@ class NativeTests(unittest.TestCase):
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:
                 output = Path(directory)
                 final = play(task, script, output)
-                self.assertIn(final["reason"], ("native_terminated", "step_limit"), final.get("error"))
+                self.assertEqual(final["reason"], "native_terminated" if expected else "agent_finished",
+                                 final.get("error"))
                 result = grade(final, load(task), validate_metrics)
                 self.assertEqual(result["primary_score"], expected)
                 self.assertTrue(result["result_valid"])

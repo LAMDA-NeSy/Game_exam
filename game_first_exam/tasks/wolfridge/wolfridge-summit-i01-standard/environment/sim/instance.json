@@ -11,14 +11,14 @@
   "benchmark": "wolfridge",
   "env_id": "wolfridge-summit",
   "family": "summit",
-  "seed": 42,
-  "max_steps": 210,
+  "seed": 51,
+  "max_steps": 650,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "performance",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "b4a66bff33e9e8f31583b2d4e861d187f82bbd01c9ae2f4e21992f4cf198585f"
+  "initial_state_sha256": "9dfaf49b1969252558acd7c90343335e27162d26bfbd66a53ffd3b4f8ca20f6e"
 }
