@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/quantum-phases-i01-standard"
-description = "Clear all five interference boards, keeping every exclusion cell dark."
+description = "Balance interferometer arms with glass and recombine the paths."
 keywords = ["game", "quantum", "strategy", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 20.0
+timeout_sec = 60.0
 network_mode = "public"
 
 [environment]

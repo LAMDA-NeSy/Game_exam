@@ -1,8 +1,56 @@
 """Independently verify the declared per-map objectives from sealed probabilities."""
 import math
 
-DETECTORS = {"primer": [1], "branch": [2, 2, 3], "phases": [1, 1, 2, 2, 2],
-             "cascade": [3, 3, 2, 2, 4], "precision": [3, 3, 4, 3, 3]}
+DETECTORS = {
+    "primer": [
+        1,
+        1,
+        1,
+        1
+    ],
+    "branch": [
+        2,
+        2,
+        3,
+        3
+    ],
+    "phases": [
+        1,
+        1,
+        2,
+        2
+    ],
+    "cascade": [
+        2,
+        3,
+        3,
+        2
+    ],
+    "routing": [
+        2,
+        4,
+        3,
+        3
+    ],
+    "precision": [
+        3,
+        4,
+        3,
+        3
+    ],
+    "resonance": [
+        4,
+        3,
+        3,
+        2
+    ],
+    "coupled": [
+        2,
+        4,
+        3,
+        3
+    ]
+}
 
 
 def validate_metrics(final, instance):
@@ -23,7 +71,10 @@ def validate_metrics(final, instance):
         if type(row["step"]) is not int or not previous < row["step"] <= final["steps"]:
             raise ValueError("Invalid completion order")
         previous = row["step"]
+    score = len(solved) / len(required)
+    if m["fraction_cleared"] != score or final["return"] != score:
+        raise ValueError("Invalid partial credit")
     win = len(solved) == len(required)
-    if (m["win"] != int(win) or final["success"] != win or final["return"] != int(win)
+    if (m["win"] != int(win) or final["success"] != win
             or final["terminated"] != win or final["truncated"] or (win and previous != final["steps"])):
         raise ValueError("Invalid completion claim")

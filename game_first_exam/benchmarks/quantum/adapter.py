@@ -53,6 +53,7 @@ class Adapter:
     def step(self, action):
         if self.success() or action not in self.actions:
             raise ValueError("Invalid optical command")
+        previous = len(self.cleared)
         self.tick += 1
         if self.index < len(self.cleared):
             if action == "fire":
@@ -69,11 +70,11 @@ class Adapter:
             cycle = CYCLES[kind]
             self.grid[y][x] = cycle[(cycle.index(self.grid[y][x]) + 1) % len(cycle)]
             self.reading = None
-        return Transition(int(self.success()), self.success())
+        return Transition((len(self.cleared) - previous) / len(self.boards), self.success())
 
     def metrics(self):
         return {"family": self.family, "win": int(self.success()), "tick": self.tick,
-                "cleared": self.cleared}
+                "cleared": self.cleared.copy(), "fraction_cleared": len(self.cleared) / len(self.boards)}
 
     def success(self):
         return len(self.cleared) == len(self.boards)

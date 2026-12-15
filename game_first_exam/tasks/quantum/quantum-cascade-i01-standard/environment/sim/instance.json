@@ -12,13 +12,13 @@
   "env_id": "quantum-cascade",
   "family": "cascade",
   "seed": 42,
-  "max_steps": 110,
+  "max_steps": 88,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "fraction_cleared",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "07468bf5862f6541ee9d33b056b40cb27e46096f053c8517dcdb8d2592041c56"
+  "initial_state_sha256": "da43e246bf88f976f910b1c6cbf37e24b78fcab2d572348586d2e67c1113d712"
 }

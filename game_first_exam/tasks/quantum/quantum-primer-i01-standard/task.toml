@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/quantum-primer-i01-standard"
-description = "Direct one beam to the detector on a single optical board."
+description = "Steer a single beam through progressively longer mirror paths."
 keywords = ["game", "quantum", "strategy", "standard-mode"]
 
 [metadata]

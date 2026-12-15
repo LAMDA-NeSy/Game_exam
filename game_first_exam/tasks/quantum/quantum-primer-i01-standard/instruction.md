@@ -1,6 +1,6 @@
 # Quantum Game with Photons · primer
 
-Direct one beam to the detector on a single optical board. Full completion scores 1. Any other outcome scores 0.
+Steer a single beam through progressively longer mirror paths. Each of four boards earns 0.25 when solved. Progress survives the decision or time limit. The task ends on the fourth pass.
 
 ## Rules and controls
 
@@ -10,11 +10,11 @@ Each key in sockets maps to [x, y, kind]. Send the key alone as an action to cyc
 
 A pulse begins with unit amplitude in the source direction and advances one cell per tick. A slash mirror exchanges east and north, and west and south. A backslash mirror exchanges east and south, and west and north. Mirrors multiply amplitude by -1. A + splitter reflects like a slash and a - splitter like a backslash, each transmitting straight with amplitude factor 1/sqrt(2) and reflecting with factor i/sqrt(2). Glass multiplies amplitude by i. Add simultaneous amplitudes at the same position and outgoing direction before squaring the magnitude. Detectors, exclusion cells, the source and edges absorb incoming light. The simulation stops when light vanishes or after 1000 ticks, dropping intensity below 0.00001.
 
-Use fire to evaluate the current settings. Each detector must absorb more than 0.01 probability, their total must exceed 0.99, and all X cells together must absorb less than 0.01. The reading gives hits (i=x, j=y, probability), forbidden probability, traced segments [x1, y1, x2, y2] and won. A miss lets you continue. Editing clears the reading. In NEXT status only fire advances to the next map, other keys consume a step. The last successful pulse ends the episode with WIN and reward 1. All earlier actions earn 0. The map number starts at 1. Cleared maps and spent actions count across the whole run. No reset.
+Use fire to evaluate the current settings. Each detector must absorb more than 0.01 probability, their total must exceed 0.99, and all X cells together must absorb less than 0.01. The reading gives hits (i=x, j=y, probability), forbidden probability, traced segments [x1, y1, x2, y2] and won. A miss lets you continue. Editing clears the reading. In NEXT status only fire advances to the next map, other keys consume a step. Each successful pulse earns 0.25 exactly once. The last pass ends the episode with WIN. The map number starts at 1. Cleared maps and spent actions count across the whole run. No reset.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 12 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 42 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient

@@ -12,13 +12,13 @@
   "env_id": "quantum-branch",
   "family": "branch",
   "seed": 42,
-  "max_steps": 50,
+  "max_steps": 56,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "fraction_cleared",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "a5b17bd2d631c7409f8ade5775edb56b0fc4fc75f1575e47fc50f41a69968be5"
+  "initial_state_sha256": "edcac41ca6c8de6b507438b552085afc38a189b5f489267d8c303ab4fa03f1af"
 }

@@ -12,13 +12,13 @@
   "env_id": "quantum-phases",
   "family": "phases",
   "seed": 42,
-  "max_steps": 130,
+  "max_steps": 84,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "fraction_cleared",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "0e14dc4f15ae8558b094902337b24d8bd0826fb53d6a68b10efc374cbfedb34f"
+  "initial_state_sha256": "bdb3aae021c25214d6cffbbef3561b00b28ea21da98bb16c6bc88aca285f0b0b"
 }

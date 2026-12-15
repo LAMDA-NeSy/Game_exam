@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/quantum-branch-i01-standard"
-description = "Solve three new boards in a row and feed every detector on each board."
+description = "Split one beam between two or three detectors."
 keywords = ["game", "quantum", "strategy", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 90.0
+timeout_sec = 100.0
 network_mode = "public"
 
 [environment]

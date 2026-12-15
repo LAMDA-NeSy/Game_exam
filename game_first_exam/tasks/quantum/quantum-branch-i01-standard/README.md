@@ -8,20 +8,20 @@
 | Simulator / robot | `quantum` / `game-agent` |
 | Family / instance | `branch` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 90 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 100 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Solve three new boards in a row and feed every detector on each board.
+Split one beam between two or three detectors.
 
 ## Difficulty
-The decision budget is 50.
+The four levels share 56 decisions.
 
 ## Reference solution
 The oracle replays a route through the public client.
 
 ## Verification
-The verifier checks the sealed episode and the game-specific metrics.
+Each of four boards earns 0.25 when solved. Progress survives the decision or time limit. The task ends on the fourth pass.
 
 ## Resources
 Caps per container (PROTOCOL §6).

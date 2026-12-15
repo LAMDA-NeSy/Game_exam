@@ -8,20 +8,20 @@
 | Simulator / robot | `quantum` / `game-agent` |
 | Family / instance | `phases` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 20 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 60 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Clear all five interference boards, keeping every exclusion cell dark.
+Balance interferometer arms with glass and recombine the paths.
 
 ## Difficulty
-The decision budget is 130.
+The four levels share 84 decisions.
 
 ## Reference solution
 The oracle replays a route through the public client.
 
 ## Verification
-The verifier checks the sealed episode and the game-specific metrics.
+Each of four boards earns 0.25 when solved. Progress survives the decision or time limit. The task ends on the fourth pass.
 
 ## Resources
 Caps per container (PROTOCOL §6).

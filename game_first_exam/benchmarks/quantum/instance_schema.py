@@ -2,9 +2,9 @@ BENCHMARK = "quantum"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
 PROFILES = {"native-state-v1"}
-METRICS = {"win"}
+METRICS = {"fraction_cleared"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'primer': (42, 12), 'branch': (42, 50), 'phases': (42, 130), 'cascade': (42, 110), 'precision': (42, 66)}
+SCENARIOS = {'primer': (42, 42), 'branch': (42, 56), 'phases': (42, 84), 'cascade': (42, 88), 'routing': (42, 80), 'precision': (42, 70), 'resonance': (42, 68), 'coupled': (42, 80)}
 
 
 def validate(value):
@@ -16,6 +16,6 @@ def validate(value):
     if value["capabilities"] != {"images": False, "action_mode": "enum", "timing": "action-stepped",
                                   "native_truncation": False}:
         raise ValueError("Unexpected capabilities")
-    if value["metric_spec"] != {"primary": "win", "reducer": "family_macro",
+    if value["metric_spec"] != {"primary": "fraction_cleared", "reducer": "family_macro",
                                 "reducer_version": "1.0.0", "success_label": "task_solved"}:
         raise ValueError("Unexpected scoring rules")

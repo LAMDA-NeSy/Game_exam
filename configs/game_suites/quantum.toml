@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "3.0.0"
+version = "4.0.0"
 tier = "development"
-name = "games-quantum-v3.0.0"
+name = "games-quantum-v4.0.0"
 files_images = ["connection-files", "game-files", "quantum-files"]
 
 [[tasks]]
@@ -25,6 +25,21 @@ benchmark = "quantum"
 family = "cascade"
 
 [[tasks]]
+name = "quantum-routing-i01-standard"
+benchmark = "quantum"
+family = "routing"
+
+[[tasks]]
 name = "quantum-precision-i01-standard"
 benchmark = "quantum"
 family = "precision"
+
+[[tasks]]
+name = "quantum-resonance-i01-standard"
+benchmark = "quantum"
+family = "resonance"
+
+[[tasks]]
+name = "quantum-coupled-i01-standard"
+benchmark = "quantum"
+family = "coupled"
