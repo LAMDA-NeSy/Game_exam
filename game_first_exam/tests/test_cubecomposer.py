@@ -1,6 +1,7 @@
 """Exercise the native engine, public HTTP protocol, recording and isolated grade."""
 
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -31,9 +32,22 @@ def load(task):
     return json.loads((task / "tests/instance.json").read_text())
 
 
+def open_task(task, output, **kwargs):
+    # Stage the native code next to the exact level file used by the task image.
+    levels = task / "environment/sim/levels.json"
+    native = Adapter
+    if levels.is_file():
+        sim = output / "sim"
+        sim.mkdir()
+        for name in ("adapter.py", "actions.json", "engine.cjs", "list.cjs", "upstream.cjs"):
+            shutil.copyfile(EXAM / "benchmarks/cubecomposer" / name, sim / name)
+        shutil.copyfile(levels, sim / "levels.json")
+        native = runpy.run_path(str(sim / "adapter.py"))["Adapter"]
+    return Game.open(native, load(task), None, output, **kwargs)
+
+
 def play(task, script, output):
-    config = load(task)
-    game = Game.open(Adapter, config, None, output)
+    game = open_task(task, output)
     with HTTPServer(("127.0.0.1", 0), Handler) as server:
         server.game = game
         worker = Thread(target=server.serve_forever, args=(0.02,))
@@ -62,11 +76,22 @@ class NativeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_instance(config)
 
+    def test_multi_wall_tasks(self):
+        for family, menu, counts in [("triple", 14, [2, 2, 3, 3]), ("precision", 16, [3, 3, 3, 3])]:
+            sim = TASKS / f"cubecomposer-{family}-i01-standard" / "environment/sim"
+            self.assertIn("COPY levels.json /srv/levels.json", (sim / "Dockerfile").read_text().splitlines())
+            data = json.loads((sim / "levels.json").read_text())
+            self.assertEqual(list(data), [family])
+            self.assertEqual([len(level["initial"]) for level in data[family]], counts)
+            for level in data[family]:
+                self.assertEqual(len(level["target"]), len(level["initial"]))
+                self.assertEqual(len(set(level["actions"])), menu)
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:
             config = load(task)
-            game = Game.open(Adapter, config, None, Path(directory), wall_clock=1)
+            game = open_task(task, Path(directory), wall_clock=1)
             try:
                 game.observe()
                 game.started -= 2

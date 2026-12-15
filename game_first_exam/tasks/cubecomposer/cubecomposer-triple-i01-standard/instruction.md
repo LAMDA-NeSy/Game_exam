@@ -1,6 +1,6 @@
 # Cube Composer · triple
 
-Advance from paired walls to triple-wall programs. Each of four levels is worth one quarter. An unfinished level earns zero. A match earns 70% of its share plus 30% times the shortest possible program length divided by the final program length. Undo removes an edit from that length but still costs a decision. Progress survives the decision or time limit.
+Choose from 14 transformations per level to match two pairs of walls, then two sets of three walls. Each of four levels is worth one quarter. An unfinished level earns zero. A match earns 70% of its share plus 30% times the shortest possible program length divided by the final program length. Undo removes an edit from that length but still costs a decision. Progress survives the decision or time limit.
 
 ## Rules and controls
 

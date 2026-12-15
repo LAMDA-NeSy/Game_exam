@@ -1,6 +1,6 @@
 # Cube Composer · precision
 
-Satisfy three targets per level under a shared edit budget. Each of four levels is worth one quarter. An unfinished level earns zero. A match earns 70% of its share plus 30% times the shortest possible program length divided by the final program length. Undo removes an edit from that length but still costs a decision. Progress survives the decision or time limit.
+Compose a shared program for three walls per level using a menu of 16 transformations. Each of four levels is worth one quarter. An unfinished level earns zero. A match earns 70% of its share plus 30% times the shortest possible program length divided by the final program length. Undo removes an edit from that length but still costs a decision. Progress survives the decision or time limit.
 
 ## Rules and controls
 

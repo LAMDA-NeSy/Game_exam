@@ -19,11 +19,13 @@ The original program editor is restricted to append and undo. An undo on an empt
 
 Each of four levels is worth one quarter. An unfinished level earns zero. A match earns 70% of its share plus 30% times the shortest possible program length divided by the final program length. Undo removes an edit from that length but still costs a decision. Progress survives the decision or time limit. Every completed level records its action number, target digest and final program length. The verifier checks these against the ordered targets, action counts and optimal lengths. An optimal program on every level gives the full score. For example, a four-edit program on a level solvable in two edits earns 0.2125 out of 0.25.
 
-To check every minimum independently, run `node game_first_exam/tests/benchmarks/cubecomposer/optimal.cjs`. Its breadth-first search applies the native transformers to the complete set of walls. It rejects outputs taller than 16 cubes and deduplicates equal states. An undo cannot shorten a minimal path because it removes the last edit.
+To check every minimum independently, run `node game_first_exam/tests/benchmarks/cubecomposer/optimal.cjs`. Its breadth-first search applies the native transformers to the complete set of walls. It verifies each reference route and searches all shorter lengths. It rejects outputs taller than 16 cubes, deduplicates equal states and skips walls with fewer columns than their targets because no operation can add columns. It also checks each single-wall shortcut in triple and precision. An undo cannot shorten a minimal path because it removes the last edit.
 
 ## Standard evaluation
 
-Version 4.0.0 regroups the 19 previous boards and adds 13 boards. Each of the eight exams has four levels and its own time and action limits. The mean of their primary scores, multiplied by 100, gives the suite percentage. The success flag records completion of all four levels. The primary metric determines the score. Scores from the previous binary version are not directly comparable.
+Version 4.1.0 replaces the starting walls and operation menus of the eight levels in triple and precision. Each wall alone admits a shorter solution than the minimum for all walls together. These tasks take their own `environment/sim/levels.json` into the simulator. The other six tasks use the original file from the pinned engine image. The target digests, optimal lengths, time limits, action limits and scoring rules are unchanged.
+
+Each of the eight exams has four levels and its own time and action limits. The mean of their primary scores, multiplied by 100, gives the suite percentage. The success flag records completion of all four levels. The primary metric determines the score. Scores from the previous binary version are not directly comparable.
 
 | Exam | Objective | Decisions | Seconds | Reference steps |
 |---|---|---:|---:|---:|
@@ -32,8 +34,8 @@ Version 4.0.0 regroups the 19 previous boards and adds 13 boards. Each of the ei
 | 3. paired | Find a shared program for both walls in each of four puzzles. | 64 | 74 | 20 |
 | 4. partition | Apply one sequence to each pair of walls with six-step optimal programs. | 60 | 60 | 24 |
 | 5. sprint | Solve four more pairs with a smaller margin for edits. | 50 | 52 | 24 |
-| 6. triple | Advance from paired walls to triple-wall programs. | 46 | 46 | 26 |
-| 7. precision | Satisfy three targets per level under a shared edit budget. | 38 | 40 | 28 |
+| 6. triple | Choose from 14 transformations per level to match two pairs of walls, then two sets of three walls. | 46 | 46 | 26 |
+| 7. precision | Compose a shared program for three walls per level using a menu of 16 transformations. | 38 | 40 | 28 |
 | 8. minimal | Solve four triple-wall levels with only two spare actions. | 32 | 35 | 30 |
 
 Run `bash game_first_exam/tests/benchmarks/cubecomposer/verify_harbor.command` with the project Harbor environment active and Docker running. It verifies all eight reference runs, a losing control and their recordings without a model call.

@@ -12,10 +12,10 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Advance from paired walls to triple-wall programs.
+Choose from 14 transformations per level to match two pairs of walls, then two sets of three walls.
 
 ## Difficulty
-The four levels share 46 decisions.
+The four levels share 46 decisions. Each wall can be solved in fewer operations on its own than all walls together. The simulator loads the frozen boards in [levels.json](environment/sim/levels.json).
 
 ## Reference solution
 The oracle replays a route through the public client.

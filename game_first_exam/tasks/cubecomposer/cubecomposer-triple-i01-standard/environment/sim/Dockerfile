@@ -8,7 +8,7 @@ COPY --from=ghcr.io/mll-lab-nu/efe:cubecomposer-files-0.2.0@sha256:f8a74c4547205
 COPY --from=ghcr.io/mll-lab-nu/efe:cubecomposer-files-0.2.0@sha256:f8a74c4547205967cd342855cee7ffd4d7f6af9f153bc2249bed722dc7368e07 /adapter.py /srv/adapter.py
 COPY --from=ghcr.io/mll-lab-nu/efe:cubecomposer-files-0.2.0@sha256:f8a74c4547205967cd342855cee7ffd4d7f6af9f153bc2249bed722dc7368e07 /engine.cjs /srv/engine.cjs
 COPY --from=ghcr.io/mll-lab-nu/efe:cubecomposer-files-0.2.0@sha256:f8a74c4547205967cd342855cee7ffd4d7f6af9f153bc2249bed722dc7368e07 /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:cubecomposer-files-0.2.0@sha256:f8a74c4547205967cd342855cee7ffd4d7f6af9f153bc2249bed722dc7368e07 /levels.json /srv/levels.json
+COPY levels.json /srv/levels.json
 COPY --from=ghcr.io/mll-lab-nu/efe:cubecomposer-files-0.2.0@sha256:f8a74c4547205967cd342855cee7ffd4d7f6af9f153bc2249bed722dc7368e07 /list.cjs /srv/list.cjs
 COPY --from=ghcr.io/mll-lab-nu/efe:cubecomposer-files-0.2.0@sha256:f8a74c4547205967cd342855cee7ffd4d7f6af9f153bc2249bed722dc7368e07 /metric_rules.py /srv/metric_rules.py
 COPY --from=ghcr.io/mll-lab-nu/efe:cubecomposer-files-0.2.0@sha256:f8a74c4547205967cd342855cee7ffd4d7f6af9f153bc2249bed722dc7368e07 /spectator.py /srv/spectator.py
