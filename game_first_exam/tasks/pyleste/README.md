@@ -15,7 +15,9 @@ needed.
   examples form the action enum.
 - Observation profile `map-state-v1`: the decoded 16x16 room map (semantic
   characters), the live objects and the character state as JSON. No image
-  observation is provided.
+  observation is provided. The simulator writes a live audit video (`/data/replay.mp4`,
+  `/data/replay.last.png`), rendered by the adapter from the cart sprite sheet; it is
+  evidence, not an observation.
 - A room exit through the top edge (`y < -4`) ends the episode as success; a spike
   or pit death ends it as a failure; the frame budget truncates natively.
 - The native engine is deterministic, so each instance pins a real, calibrated
@@ -48,7 +50,9 @@ in 10 frames. All four tasks ship that replay under `solution/`
 - The pinned `pillow==10.4.0` matches the sim image requirements; update
   `ENGINE_VERSIONS` together with the image pin when the dependency moves.
 - Upstream Pyleste declares no license file; the simulator is fetched at the pinned
-  commit during the image build and is not redistributed in this repository.
+  commit during the image build and is not redistributed in this repository. The audit
+  video's sprite sheet is fetched from the public Celeste Classic cart at image build
+  (sha256 pinned) and is not redistributed either.
 
 ## Coding-agent interface audit
 
@@ -124,4 +128,5 @@ frame, 25%, 50%, 75%, last frame):
 The figures are the emulator's `p8.game` text output, the same view the upstream README's
 Sample Usage shows. The upstream README's animated GIFs (hosted on
 `celesteclassic.github.io` and imgur) are screen recordings of the original PICO-8 game
-itself; Pyleste's `_draw` is a stub and has no pixel renderer.
+itself; Pyleste's `_draw` is a stub and has no pixel renderer. The adapter's audit
+video frames are rendered by the adapter itself from the cart sprite sheet.

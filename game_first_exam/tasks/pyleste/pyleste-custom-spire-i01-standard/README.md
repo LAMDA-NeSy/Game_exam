@@ -21,7 +21,7 @@ Custom room: a spring bounce and a chain of four balloon dash refills; the dashe
 See `solution/`. `solve.sh` replays `actions.json` through the public client: 79 frames to the room exit (replay-verified against the pinned emulator).
 
 ## Verification
-The isolated verifier checks the sealed trusted record: `completion_score` is 100 only for the native room-exit outcome (`outcome = "exited"`), `native_frames` equals the accepted step count, `native_max_frames` equals the frozen frame budget, and the outcome is consistent with the native ending. It does not replay the trajectory. Pyleste has no pixel output, so there is no audit video.
+The isolated verifier checks the sealed trusted record: `completion_score` is 100 only for the native room-exit outcome (`outcome = "exited"`), `native_frames` equals the accepted step count, `native_max_frames` equals the frozen frame budget, and the outcome is consistent with the native ending. It does not replay the trajectory. The simulator writes a live audit video (`replay.mp4`, `replay.last.png`) rendered from the cart sprite sheet and the original Lua `_draw` sequence; it never decides the grade.
 
 ## Resources
 Caps per container (PROTOCOL §6).
