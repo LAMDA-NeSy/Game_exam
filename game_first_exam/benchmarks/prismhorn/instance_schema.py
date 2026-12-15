@@ -2,9 +2,10 @@ BENCHMARK = "prismhorn"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
 PROFILES = {"native-state-v1"}
-METRICS = {"win"}
+METRICS = {"score"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'sprout': (42, 24), 'orchard': (42, 44), 'sentinel': (42, 88), 'shepherd': (42, 108), 'spectrum': (42, 149)}
+SCENARIOS = {"sprout": (42, 141), "orchard": (42, 315), "sentinel": (42, 490),
+             "shepherd": (42, 680), "spectrum": (42, 880)}
 
 
 def validate(value):
@@ -16,6 +17,6 @@ def validate(value):
     if value["capabilities"] != {"images": False, "action_mode": "enum", "timing": "action-stepped",
                                   "native_truncation": False}:
         raise ValueError("Unexpected capabilities")
-    if value["metric_spec"] != {"primary": "win", "reducer": "family_macro",
+    if value["metric_spec"] != {"primary": "score", "reducer": "family_macro",
                                 "reducer_version": "1.0.0", "success_label": "task_solved"}:
         raise ValueError("Unexpected scoring rules")

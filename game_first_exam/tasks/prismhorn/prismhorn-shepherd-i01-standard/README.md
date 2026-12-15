@@ -8,14 +8,14 @@
 | Simulator / robot | `prismhorn` / `game-agent` |
 | Family / instance | `shepherd` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 75 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 180 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Ripen at least 8 blooms and unmake at least 4 blights. Retain at least 0.80 vigour.
+Clear 4 waves in one run and earn 2300 active Light. Earn 20% for the fraction of target waves cleared with at least one active Light payout each. Earn 80% for total active Light divided by the target, capped at 100% of this component. Active Light comes from blooms, blights and forged geodes. Automatic wave bonuses count only as spending money. Purchases never reduce your score.
 
 ## Difficulty
-The decision budget is 108.
+The decision budget is 680.
 
 ## Reference solution
 The oracle replays a route through the public client.

@@ -1,13 +1,13 @@
-"""Check the first-wave clock, light awards, vigour and Prism purchases."""
+"""Reconcile continuous wave clocks, active earnings, bonuses and shop spending."""
 
-from math import isfinite
+from math import isclose
 
 TARGETS = {
-    "sprout": dict(popped=1, killed=0, vigour=0.8),
-    "orchard": dict(popped=4, killed=0, vigour=0.5),
-    "sentinel": dict(popped=0, killed=4, vigour=0),
-    "shepherd": dict(popped=8, killed=4, vigour=0.8),
-    "spectrum": dict(popped=12, killed=7, vigour=0, bands=["SCRY", "FORGE"], POTENCY=1),
+    "sprout": (1, 150),
+    "orchard": (2, 550),
+    "sentinel": (3, 1400),
+    "shepherd": (4, 2300),
+    "spectrum": (5, 3400),
 }
 INITIAL = ["UNMAKE", "GROW", "CHILL"]
 SLOTS = ["UNMAKE", "FORGE", "WAKE", "GROW", "CHILL", "SCRY", "MEND"]
@@ -16,77 +16,103 @@ PRICES = {"REACH": (26, 22), "POTENCY": (30, 26), "RADIANCE": (24, 20),
           "VIGOUR": (22, 18), "FLARE": (40, 40)}
 
 
-def qualifies(m, family):
-    target = TARGETS[family]
-    if any(m[key] < target[key] for key in ("popped", "killed", "vigour")):
-        return False
-    if "bands" not in target:
-        return True
-    return (m["screen"] == "prism" and all(b in m["bands"] for b in target["bands"])
-            and m["upgrades"]["POTENCY"] >= target["POTENCY"])
+def score(family, earnings, cleared):
+    waves, goal = TARGETS[family]
+    productive = sum(value > 0 for value in earnings[:cleared])
+    return .2 * productive / waves + .8 * min(1, sum(earnings) / goal)
 
 
-def check_shop(m, decisions):
-    levels = m["upgrades"]
-    if type(levels) is not dict or set(levels) != (set(PRICES) if m["screen"] == "prism" else set()):
-        raise ValueError("Unexpected Prism upgrades")
-    if type(m["bands"]) is not list:
-        raise ValueError("Invalid band list")
-    count = len(m["bands"]) - len(INITIAL)
-    order = INITIAL + UNLOCKS[:count]
-    if not 0 <= count <= 4 or m["bands"] != [band for band in SLOTS if band in order]:
-        raise ValueError("Unexpected spectrum")
-    spent = sum([55, 80, 115, 160][:count])
-    for key, level in levels.items():
-        if type(level) is not int or not 0 <= level <= (3 if key == "FLARE" else 5):
-            raise ValueError("Invalid upgrade level")
-        base, increment = PRICES[key]
-        spent += sum(base + increment * k for k in range(level))
-    if count + sum(levels.values()) > decisions:
-        raise ValueError("Too many purchases")
-    return spent
+def purchase(key, upgrades, unlocked, balance):
+    if key == "6":
+        costs = [55, 80, 115, 160]
+        if unlocked < 4 and costs[unlocked] <= balance:
+            return balance - costs[unlocked], unlocked + 1
+    elif key in ("1", "2", "3", "4", "5"):
+        name = list(PRICES)[int(key) - 1]
+        base, increment = PRICES[name]
+        level = upgrades[name]
+        cost = base + level * increment
+        if level < (3 if name == "FLARE" else 5) and cost <= balance:
+            upgrades[name] += 1
+            return balance - cost, unlocked
+    return balance, unlocked
 
 
 def validate_metrics(final, instance):
-    m = final["metrics"]
-    family = instance["family"]
-    for key in ("ticks", "popped", "killed", "flare_ticks", "wave", "light", "win"):
-        if type(m[key]) is not int or m[key] < 0:
-            raise ValueError("Invalid native counter")
-    # With 1/60 s floating-point updates the native wave clock crosses zero on tick 2101.
-    steps = final["steps"]
-    market = steps >= 141
-    if (m["family"] != family or m["ticks"] != min(2101, steps * 15)
-            or m["wave"] != 1 + int(market) or m["screen"] != ("prism" if market else "play")):
-        raise ValueError("Unexpected wave or game clock")
-    flare = m["flare_ticks"]
-    if (flare > min(m["ticks"], 166) or (flare != 166 and flare % 15 > int(market))
-            or type(m["vigour"]) not in (int, float)
-            or not isfinite(m["vigour"]) or abs(m["vigour"] - (1 - flare * .34 / 60)) > .000001):
-        raise ValueError("Unexpected vigour")
-    spent = check_shop(m, max(0, steps - 141))
-    if type(m["awards"]) is not list or len(m["awards"]) > min(steps, 141):
-        raise ValueError("Invalid award log")
-    previous = popped = killed = light = 0
-    for row in m["awards"]:
+    m, family = final["metrics"], instance["family"]
+    limit = TARGETS[family][0]
+    if m["family"] != family or type(m["ledger"]) is not list or len(m["ledger"]) != final["steps"]:
+        raise ValueError("Invalid run length")
+    wave, market, earnings = 1, False, [0]
+    balance = ticks = flare_ticks = unlocked = 0
+    elapsed = popped = killed = shards = 0
+    vigour = 1.
+    upgrades = dict.fromkeys(PRICES, 0)
+    for row in m["ledger"]:
+        if wave > limit:
+            raise ValueError("Input after the last valley")
+        if market:
+            if row == "enter":
+                market = False
+                elapsed = popped = killed = shards = 0
+                vigour = 1 + .38 * upgrades["VIGOUR"]
+                earnings.append(0)
+            elif row in ("1", "2", "3", "4", "5", "6", "idle"):
+                balance, unlocked = purchase(row, upgrades, unlocked, balance)
+            else:
+                raise ValueError("Unknown shop event")
+            continue
         if type(row) is not list or len(row) != 4 or any(type(v) is not int or v < 0 for v in row):
-            raise ValueError("Invalid award row")
-        step, blooms, blights, payout = row
-        bonus = 18 if step == 141 else 0
-        rest = payout - blooms * 7 - bonus
-        if (not previous < step <= min(steps, 141) or not payout or blooms > 5
-                or not 6 * blights <= rest <= 10 * blights):
-            raise ValueError("Inconsistent native payout")
-        previous = step
+            raise ValueError("Invalid play event")
+        flare, blooms, blights, gain = row
+        # The floating-point countdown reaches zero on the next tick.
+        length = (32 + 3 * wave) * 60 + 1
+        duration = min(15, length - elapsed)
+        elapsed += duration
+        ticks += duration
+        market = elapsed == length
+        cost = (.34 - .07 * upgrades["FLARE"]) / 60
+        if (flare > duration or (flare and vigour - (flare - 1) * cost <= .06)
+                or (0 < flare < duration and vigour - flare * cost > .060001)):
+            raise ValueError("Invalid flare use")
+        flare_ticks += flare
+        vigour -= flare * cost
+        bonus = 12 + wave * 6 if market else 0
+        active = gain - bonus
         popped += blooms
         killed += blights
-        light += payout
-        if killed > min(13, max(0, 1 + (step * 15 - 120) // 149)):
-            raise ValueError("More blights than spawns")
-    if (market != (previous == 141) or m["popped"] != popped or m["killed"] != killed
-            or m["light"] != light - spent):
-        raise ValueError("Inconsistent wave totals")
-    won = qualifies(m, family)
-    if (m["win"] != int(won) or final["success"] != won or final["return"] != int(won)
-            or final["terminated"] != won or final["truncated"]):
+        if blooms > 5 + int(.9 * wave) or killed > 1 + elapsed // int((2.6 - .12 * wave) * 60):
+            raise ValueError("Impossible object totals")
+        base = 7 + 4 * upgrades["RADIANCE"]
+        geode = 30 + 10 * upgrades["RADIANCE"]
+        possible = wave // 2 - shards if unlocked >= 2 else 0
+        low = blooms * base + 6 * blights
+        high = blooms * round(base * (2.5 if unlocked else 1)) + 10 * blights
+        for n in range(possible + 1):
+            if low <= active - n * geode <= high:
+                shards += n
+                break
+        else:
+            raise ValueError("Invalid native Light award")
+        balance += gain
+        earnings[-1] += active
+        if market:
+            wave += 1
+
+    order = INITIAL + UNLOCKS[:unlocked]
+    counters = {"wave": wave, "ticks": ticks, "flare_ticks": flare_ticks, "popped": popped,
+                "killed": killed, "light": balance, "cleared": wave - 1}
+    if any(type(m[k]) is not int or m[k] != v for k, v in counters.items()):
+        raise ValueError("Wave counters disagree with the ledger")
+    if (m["screen"] != ("prism" if market else "play")
+            or m["bands"] != [band for band in SLOTS if band in order]
+            or m["earnings"] != earnings or m["upgrades"] != upgrades
+            or type(m["vigour"]) not in (int, float)
+            or not isclose(m["vigour"], vigour, abs_tol=1e-6)):
+        raise ValueError("Inconsistent native state")
+    expected = score(family, earnings, wave - 1)
+    if (type(m["score"]) not in (int, float) or m["score"] != expected
+            or type(m["win"]) is not int or m["win"] != int(expected == 1)
+            or final["success"] != (expected == 1) or abs(final["return"] - expected) > 1e-9
+            or final["terminated"] != (wave > limit) or final["truncated"]):
         raise ValueError("Inconsistent PRISMHORN result")

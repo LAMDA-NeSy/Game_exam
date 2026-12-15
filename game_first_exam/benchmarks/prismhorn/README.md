@@ -1,6 +1,6 @@
 # PRISMHORN
 
-This suite uses the first wave of [PRISMHORN by Core Systems Asset Factory](https://github.com/onefreeman1337/prismhorn-js13k). The [browser release](https://csaf.itch.io/prismhorn) uses the same fan of light. The sun drifts, so keeping one band on a target can sweep another across a neighbouring object. GROW can strengthen the very blight the player is trying to remove. Flaring amplifies all three bands and consumes vigour.
+This suite uses continuous waves of [PRISMHORN by Core Systems Asset Factory](https://github.com/onefreeman1337/prismhorn-js13k). The [browser release](https://csaf.itch.io/prismhorn) uses the same fan of light. The sun drifts, so keeping one band on a target can sweep another across a neighbouring object. GROW can strengthen the very blight the player is trying to remove. Flaring amplifies all three bands and consumes vigour.
 
 ## External dependency and licence
 
@@ -17,19 +17,15 @@ python runtime_files.py "$PRISMHORN_PATH"
 
 Each episode starts a fresh process with empty in-memory browser storage. The bridge uses the author's headless test interface to enter the valley, step the native simulation and read state. It dispatches keyboard events to the original handlers. Canvas operations are inert, but the native backdrop routine runs so that its random draws occur in their original order. The game seeds each valley internally by wave number. Benchmark seed 42 controls the separate random draws for silent flare effects. There are no state edits, practice runs or saved upgrades.
 
-One decision advances 15 native ticks at 60 Hz. A tap releases the directional keys after tick three. Fan width and flare keys stay down for the full decision. The native floating-point countdown crosses zero one tick after 35 seconds, so the last play action stops on tick 2101. The Prism accepts one purchase attempt per decision. The session ends on satisfying the objective or exhausting a budget. It does not continue to another wave.
+One decision advances 15 native ticks at 60 Hz. A tap releases the directional keys after tick three. Fan width and flare keys stay down for the full decision. The native floating-point countdown crosses zero one tick after 35 seconds, so the first wave ends on tick 2101. After clearing a wave, the player can use the Prism to make purchases and press Enter to continue. Upgrades and cash persist within the run. The next wave refills vigour and resets the horn and targets. Every wave lasts three seconds longer than its predecessor. Each run closes when the target number of waves clears or a budget expires.
 
-## Progression
+## Scoring
 
-| Exam | Skill | Reference outcome | Decisions used / allowed |
-|---|---|---|---:|
-| sprout | Track the green band | 1 bloom, 1.00 vigour | 10 / 24 |
-| orchard | Re-aim after reseeding | 4 blooms, 0.66 vigour | 18 / 44 |
-| sentinel | Intercept moving blights with the red band | 4 blights, 0.32 vigour | 63 / 88 |
-| shepherd | Balance both objectives with little flare | 8 blooms and 4 blights, 1.00 vigour | 81 / 108 |
-| spectrum | Finance three purchases in a single wave | 15 blooms, 10 blights, 183 Light before spending 165 | 144 / 149 |
+Earn 20% for the fraction of target waves cleared with at least one active Light payout each. Earn 80% for total active Light divided by the target, capped at 100% of this component. Active Light comes from blooms, blights and forged geodes. Automatic wave bonuses count only as spending money. Purchases never reduce your score.
 
-For spectrum the two minimum counts alone need not pay for the purchases. More blooms or blights can close the gap. The isolated verifier checks the wave clock, vigour expenditure, native light gains per paying action, clear bonus, unlocked bands, upgrade costs and remaining balance. Each award row records decision number, newly popped blooms, newly defeated blights and total Light gained that decision.
+This excludes passive timer bonuses because the clock can advance without meaningful play. For example, in the two-wave exam a first wave earning 165 active Light gives 0.10 for the clear and 0.24 for Light. The combined score remains 0.34 after shopping. Full credit requires the target earnings and productive clears of all target waves.
+
+The verifier checks a sealed ledger of play decisions and shop inputs. It reconciles the native clocks, flare duration, purchases, band order, award ranges, bonus amounts and final balances. The ledger contains [flare ticks, blooms, blights, gross Light gained] on play turns and a shop key or idle marker between waves. It does not reconstruct the beam geometry.
 
 ## Observations and recording
 
@@ -39,8 +35,6 @@ The recording is an independent diagram made entirely from those observations. A
 
 ## Standard evaluation
 
-Version 2.0.0 sets the agent deadlines to 240 / 220 / 80 / 75 / 70 seconds in exam order. The simulator retains the same challenges, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
-
-Each of the [five exams](../../tasks/prismhorn/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Version 3.0.0 averages the primary metric `score` across [five independent exams](../../tasks/prismhorn/README.md) with one to five waves. Rewards are changes in score. The success flag indicates full credit. The standard timer includes model planning and interaction. Image preparation and verification fall outside the agent budget.
 
 Run `bash game_first_exam/tests/benchmarks/prismhorn/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.

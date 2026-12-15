@@ -12,13 +12,13 @@
   "env_id": "prismhorn-orchard",
   "family": "orchard",
   "seed": 42,
-  "max_steps": 44,
+  "max_steps": 315,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "6bb9d5cb978c29e903a1436703b383c0bc49ae1c622cd53da389add9c3eb9396"
+  "initial_state_sha256": "8bcfbfdf73e48951de6bfbe61551f5bb04751cf7515ee0527c3e7e3edf0fa760"
 }

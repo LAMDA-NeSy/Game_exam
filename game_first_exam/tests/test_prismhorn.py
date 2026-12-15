@@ -71,8 +71,8 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(len(game.state["blooms"]), 5)
         opening = game.fingerprint()
         game.observe()["blooms"].clear()
-        game.observe()["target"]["popped"] = 0
-        for action in ("reset", "enter", "tapwait", "wait+flare+wide", "7"):
+        game.observe()["target"]["waves"] = 0
+        for action in ("reset", "start", "tapwait", "wait+flare+wide", "7"):
             with self.assertRaises(ValueError):
                 game.step(action)
         self.assertEqual(opening, game.fingerprint())
@@ -119,26 +119,27 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(game.state["screen"], "prism")
         self.assertEqual(game.state["light"], 183)
         self.assertEqual(game.state["shop"]["next_band"], "SCRY")
-        for action in route[141:]:
-            game.step(action)
-        self.assertTrue(game.success())
-        with self.assertRaises(ValueError):
-            game.step("6")
+        self.assertAlmostEqual(game.observe()["score"], .2 / 5 + .8 * 165 / 3400)
+        game.step("3")
+        self.assertEqual(game.state["light"], 159)
+        self.assertEqual(game.state["upgrades"]["RADIANCE"], 1)
+        previous = game.observe()["score"]
+        self.assertEqual(game.step("enter").reward, 0)
+        self.assertEqual(game.state["screen"], "play")
+        self.assertEqual(game.state["wave"], 2)
+        self.assertEqual(game.state["popped"], 0)
         metrics = game.metrics()
-        self.assertEqual(metrics["light"], 18)
-        self.assertEqual(metrics["upgrades"]["POTENCY"], 1)
-        final = {"metrics": metrics, "steps": game.steps, "success": True,
-                 "terminated": True, "return": 1, "truncated": False}
+        final = {"metrics": metrics, "steps": game.steps, "success": False,
+                 "terminated": False, "return": previous, "truncated": False}
         validate_metrics(final, config)
-        for key, value in (("wave", 1), ("ticks", 2100), ("screen", "play"), ("popped", 10),
+        for key, value in (("wave", 1), ("ticks", 2100), ("screen", "prism"), ("popped", 10),
                            ("killed", 11), ("vigour", .4), ("light", 999), ("bands", []),
-                           ("flare_ticks", 0), ("upgrades", {}), ("awards", [])):
+                           ("flare_ticks", 0), ("upgrades", {}), ("ledger", []), ("score", 1)):
             with patch.dict(metrics, {key: value}), self.assertRaises(ValueError):
                 validate_metrics(final, config)
-        metrics["awards"][-1][-1] += 1
+        metrics["ledger"][140][-1] += 1
         with self.assertRaises(ValueError):
             validate_metrics(final, config)
-        self.assertEqual(game.metrics()["awards"][-1][-1], 18)
 
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]

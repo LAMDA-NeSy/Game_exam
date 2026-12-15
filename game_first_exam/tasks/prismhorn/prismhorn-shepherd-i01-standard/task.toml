@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/prismhorn-shepherd-i01-standard"
-description = "Ripen at least 8 blooms and unmake at least 4 blights. Retain at least 0.80 vigour."
+description = "Clear 4 waves in one run and earn 2300 active Light."
 keywords = ["game", "prismhorn", "arcade", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 75.0
+timeout_sec = 180.0
 network_mode = "public"
 
 [environment]

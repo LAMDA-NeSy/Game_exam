@@ -12,13 +12,13 @@
   "env_id": "prismhorn-sprout",
   "family": "sprout",
   "seed": 42,
-  "max_steps": 24,
+  "max_steps": 141,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "bff5405569179b22a33fb16450ae452a8f8891e2c4b0a6eddac6e41bd59ac520"
+  "initial_state_sha256": "01d5c6eefb66e3608e077110365bebd4956df28b4735f1a17784c45570e02786"
 }

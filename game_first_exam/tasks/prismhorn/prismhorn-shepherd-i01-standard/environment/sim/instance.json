@@ -12,13 +12,13 @@
   "env_id": "prismhorn-shepherd",
   "family": "shepherd",
   "seed": 42,
-  "max_steps": 108,
+  "max_steps": 680,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "9af3cbad1a188f887d15b0e6f8ae8d2515688ef9d1d9b494a2538633442f27fd"
+  "initial_state_sha256": "86b585a086eb3259c35f35a7477ac68440f7d2a41cf88d2d337d99bb89f13e1c"
 }

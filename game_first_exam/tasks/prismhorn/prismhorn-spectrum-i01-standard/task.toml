@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/prismhorn-spectrum-i01-standard"
-description = "Ripen at least 12 blooms and unmake at least 7 blights in wave 1. Clear the wave, then buy SCRY, FORGE and at least one level of POTENCY at the Prism. The purchases cost 165 Light in total."
+description = "Clear 5 waves in one run and earn 3400 active Light."
 keywords = ["game", "prismhorn", "arcade", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 70.0
+timeout_sec = 180.0
 network_mode = "public"
 
 [environment]

@@ -68,8 +68,11 @@ def diagram(s):
         circle(d, sx, sy, r, (255, 201, 112, 16))
     circle(d, sx, sy, 19, SUN)
     d.line((sx, sy, u, v), SUN, 2)
-    flare = s["reach"] > 300
-    for a, colour in zip(s["angles"], (RED, GREEN, BLUE)):
+    flare = s["reach"] > 300 + 78 * s["upgrades"]["REACH"]
+    palette = dict(UNMAKE=RED, GROW=GREEN, CHILL=BLUE, MEND="#c63fea",
+                   SCRY="#6860e4", WAKE=SUN, FORGE="#ed822b")
+    for a, band in zip(s["angles"], s["bands"]):
+        colour = palette[band]
         end = (u+cos(a)*.84*s["reach"], v+sin(a)*.84*s["reach"])
         d.line([(u, v), end], colour+"24", 22 if flare else 13)
         d.line([(u, v), end], colour, 5 if flare else 3)
@@ -91,11 +94,11 @@ def diagram(s):
         d.line((x-11, y-r-4, x+11, y-r-4), INK, 3)
         d.line((x-11, y-r-4, x-11+22*min(1, b["hp"]/3.6), y-r-4), colour, 3)
     circle(d, u, v, 24 if flare else 21, INK, SUN if flare else TEXT, 2)
-    a = s["angles"][1]
+    a = s["angles"][s["bands"].index("GROW")]
     tip, left, right = polygon(u, v, 3, 16, a)
     for p, q, colour in [(tip, left, BLUE), (left, right, GREEN), (right, tip, RED)]:
         d.polygon([(u, v), p, q], colour)
-    title(d, (24, 26), "WAVE  01", 14, MUTED)
+    title(d, (24, 26), f'WAVE  {s["wave"]:02d}' , 14, MUTED)
     title(d, (SIDE-20, 26), f'{s["remaining"]:.2f} s', 18, TEXT, "rm")
     return im
 
@@ -131,41 +134,26 @@ def draw(s, family, step, limit):
     title(d, (SIDE-22, 33), family.upper(), 18, SUN, "rm")
     d.rectangle((SIDE, 0, W, H), PANEL)
     left, right = SIDE+23, W-22
-    status = "LIMIT" if step == limit and s["status"] != "WIN" else s["status"]
+    status = "LIMIT" if step == limit and s["status"] != "FINISHED" else s["status"]
     title(d, (left, 33), status, 18, RED if status == "LIMIT" else GREEN)
     title(d, (right, 33), f"{step} / {limit}", 17, TEXT, "rm")
     d.line((0, 63, W, 63), GRID)
     title(d, (left, 108), "LIGHT", 15, MUTED)
     title(d, (left, 148), str(s["light"]), 45, SUN)
-    goal = s["target"]
-    for j, (name, key, colour) in enumerate([("Blooms", "popped", GREEN),
-                                             ("Blights", "killed", RED),
-                                             ("Vigour", "vigour", BLUE)]):
-        y = 218+j*72
-        value = s[key]
-        target = goal[key]
-        full = 1 if key == "vigour" else target or max(value, 1)
-        label = f"{value:.3f}" if key == "vigour" else str(value)
+    counters = [("Cleared", s["cleared"], s["target"]["waves"], GREEN),
+                ("Earned", sum(s["earnings"]), s["target"]["light"], SUN),
+                ("Score", round(s["score"] * 100, 1), 100, BLUE)]
+    for j, (name, value, target, colour) in enumerate(counters):
+        y = 218 + j * 72
         title(d, (left, y), name, 18)
-        title(d, (right, y), label+(f" / {target:g}" if target else ""), 18, colour, "rm")
+        title(d, (right, y), f"{value} / {target}", 18, colour, "rm")
         d.rounded_rectangle((left, y+22, right, y+29), 3, GRID)
         if value:
-            end = left + (right-left)*min(1, value/full)
+            end = left + (right-left)*min(1, value/target)
             d.rounded_rectangle((left, y+22, end, y+29), 3, colour)
-        if key == "vigour" and target:
-            x = left+(right-left)*target
-            d.line((x, y+18, x, y+33), TEXT, 2)
-    if "bands" in goal:
-        title(d, (left, 435), "REQUIRED PURCHASES", 14, MUTED)
-        for i, name in enumerate(goal["bands"]+["POTENCY"]):
-            owned = name in s["bands"] or s["upgrades"].get(name, 0)
-            title(d, (left, 470+i*31), name, 17, TEXT)
-            title(d, (right, 470+i*31), "OK" if owned else "-", 16, GREEN if owned else MUTED, "rm")
-    else:
-        for i, (name, c) in enumerate(zip(s["bands"], (RED, GREEN, BLUE))):
-            y = 448+i*36
-            d.line((left, y, left+31, y), c, 4)
-            title(d, (left+46, y), name, 16, c)
+    for i, key in enumerate(("popped", "killed", "vigour")):
+        title(d, (left, 443 + i*36), key.upper(), 16, MUTED)
+        title(d, (right, 443 + i*36), f"{s[key]:.3g}", 18, TEXT, "rm")
     d.line((0, 568, W, 568), GRID)
     title(d, (24, 603), "INPUT", 14, MUTED)
     title(d, (92, 603), (s["held"] or "READY").upper(), 19)

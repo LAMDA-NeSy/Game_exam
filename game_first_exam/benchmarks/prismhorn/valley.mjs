@@ -1,4 +1,4 @@
-// Single native wave with in-memory save data and keyboard events.
+// Continuous native waves with in-memory save data and keyboard events.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -37,7 +37,7 @@ ph.press('enter');
 function play(action) {
     held = action;
     if (ph.state().screen === 'prism') {
-        if (/^[1-6]$/.test(action)) ph.press(action);
+        if (action === 'enter' || /^[1-6]$/.test(action)) ph.press(action);
         return;
     }
     const parts = action.split('+');
@@ -64,10 +64,11 @@ function report() {
     const state = {
         ticks, held, screen, wave, light, popped, killed,
         vigour: round(vig, 6), flare_ticks: flareTicks, remaining: round(Math.max(0, waveT)),
-        bands: bands.map(i => ph.BANDS[i].n)
+        upgrades: readShop().upgrades, bands: bands.map(i => ph.BANDS[i].n)
     };
     if (screen === 'prism') {
         state.shop = readShop();
+        delete state.shop.upgrades;
     } else {
         state.horn = [round(ph.horn().x), round(ph.horn().y)];
         state.sun = [-10, round(readSun())];
@@ -76,11 +77,15 @@ function report() {
         state.reach = ph.reach();
         state.blooms = [];
         state.blights = [];
+        state.geodes = [];
+        state.cairns = [];
         for (const e of ph.ents()) {
             if (e.x - e.r > 960) continue;
             // The HUD health bar saturates at the original maximum.
             const hp = Math.min(e.mx, Math.max(0, e.hp));
             const item = { x: round(e.x), y: round(e.y), hp: round(hp) };
+            if (e.t === 'geode') state.geodes.push({ ...item, seen: round(e.seen), forge: round(e.forge) });
+            if (e.t === 'cairn') state.cairns.push({ ...item, wake: round(e.wake) });
             if (e.t === 'bloom') state.blooms.push({ ...item, growth: round(e.grow, 4) });
             if (e.t === 'blight') state.blights.push({ ...item, radius: round(e.r), chilled: e.chill > 0 });
         }
