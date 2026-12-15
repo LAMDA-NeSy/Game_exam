@@ -1,14 +1,14 @@
 # Cube Composer · primer
 
-Transform the wall to match one target. Full completion scores 1. Any other outcome scores 0.
+Match four single walls with short programs. Each of four levels is worth one quarter. An unfinished level earns zero. A match earns 70% of its share plus 30% times the shortest possible program length divided by the final program length. Undo removes an edit from that length but still costs a decision. Progress survives the decision or time limit.
 
 ## Rules and controls
 
-Each wall is a list of columns from left to right. Each string lists cubes from bottom to top. Y, R, C, O and B mean yellow, red, cyan, orange and brown. Read observation.initial, current and target as parallel lists of walls. Choose an identifier from observation.available (a map from IDs to effects). Each transformer applies once to all current walls. Substitutions scan bottom to top, without overlap or rescanning new cubes. Remove empty columns. A stable partition preserves order inside both groups. The level advances automatically when every wall equals its target, resetting the program for the next level. Observation.level is one-based, levels is the total, cleared counts finished levels and program lists the current edits. Use 'undo' to drop the latest edit on the current level. An unavailable transformer, undo on an empty program or an output taller than 16 cubes in any column leaves all walls unchanged. All such attempts and undo consume a decision. The decision budget spans all levels. Score 1 only after all levels are cleared, otherwise 0.
+Each wall is a list of columns from left to right. Each string lists cubes from bottom to top. Y, R, C, O and B mean yellow, red, cyan, orange and brown. Read observation.initial, current and target as parallel lists of walls. Choose an identifier from observation.available (a map from IDs to effects). Each transformer applies once to all current walls. Substitutions scan bottom to top, without overlap or rescanning new cubes. Remove empty columns. A stable partition preserves order inside both groups. The level advances automatically when every wall equals its target, resetting the program for the next level. Observation.level is one-based, levels is the total, cleared counts finished levels and program lists the current edits. Use 'undo' to drop the latest edit on the current level. An unavailable transformer, undo on an empty program or an output taller than 16 cubes in any column leaves all walls unchanged. All such attempts and undo consume a decision. The decision budget spans all levels. Observation.minimum is the shortest possible program length for the current level. Observation.score records the cumulative fraction earned so far.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 18 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 40 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient

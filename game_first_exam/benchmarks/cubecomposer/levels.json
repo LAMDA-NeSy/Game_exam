@@ -10,6 +10,38 @@
       ],
       "initial": [
         [
+          "RC",
+          "CCR",
+          "CCC",
+          "CRC",
+          "CRY",
+          "YR",
+          "CC"
+        ]
+      ],
+      "target": [
+        [
+          "CR",
+          "RCC",
+          "CCC",
+          "CRC",
+          "YRRC",
+          "RYR",
+          "CC"
+        ]
+      ],
+      "minimum": 2
+    },
+    {
+      "actions": [
+        "mapReverse",
+        "mapYtoYR",
+        "rejectY",
+        "replaceYbyR",
+        "stackY"
+      ],
+      "initial": [
+        [
           "Y",
           "CRR",
           "RY",
@@ -29,7 +61,69 @@
           "YRCR",
           "YRRCC"
         ]
-      ]
+      ],
+      "minimum": 3
+    },
+    {
+      "actions": [
+        "mapReverse",
+        "mapYtoYR",
+        "rejectY",
+        "replaceYbyR",
+        "stackY"
+      ],
+      "initial": [
+        [
+          "RYC",
+          "CYR",
+          "YR",
+          "CY",
+          "R",
+          "YC"
+        ]
+      ],
+      "target": [
+        [
+          "YCRYR",
+          "YRRYC",
+          "YRRY",
+          "YRYC",
+          "YR",
+          "YCRY"
+        ]
+      ],
+      "minimum": 3
+    },
+    {
+      "actions": [
+        "mapReverse",
+        "rejectO",
+        "rejectY",
+        "replaceBbyOO",
+        "replaceYbyB",
+        "replaceYbyBY",
+        "stackEqualColumns",
+        "stackY"
+      ],
+      "initial": [
+        [
+          "OO",
+          "OOY",
+          "OOY",
+          "BBB",
+          "B",
+          "O",
+          "OYB"
+        ]
+      ],
+      "target": [
+        [
+          "BBBY",
+          "BY",
+          "BY"
+        ]
+      ],
+      "minimum": 3
     }
   ],
   "stacks": [
@@ -64,7 +158,8 @@
           "CRRR",
           "CRRR"
         ]
-      ]
+      ],
+      "minimum": 4
     },
     {
       "actions": [
@@ -96,7 +191,44 @@
           "BBBY",
           "OOOBY"
         ]
-      ]
+      ],
+      "minimum": 4
+    },
+    {
+      "actions": [
+        "mapCXtoX",
+        "mapCtoO",
+        "mapOOtoC",
+        "mapReverse",
+        "mapXtoOX",
+        "partitionContainsC",
+        "rejectY",
+        "replaceCbyY",
+        "stackY"
+      ],
+      "initial": [
+        [
+          "OO",
+          "CO",
+          "YOY",
+          "OCC",
+          "YOO",
+          "O",
+          "COY"
+        ]
+      ],
+      "target": [
+        [
+          "OO",
+          "OO",
+          "OYOOY",
+          "OOO",
+          "OYOO",
+          "O",
+          "OOOY"
+        ]
+      ],
+      "minimum": 4
     },
     {
       "actions": [
@@ -127,7 +259,8 @@
           "OY",
           "O"
         ]
-      ]
+      ],
+      "minimum": 5
     }
   ],
   "paired": [
@@ -176,7 +309,8 @@
           "CBCY",
           "CCY"
         ]
-      ]
+      ],
+      "minimum": 5
     },
     {
       "actions": [
@@ -225,8 +359,117 @@
           "OY",
           "OY"
         ]
-      ]
+      ],
+      "minimum": 5
     },
+    {
+      "actions": [
+        "mapCXtoX",
+        "mapCtoO",
+        "mapOOtoC",
+        "mapReverse",
+        "mapXtoOX",
+        "partitionContainsC",
+        "rejectY",
+        "replaceCbyY",
+        "stackY"
+      ],
+      "initial": [
+        [
+          "C",
+          "CC",
+          "CO",
+          "YC",
+          "COC",
+          "OO",
+          "COY"
+        ],
+        [
+          "CYY",
+          "OOO",
+          "COY",
+          "OYC",
+          "YC",
+          "C",
+          "YC"
+        ]
+      ],
+      "target": [
+        [
+          "OO",
+          "YOOO",
+          "CO",
+          "CO",
+          "COYO",
+          "COOO",
+          "CO"
+        ],
+        [
+          "YOYO",
+          "YOOO",
+          "OOCO",
+          "COYOOO",
+          "COYO",
+          "CO",
+          "COYO"
+        ]
+      ],
+      "minimum": 5
+    },
+    {
+      "actions": [
+        "mapCXtoX",
+        "mapCtoO",
+        "mapOOtoC",
+        "mapReverse",
+        "mapXtoOX",
+        "partitionContainsC",
+        "rejectO",
+        "replaceBbyOO",
+        "stackR"
+      ],
+      "initial": [
+        [
+          "RC",
+          "CB",
+          "RO",
+          "OOB",
+          "BCR",
+          "RR"
+        ],
+        [
+          "BO",
+          "O",
+          "CC",
+          "ROR",
+          "RC",
+          "B",
+          "B"
+        ]
+      ],
+      "target": [
+        [
+          "B",
+          "RO",
+          "BR",
+          "RR",
+          "RO",
+          "B"
+        ],
+        [
+          "BO",
+          "O",
+          "ROR",
+          "B",
+          "B",
+          "O",
+          "RO"
+        ]
+      ],
+      "minimum": 5
+    }
+  ],
+  "partition": [
     {
       "actions": [
         "mapReverse",
@@ -275,7 +518,106 @@
           "YBOOOO",
           "YBOOOO"
         ]
-      ]
+      ],
+      "minimum": 6
+    },
+    {
+      "actions": [
+        "mapCXtoX",
+        "mapCtoO",
+        "mapOOtoC",
+        "mapReverse",
+        "mapXtoOX",
+        "partitionContainsC",
+        "rejectO",
+        "replaceBbyOO",
+        "stackR"
+      ],
+      "initial": [
+        [
+          "RBO",
+          "CB",
+          "CBB",
+          "CB",
+          "ORC",
+          "B"
+        ],
+        [
+          "BRO",
+          "B",
+          "RC",
+          "OR",
+          "R",
+          "OR",
+          "C"
+        ]
+      ],
+      "target": [
+        [
+          "BOOOROOOR",
+          "BOOOR",
+          "BOOOBOOOR",
+          "BOOOR",
+          "COOOROOOR",
+          "BOOOR"
+        ],
+        [
+          "ROOOBOOOR",
+          "BOOOR",
+          "COOOROOOR",
+          "ROOOR",
+          "ROOOR",
+          "ROOOR",
+          "COOOR"
+        ]
+      ],
+      "minimum": 6
+    },
+    {
+      "actions": [
+        "mapReverse",
+        "partitionContainsC",
+        "partitionContainsR",
+        "rejectC",
+        "replaceCbyY",
+        "replaceRbyC",
+        "replaceYbyR",
+        "stackEqualColumns",
+        "stackY"
+      ],
+      "initial": [
+        [
+          "RBY",
+          "YC",
+          "YC",
+          "RBR",
+          "Y",
+          "R"
+        ],
+        [
+          "RY",
+          "CRB",
+          "CRB",
+          "CCC",
+          "YCC",
+          "CCR"
+        ]
+      ],
+      "target": [
+        [
+          "YRBRRBR",
+          "YRR",
+          "YRCRC"
+        ],
+        [
+          "YRR",
+          "YCRBCRB",
+          "YCCC",
+          "YRCC",
+          "YCCR"
+        ]
+      ],
+      "minimum": 6
     },
     {
       "actions": [
@@ -329,8 +671,11 @@
           "YY",
           "YY"
         ]
-      ]
-    },
+      ],
+      "minimum": 6
+    }
+  ],
+  "sprint": [
     {
       "actions": [
         "mapCXtoX",
@@ -381,105 +726,8 @@
           "O",
           "YBRR"
         ]
-      ]
-    }
-  ],
-  "sprint": [
-    {
-      "actions": [
-        "mapCXtoX",
-        "mapCtoO",
-        "mapOOtoC",
-        "mapReverse",
-        "mapXtoOX",
-        "partitionContainsC",
-        "rejectO",
-        "replaceBbyOO",
-        "stackR"
       ],
-      "initial": [
-        [
-          "RBO",
-          "CB",
-          "CBB",
-          "CB",
-          "ORC",
-          "B"
-        ],
-        [
-          "BRO",
-          "B",
-          "RC",
-          "OR",
-          "R",
-          "OR",
-          "C"
-        ]
-      ],
-      "target": [
-        [
-          "BOOOROOOR",
-          "BOOOR",
-          "BOOOBOOOR",
-          "BOOOR",
-          "COOOROOOR",
-          "BOOOR"
-        ],
-        [
-          "ROOOBOOOR",
-          "BOOOR",
-          "COOOROOOR",
-          "ROOOR",
-          "ROOOR",
-          "ROOOR",
-          "COOOR"
-        ]
-      ]
-    },
-    {
-      "actions": [
-        "mapReverse",
-        "partitionContainsC",
-        "partitionContainsR",
-        "rejectC",
-        "replaceCbyY",
-        "replaceRbyC",
-        "replaceYbyR",
-        "stackEqualColumns",
-        "stackY"
-      ],
-      "initial": [
-        [
-          "RBY",
-          "YC",
-          "YC",
-          "RBR",
-          "Y",
-          "R"
-        ],
-        [
-          "RY",
-          "CRB",
-          "CRB",
-          "CCC",
-          "YCC",
-          "CCR"
-        ]
-      ],
-      "target": [
-        [
-          "YRBRRBR",
-          "YRR",
-          "YRCRC"
-        ],
-        [
-          "YRR",
-          "YCRBCRB",
-          "YCCC",
-          "YRCC",
-          "YCCR"
-        ]
-      ]
+      "minimum": 6
     },
     {
       "actions": [
@@ -527,7 +775,8 @@
           "YOO",
           "R"
         ]
-      ]
+      ],
+      "minimum": 6
     },
     {
       "actions": [
@@ -580,7 +829,8 @@
           "YC",
           "C"
         ]
-      ]
+      ],
+      "minimum": 6
     },
     {
       "actions": [
@@ -626,7 +876,250 @@
           "BRRR",
           "RRR"
         ]
-      ]
+      ],
+      "minimum": 6
+    }
+  ],
+  "triple": [
+    {
+      "actions": [
+        "mapOOtoC",
+        "mapReverse",
+        "partitionContainsC",
+        "partitionContainsR",
+        "rejectO",
+        "replaceBbyOO",
+        "replaceCbyY",
+        "replaceRbyC",
+        "replaceYbyB",
+        "stackEqualColumns"
+      ],
+      "initial": [
+        [
+          "R",
+          "B",
+          "B",
+          "COC",
+          "BYB",
+          "B",
+          "Y"
+        ],
+        [
+          "O",
+          "OOR",
+          "OOR",
+          "RB",
+          "Y",
+          "OO",
+          "OOB"
+        ]
+      ],
+      "target": [
+        [
+          "R",
+          "OO",
+          "OO",
+          "YY",
+          "OOOOOO",
+          "OO",
+          "OO"
+        ],
+        [
+          "RY",
+          "RY",
+          "OOR",
+          "OO",
+          "Y",
+          "OOY"
+        ]
+      ],
+      "minimum": 6
+    },
+    {
+      "actions": [
+        "mapCXtoX",
+        "mapCtoRC",
+        "mapOOtoC",
+        "mapReverse",
+        "partitionContainsR",
+        "rejectC",
+        "rejectO",
+        "replaceBbyOO",
+        "replaceRbyC",
+        "replaceYbyBY"
+      ],
+      "initial": [
+        [
+          "RC",
+          "C",
+          "C",
+          "O",
+          "C",
+          "CY",
+          "OBO"
+        ],
+        [
+          "OY",
+          "BR",
+          "BCO",
+          "RB",
+          "BO",
+          "CC",
+          "O"
+        ]
+      ],
+      "target": [
+        [
+          "RRC",
+          "RC",
+          "RC",
+          "O",
+          "RC",
+          "YB",
+          "OOOO"
+        ],
+        [
+          "OYB",
+          "OOR",
+          "OOO",
+          "ROO",
+          "OOO",
+          "RC",
+          "O"
+        ]
+      ],
+      "minimum": 6
+    },
+    {
+      "actions": [
+        "mapReverse",
+        "rejectO",
+        "rejectY",
+        "replaceBbyOO",
+        "replaceYbyB",
+        "replaceYbyBY",
+        "stackEqualColumns",
+        "stackY"
+      ],
+      "initial": [
+        [
+          "Y",
+          "B",
+          "B",
+          "Y",
+          "BOB",
+          "Y",
+          "B"
+        ],
+        [
+          "YB",
+          "BY",
+          "BY",
+          "Y",
+          "OOO",
+          "O",
+          "B"
+        ],
+        [
+          "BOB",
+          "OO",
+          "OO",
+          "YO",
+          "BYO",
+          "YO"
+        ]
+      ],
+      "target": [
+        [
+          "YYBB",
+          "YOO",
+          "YOO",
+          "YYBB",
+          "YOOOO",
+          "YYBB",
+          "YOO"
+        ],
+        [
+          "YYBBOO",
+          "YOOYBB",
+          "YOOYBB",
+          "YYBB",
+          "YOO"
+        ],
+        [
+          "YOOOO",
+          "YYBB",
+          "YOOYBB",
+          "YYBB"
+        ]
+      ],
+      "minimum": 7
+    },
+    {
+      "actions": [
+        "filterContainsR",
+        "mapCtoRC",
+        "mapReverse",
+        "mapYtoYR",
+        "partitionContainsR",
+        "rejectC",
+        "rejectY",
+        "stackR"
+      ],
+      "initial": [
+        [
+          "R",
+          "RC",
+          "YYY",
+          "C",
+          "Y",
+          "RC",
+          "R"
+        ],
+        [
+          "CYY",
+          "Y",
+          "RR",
+          "RY",
+          "RCC",
+          "YRC",
+          "CYC"
+        ],
+        [
+          "RY",
+          "RC",
+          "C",
+          "Y",
+          "C",
+          "RY",
+          "Y"
+        ]
+      ],
+      "target": [
+        [
+          "RR",
+          "RRRCR",
+          "RRCR",
+          "RRRCR",
+          "RR"
+        ],
+        [
+          "RRCRYRYR",
+          "RRR",
+          "RRYR",
+          "RRRCRRCR",
+          "RYRRRCR",
+          "RRCRYRRCR"
+        ],
+        [
+          "RRYR",
+          "RRRCR",
+          "RRCR",
+          "RRCR",
+          "RRYR"
+        ]
+      ],
+      "minimum": 7
     }
   ],
   "precision": [
@@ -697,7 +1190,8 @@
           "CC",
           "OC"
         ]
-      ]
+      ],
+      "minimum": 7
     },
     {
       "actions": [
@@ -761,7 +1255,74 @@
           "BCY",
           "CCY"
         ]
-      ]
+      ],
+      "minimum": 7
+    },
+    {
+      "actions": [
+        "mapReverse",
+        "partitionContainsC",
+        "partitionContainsR",
+        "rejectC",
+        "replaceCbyY",
+        "replaceRbyC",
+        "replaceYbyR",
+        "stackEqualColumns",
+        "stackY"
+      ],
+      "initial": [
+        [
+          "BCC",
+          "C",
+          "C",
+          "CY",
+          "R",
+          "C"
+        ],
+        [
+          "BY",
+          "C",
+          "C",
+          "Y",
+          "CR",
+          "Y"
+        ],
+        [
+          "YY",
+          "BR",
+          "BR",
+          "RB",
+          "YCC",
+          "R"
+        ]
+      ],
+      "target": [
+        [
+          "BR",
+          "R",
+          "R",
+          "RR",
+          "R",
+          "R"
+        ],
+        [
+          "RBR",
+          "RR",
+          "RR",
+          "R",
+          "R",
+          "R"
+        ],
+        [
+          "RRR",
+          "RR",
+          "BR",
+          "BR",
+          "BR",
+          "R"
+        ]
+      ],
+      "minimum": 7
     },
     {
       "actions": [
@@ -829,8 +1390,11 @@
           "C",
           "CB"
         ]
-      ]
-    },
+      ],
+      "minimum": 7
+    }
+  ],
+  "minimal": [
     {
       "actions": [
         "mapCXtoX",
@@ -894,7 +1458,8 @@
           "RRC",
           "RC"
         ]
-      ]
+      ],
+      "minimum": 7
     },
     {
       "actions": [
@@ -958,7 +1523,136 @@
           "RBRR",
           "RRR"
         ]
-      ]
+      ],
+      "minimum": 7
+    },
+    {
+      "actions": [
+        "mapReverse",
+        "partitionContainsC",
+        "partitionContainsR",
+        "rejectC",
+        "replaceCbyY",
+        "replaceRbyC",
+        "replaceYbyR",
+        "stackEqualColumns",
+        "stackY"
+      ],
+      "initial": [
+        [
+          "RB",
+          "RC",
+          "RC",
+          "Y",
+          "R",
+          "YR"
+        ],
+        [
+          "Y",
+          "BYB",
+          "BYB",
+          "C",
+          "R",
+          "BRC"
+        ],
+        [
+          "RBC",
+          "B",
+          "B",
+          "YRB",
+          "RR",
+          "R",
+          "Y"
+        ]
+      ],
+      "target": [
+        [
+          "RR",
+          "BRR",
+          "RR",
+          "RRR",
+          "RRRRR"
+        ],
+        [
+          "RR",
+          "BRBBRBR",
+          "RRRR",
+          "RRBR"
+        ],
+        [
+          "BBR",
+          "RR",
+          "BRRR",
+          "RRR",
+          "RR",
+          "RBRR"
+        ]
+      ],
+      "minimum": 8
+    },
+    {
+      "actions": [
+        "mapOOtoC",
+        "mapReverse",
+        "partitionContainsC",
+        "partitionContainsR",
+        "rejectO",
+        "replaceBbyOO",
+        "replaceCbyY",
+        "replaceRbyC",
+        "replaceYbyB",
+        "stackEqualColumns"
+      ],
+      "initial": [
+        [
+          "RYO",
+          "C",
+          "C",
+          "COB",
+          "RR",
+          "CBR"
+        ],
+        [
+          "RRO",
+          "O",
+          "O",
+          "RYR",
+          "Y",
+          "R"
+        ],
+        [
+          "YBC",
+          "BC",
+          "BC",
+          "C",
+          "YB",
+          "CC"
+        ]
+      ],
+      "target": [
+        [
+          "CC",
+          "OOOC",
+          "OOOC",
+          "CC",
+          "COOC"
+        ],
+        [
+          "C",
+          "OO",
+          "OCC",
+          "COOC",
+          "C"
+        ],
+        [
+          "OOOO",
+          "COOOO",
+          "COOCOO",
+          "C",
+          "CC"
+        ]
+      ],
+      "minimum": 8
     }
   ]
 }

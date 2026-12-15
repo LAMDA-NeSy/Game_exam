@@ -1,6 +1,6 @@
 # Cube Composer
 
-David Peter's [Cube Composer](https://david-peter.de/cube-composer/) is a single-player puzzle about composing functions over columns of colored cubes. This suite runs the original compiled transformations against 19 new levels. It replaces the browser controls with an action-stepped programming interface.
+David Peter's [Cube Composer](https://david-peter.de/cube-composer/) is a single-player puzzle about composing functions over columns of colored cubes. This suite runs the original compiled transformations against 32 authored levels. It replaces the browser controls with an action-stepped programming interface.
 
 ## Native code and provenance
 
@@ -9,28 +9,31 @@ David Peter's [Cube Composer](https://david-peter.de/cube-composer/) is a single
 - `list.cjs` supplies only the list, tuple, color and equality operations needed by the extracted functions. `engine.cjs` passes each wall through the selected compiled function. In a local comparison, all 26 menu entries across chapters 0–4 produced the same results as the publisher's bundle on 100 generated walls each. Two names share their behavior and some entries recur across chapters. The suite exposes 22 IDs.
 - Node.js runs inside the simulator with no npm packages or game downloads. All levels are fixed. The Python spectator draws current and target walls from the same state used for scoring.
 
-## Progression
+## Rules
 
-| Family | Levels | Walls per level | Decisions | Seconds |
-|---|---:|---:|---:|---:|
-| primer | 1 | 1 | 18 | 180 |
-| stacks | 3 | 1 | 64 | 120 |
-| paired | 5 | 2 | 105 | 24 |
-| sprint | 5 | 2 | 85 | 21 |
-| precision | 5 | 3 | 35 | 18 |
-
-Each wall is a list of bottom-to-top strings, from left to right. All current walls, targets and available operations for the active level are public. Each action applies one function to every current wall. The level advances only on simultaneous exact matches. Multiple walls, per-level menus drawn from several chapters, sequential advancement and decision limits are benchmark extensions. A breadth-first search over joint wall states checked reachability and the tight final budget.
+Each wall is a list of bottom-to-top strings, from left to right. All current walls, targets and available operations for the active level are public. Each action applies one function to every current wall. The level advances only on simultaneous exact matches. Multiple walls, reusable menu operations drawn from several chapters, sequential advancement and decision limits are benchmark extensions. A breadth-first search over joint wall states checked reachability and the tight final budget.
 
 The original program editor is restricted to append and undo. An undo on an empty program, selecting an inactive function, or producing a stack over 16 cubes tall costs one decision and leaves all walls unchanged. Completed levels cannot be revisited. A new level starts with a fresh program. The time and action budgets apply to the whole exam.
 
 ## Scoring
 
-Each task awards one point on full completion, zero otherwise. Every family has equal weight. The simulator stores the action number and a digest of every matched set of walls. The isolated verifier checks these against the ordered target digests and confirms that the final match occurred on the last action. The oracle sequences live only in task solutions. The [task index](../../tasks/cubecomposer/README.md) links to each frozen task.
+Each of four levels is worth one quarter. An unfinished level earns zero. A match earns 70% of its share plus 30% times the shortest possible program length divided by the final program length. Undo removes an edit from that length but still costs a decision. Progress survives the decision or time limit. Every completed level records its action number, target digest and final program length. The verifier checks these against the ordered targets, action counts and optimal lengths. An optimal program on every level gives the full score. For example, a four-edit program on a level solvable in two edits earns 0.2125 out of 0.25.
+
+To check every minimum independently, run `node game_first_exam/tests/benchmarks/cubecomposer/optimal.cjs`. Its breadth-first search applies the native transformers to the complete set of walls. It rejects outputs taller than 16 cubes and deduplicates equal states. An undo cannot shorten a minimal path because it removes the last edit.
 
 ## Standard evaluation
 
-Version 3.0.0 retains the first two deadlines from version 2.0.0 and shortens the last three. The five scenarios, decision limits and scoring rules are unchanged from version 1.0.0. Report the suite version with scores.
+Version 4.0.0 regroups the 19 previous boards and adds 13 boards. Each of the eight exams has four levels and its own time and action limits. The mean of their primary scores, multiplied by 100, gives the suite percentage. The success flag records completion of all four levels. The primary metric determines the score. Scores from the previous binary version are not directly comparable.
 
-Each of the [five exams](../../tasks/cubecomposer/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+| Exam | Objective | Decisions | Seconds | Reference steps |
+|---|---|---:|---:|---:|
+| 1. primer | Match four single walls with short programs. | 40 | 180 | 11 |
+| 2. stacks | Solve four one-wall puzzles using larger menus and deeper substitutions. | 56 | 110 | 17 |
+| 3. paired | Find a shared program for both walls in each of four puzzles. | 64 | 74 | 20 |
+| 4. partition | Apply one sequence to each pair of walls with six-step optimal programs. | 60 | 60 | 24 |
+| 5. sprint | Solve four more pairs with a smaller margin for edits. | 50 | 52 | 24 |
+| 6. triple | Advance from paired walls to triple-wall programs. | 46 | 46 | 26 |
+| 7. precision | Satisfy three targets per level under a shared edit budget. | 38 | 40 | 28 |
+| 8. minimal | Solve four triple-wall levels with only two spare actions. | 32 | 35 | 30 |
 
-Run `bash game_first_exam/tests/benchmarks/cubecomposer/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
+Run `bash game_first_exam/tests/benchmarks/cubecomposer/verify_harbor.command` with the project Harbor environment active and Docker running. It verifies all eight reference runs, a losing control and their recordings without a model call.

@@ -8,20 +8,20 @@
 | Simulator / robot | `cubecomposer` / `game-agent` |
 | Family / instance | `stacks` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 120 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 110 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Complete three levels in order, matching one target wall per level.
+Solve four one-wall puzzles using larger menus and deeper substitutions.
 
 ## Difficulty
-The decision budget is 64.
+The four levels share 56 decisions.
 
 ## Reference solution
 The oracle replays a route through the public client.
 
 ## Verification
-The verifier checks the sealed episode and the game-specific metrics.
+Each of four levels is worth one quarter. An unfinished level earns zero. A match earns 70% of its share plus 30% times the shortest possible program length divided by the final program length. Undo removes an edit from that length but still costs a decision. Progress survives the decision or time limit.
 
 ## Resources
 Caps per container (PROTOCOL §6).

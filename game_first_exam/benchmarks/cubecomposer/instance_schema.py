@@ -2,9 +2,9 @@ BENCHMARK = "cubecomposer"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
 PROFILES = {"native-state-v1"}
-METRICS = {"win"}
+METRICS = {"solution_score"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'primer': (42, 18), 'stacks': (42, 64), 'paired': (42, 105), 'sprint': (42, 85), 'precision': (42, 35)}
+SCENARIOS = {'primer': (42, 40), 'stacks': (42, 56), 'paired': (42, 64), 'partition': (42, 60), 'sprint': (42, 50), 'triple': (42, 46), 'precision': (42, 38), 'minimal': (42, 32)}
 
 
 def validate(value):
@@ -16,6 +16,6 @@ def validate(value):
     if value["capabilities"] != {"images": False, "action_mode": "enum", "timing": "action-stepped",
                                   "native_truncation": False}:
         raise ValueError("Unexpected capabilities")
-    if value["metric_spec"] != {"primary": "win", "reducer": "family_macro",
+    if value["metric_spec"] != {"primary": "solution_score", "reducer": "family_macro",
                                 "reducer_version": "1.0.0", "success_label": "task_solved"}:
         raise ValueError("Unexpected scoring rules")

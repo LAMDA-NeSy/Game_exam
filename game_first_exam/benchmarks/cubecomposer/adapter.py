@@ -17,6 +17,7 @@ class Adapter:
         self.levels = json.loads((HERE / "levels.json").read_text())[self.family]
         self.tick = 0
         self.completed = []
+        self.points = 0.0
         self.load_level()
         self.proc = subprocess.Popen(
             ["node", str(HERE / "engine.cjs")],
@@ -41,6 +42,8 @@ class Adapter:
             "levels": len(self.levels),
             "cleared": len(self.completed),
             "initial": self.board["initial"],
+            "minimum": self.board["minimum"],
+            "score": self.points / len(self.levels),
             "target": self.board["target"],
             "current": self.history[-1],
             "available": {k: ACTIONS[k] for k in self.board["actions"]},
@@ -51,6 +54,7 @@ class Adapter:
 
     def step(self, action):
         self.tick += 1
+        reward = 0.0
         if action == "undo" and self.program:
             self.program.pop()
             self.history.pop()
@@ -61,16 +65,21 @@ class Adapter:
                 self.history.append(walls)
                 self.program.append(action)
         if self.history[-1] == self.board["target"]:
-            self.completed.append([self.tick, state_hash(self.history[-1])])
+            length = len(self.program)
+            self.completed.append([self.tick, state_hash(self.history[-1]), length])
+            points = 0.7 + 0.3 * (self.board["minimum"] / length)
+            self.points += points
+            reward = points / len(self.levels)
             if not self.success():
                 self.load_level()
-        return Transition(int(self.success()), self.success())
+        return Transition(reward, self.success())
 
     def success(self):
         return len(self.completed) == len(self.levels)
 
     def metrics(self):
         return {"win": int(self.success()), "family": self.family, "tick": self.tick,
+                "solution_score": self.points / len(self.levels),
                 "cleared": len(self.completed), "checkpoints": self.completed.copy()}
 
     def fingerprint(self):

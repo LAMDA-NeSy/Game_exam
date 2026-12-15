@@ -12,13 +12,13 @@
   "env_id": "cubecomposer-sprint",
   "family": "sprint",
   "seed": 42,
-  "max_steps": 85,
+  "max_steps": 50,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "solution_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "7373c363c5bc12c8128932d3b8c942a1b8df028361bcc618e03bbbb88e361e26"
+  "initial_state_sha256": "a64d90885378a5bf11a398bee7219a135efc6514916a3a75d0ff34d121c59510"
 }

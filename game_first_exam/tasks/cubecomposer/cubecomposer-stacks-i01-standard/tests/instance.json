@@ -12,13 +12,13 @@
   "env_id": "cubecomposer-stacks",
   "family": "stacks",
   "seed": 42,
-  "max_steps": 64,
+  "max_steps": 56,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "solution_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "4f7b4632bc735cf76672ae752a72342f2dbe31a306a0cae161b2b204a14562c6"
+  "initial_state_sha256": "db13b525db61855a1015bcb4c26c44cd965030027be480bad8d3298d77e26115"
 }

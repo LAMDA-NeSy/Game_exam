@@ -12,13 +12,13 @@
   "env_id": "cubecomposer-precision",
   "family": "precision",
   "seed": 42,
-  "max_steps": 35,
+  "max_steps": 38,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "solution_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "a43178f9325f16bc4b0c46cb9e42391a0a06d1022d3366e7c9cda0faa932a736"
+  "initial_state_sha256": "3b7d978329832965a29419d4ad9c612a62d2b76518c8efab44c6e5a1666e858c"
 }

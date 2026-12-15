@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/cubecomposer-sprint-i01-standard"
-description = "Complete five new levels under the shorter deadline. Both walls on each level must match simultaneously."
+description = "Solve four more pairs with a smaller margin for edits."
 keywords = ["game", "cubecomposer", "strategy", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 21.0
+timeout_sec = 52.0
 network_mode = "public"
 
 [environment]

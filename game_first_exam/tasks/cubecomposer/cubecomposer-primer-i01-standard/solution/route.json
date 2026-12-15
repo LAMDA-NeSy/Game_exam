@@ -1,5 +1,13 @@
 [
+  "mapReverse",
+  "mapYtoYR",
   "stackY",
   "mapReverse",
-  "mapYtoYR"
+  "mapYtoYR",
+  "mapYtoYR",
+  "stackY",
+  "mapReverse",
+  "rejectO",
+  "rejectY",
+  "stackY"
 ]

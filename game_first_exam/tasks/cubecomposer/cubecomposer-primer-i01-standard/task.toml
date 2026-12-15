@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/cubecomposer-primer-i01-standard"
-description = "Transform the wall to match one target."
+description = "Match four single walls with short programs."
 keywords = ["game", "cubecomposer", "strategy", "standard-mode"]
 
 [metadata]

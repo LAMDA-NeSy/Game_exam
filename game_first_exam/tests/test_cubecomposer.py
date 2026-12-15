@@ -78,9 +78,47 @@ class NativeTests(unittest.TestCase):
             finally:
                 game.close()
 
+    def test_progress_survives_time_limit_and_is_verified(self):
+        config = load(CONTROL)
+        route = json.loads((CONTROL / "solution/route.json").read_text())
+        with tempfile.TemporaryDirectory() as output:
+            game = Game.open(Adapter, config, None, Path(output), wall_clock=60)
+            try:
+                for i, action in enumerate(route[:2]):
+                    game.submit({"action": action, "expected_step": i, "request_id": str(i)})
+                game.started -= 61
+                self.assertTrue(game.observe()["done"])
+                self.assertEqual(game.final["reason"], "time_limit")
+                verdict = grade(game.final, config, validate_metrics)
+                self.assertEqual(verdict["primary_score"], 0.25)
+                self.assertFalse(verdict["success"])
+                game.final["metrics"]["solution_score"] = 1
+                with self.assertRaises(ValueError):
+                    grade(game.final, config, validate_metrics)
+            finally:
+                game.close()
+
+    def test_long_and_undone_programs(self):
+        config = load(CONTROL)
+        route = json.loads((CONTROL / "solution/route.json").read_text())
+        for edit, expected in (("mapReverse", 0.9625), ("undo", 1.0)):
+            with self.subTest(edit=edit), tempfile.TemporaryDirectory() as output:
+                game = Game.open(Adapter, config, None, Path(output))
+                try:
+                    for i, action in enumerate(["mapReverse", edit] + route):
+                        game.submit({"action": action, "expected_step": i, "request_id": str(i)})
+                    verdict = grade(game.final, config, validate_metrics)
+                    self.assertTrue(verdict["success"])
+                    self.assertAlmostEqual(verdict["primary_score"], expected)
+                    game.final["metrics"]["checkpoints"][0][-1] = 1
+                    with self.assertRaises(ValueError):
+                        grade(game.final, config, validate_metrics)
+                finally:
+                    game.close()
+
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 5)
+        self.assertEqual(len(cases), 8)
         cases.append((CONTROL, EXAM / "tests/benchmarks/cubecomposer/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:

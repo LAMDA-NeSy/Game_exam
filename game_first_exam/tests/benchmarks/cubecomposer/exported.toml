@@ -17,11 +17,26 @@ source_task = "Cube Composer-paired"
 protocol = "game-standard/2.2"
 
 [[tasks]]
+name = "cubecomposer-partition-i01-standard"
+source_task = "Cube Composer-partition"
+protocol = "game-standard/2.2"
+
+[[tasks]]
 name = "cubecomposer-sprint-i01-standard"
 source_task = "Cube Composer-sprint"
 protocol = "game-standard/2.2"
 
 [[tasks]]
+name = "cubecomposer-triple-i01-standard"
+source_task = "Cube Composer-triple"
+protocol = "game-standard/2.2"
+
+[[tasks]]
 name = "cubecomposer-precision-i01-standard"
 source_task = "Cube Composer-precision"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cubecomposer-minimal-i01-standard"
+source_task = "Cube Composer-minimal"
 protocol = "game-standard/2.2"
