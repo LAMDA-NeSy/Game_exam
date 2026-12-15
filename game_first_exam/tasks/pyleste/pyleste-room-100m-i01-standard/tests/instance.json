@@ -20,7 +20,7 @@
     "pillow": "10.4.0"
   },
   "engine_commit": "db213e980908fb69c9ba7ddd3d4f215a450bc50f",
-  "initial_state_sha256": "57fbeb5f2bf13bf6baeb67eaaec06899651fdd29572fd03b92917e6562ecfc02",
+  "initial_state_sha256": "5386ea0184d8e61cfd7a086c1de579cee3a6dc5d777ecf326b0106acbab93608",
   "observation_profile": "map-state-v1",
   "metric_spec": {
     "primary": "completion_score",

@@ -13,8 +13,9 @@ needed.
 - The adapter is a thin wrapper over `PICO8` + `Carts/Celeste.py`: one action is
   one native 1/30 s frame; the 15 combined button states of the upstream search
   examples form the action enum.
-- Observation profile `map-state-v1`: the room map (16x16 native tile ids), the
-  live objects and the character state as JSON. No image observation is provided.
+- Observation profile `map-state-v1`: the decoded 16x16 room map (semantic
+  characters), the live objects and the character state as JSON. No image
+  observation is provided.
 - A room exit through the top edge (`y < -4`) ends the episode as success; a spike
   or pit death ends it as a failure; the frame budget truncates natively.
 - The native engine is deterministic, so each instance pins a real, calibrated

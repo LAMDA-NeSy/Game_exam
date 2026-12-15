@@ -62,7 +62,7 @@ class Adapter:
         return {'adapter_version': '1.0.0',
                 'capabilities': Capabilities(images=False, action_mode='enum', native_truncation=True).to_dict(),
                 'action_schema': {'type': 'string', 'enum': list(ACTIONS)},
-                'observation': 'Native room map (16x16 tile ids), objects and character state as JSON '
+                'observation': 'Decoded room map (16x16 semantic characters), objects and character state as JSON '
                                '(map-state-v1).'}
 
     def _tiles(self):
@@ -70,10 +70,31 @@ class Adapter:
         return [[int(self.p8.mget(g.room.x * 16 + tx, g.room.y * 16 + ty)) for tx in range(16)]
                 for ty in range(16)]
 
+    _MAP_SYMBOLS = {17: '^', 27: 'v', 43: '>', 59: '<', 18: 's', 22: 'b', 23: 'c', 1: 'p',
+                    11: '=', 12: '=', 26: '*', 28: 'F', 64: 'f', 8: 'k', 20: 'C'}
+
+    def _map_symbols(self):
+        """The agent-visible room map: semantic characters decoded from the native tile ids,
+        so the agent never has to know PICO-8 tile numbers or flag bits."""
+        g = self.p8.game
+        rows = []
+        for ty in range(16):
+            row = []
+            for tx in range(16):
+                tile = int(self.p8.mget(g.room.x * 16 + tx, g.room.y * 16 + ty))
+                if tile == 0:
+                    row.append('.')
+                elif self.p8.fget(tile, 0):
+                    row.append('~' if self.p8.fget(tile, 4) else '#')
+                else:
+                    row.append(self._MAP_SYMBOLS.get(tile, '?'))
+            rows.append(''.join(row))
+        return rows
+
     def _objects(self):
         out = []
         for o in self.p8.game.objects:
-            if o is None:
+            if o is None or type(o).__name__ == 'player':
                 continue
             out.append({'type': type(o).__name__, 'x': int(o.x), 'y': int(o.y)})
         return out
@@ -90,7 +111,7 @@ class Adapter:
     def observe(self):
         g = self.p8.game
         return {'level_id': int(g.room.x + g.room.y * 8), 'outcome': self.outcome,
-                'map': self._tiles(), 'objects': self._objects(), 'player': self._player()}
+                'map': self._map_symbols(), 'objects': self._objects(), 'player': self._player()}
 
     def step(self, action):
         if self.outcome is not None or self.frames >= self.max_frames:

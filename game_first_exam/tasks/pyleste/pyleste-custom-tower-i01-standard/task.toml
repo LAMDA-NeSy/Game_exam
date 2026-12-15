@@ -3,8 +3,6 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
   { source = "/data/final.json", service = "sim" },
   { source = "/data/episode.jsonl", service = "sim" },
   { source = "/data/recording.json", service = "sim" },
-  { source = "/data/replay.mp4", service = "sim" },
-  { source = "/data/replay.last.png", service = "sim" },
   "/app/output/",
 ]
 
@@ -21,7 +19,7 @@ family = "custom-tower"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "No shipped reference solution: room solutions were replay-verified offline against the pinned emulator (see the benchmark README)."
+oracle_evidence = "No shipped reference solution: the calibration solution was replay-verified offline against the pinned emulator (see the benchmark README)."
 instance_seed = 2
 expert_time_estimate_hours = 0.5
 
