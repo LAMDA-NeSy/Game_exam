@@ -8,14 +8,14 @@
 | Simulator / robot | `witnessbench` / `game-agent` |
 | Family / instance | `tw` / seed 0 |
 | Oracle | `full` |
-| Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 105 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
 Complete five new tw13 levels and then five new fv04 levels. The current text board exposes every clue. The instructions specify both rules. Each successful confirmation advances the native engine. Each of ten levels earns 0.1 independently. Skip or exhaust one board to move to the next.
 
 ## Difficulty
-Advanced planning. The two sets combine region constraints with a change of rule. The action allowance is 300 per level and 3,000 overall. The 600-second session budget is shared across both sets.
+Advanced planning. The two sets combine region constraints with a change of rule. The action allowance is 300 per level and 3,000 overall. The 105-second session budget is shared across both sets.
 
 ## Reference solution
 Replay the 366 reference actions in `solution/actions.json` with the public client. These paths prove feasibility. Other paths are accepted whenever the native checks pass.
