@@ -1,40 +1,36 @@
 # Halite
 
-The standard task runs 20 consecutive native matches from Kaggle commit
+The standard task runs 12 consecutive native matches from Kaggle commit
 `5a4a7282b5d49fca7eb72efac00aa3781ec780ec`. The installer verifies the source checksums.
 A coding agent writes a controller and drives one GameClient session. It can adapt
 between matches. No agent code runs inside the simulator. The single session shares
-one wall clock, one attempt and up to 2,400 decisions. There is no agent reset.
+one wall clock, one attempt and up to 1,440 decisions. There is no agent reset.
 
 ## Native game and series
 
-The first 10 maps use two seats and the last 10 use four. Each opponent uses
-Kaggle's random policy. Each map runs until native end, seat 0 elimination or
-120 turns. On each boundary the service commits a result and, unless the series
-is over, returns a fresh opening. The outer step increases monotonically.
-The observation's match number, local step, target, last result and completed
-count supplement the engine state. The spectator video shows the active map
-and cumulative points. The trusted ledger retains every match's closing values.
+Each tier plays the same two duels and two four-player matches. All opponents in a match use the same tier. On each board you face tiers 3, 4 and 5 in order, from local hazard avoidance to coordinated fleets with danger avoidance and timed returns. The boards alternate between two and four players. Every seat starts with 5,000. Each match lasts up to 120 turns. Elimination or a native match end advances the series immediately.
+
+Every bot reads the same pre-turn public state as the controller and uses its own seat. There are no resource bonuses. The fleet caps below are for duels and four-player matches. The cargo threshold triggers a return to the yard.
+
+| Tier | Fleet caps | Cargo | Search radius | Policy |
+|---|---|---|---|---|
+| 3 | 6 / 4 | 380 | 8 | Price the trip home and avoid occupied enemy cells |
+| 4 | 9 / 6 | 450 | 12 | Avoid reachable enemy cells and allow for a return queue |
+| 5 | 12 / 8 | 510 | 20 | Search the whole board with greater weight on the return route |
+
+The outer step increases monotonically. The observation includes the current `match`, `tier`, local `step`, `target`, `last_result` and `completed` count. The ledger reports each match and a normalized score, played count and win count for each tier.
 
 ## Scoring and calibration
 
-The metric `net_deposit_score` is the sum of clipped match credits divided by 20,
-also when only some matches finish. A match earns
-`clip((bank - 5000) / (target - 5000), 0, 1)`. The source of bank is entry 0 of
-the native player array. The engine's elimination penalty can be negative even
-when a player has a positive balance. Ship cargo only contributes upon deposit.
-Binary success and `win` denote full credit, independently of native ranking.
+A strict win by native reward earns 20 points. Regardless of rank, add 80 times the fraction of the net deposit target reached, clipped to [0, 1]. Subtract the opening 5,000 from both your closing bank and the target bank (18,000 in duels, 11,000 with four players). Cargo at sea earns nothing. Ties earn no win bonus. Average four scores per tier, counting unfinished and unplayed matches as zero. The final score is the mean of the three tier scores divided by 100.
 
-The contiguous schedule uses seeds 101 through 120 without discarding early endings.
-Before model tests we calibrated one greedy planner with fleet caps 16, 12, 10,
-14, 18 and 8 in that order. On each map we stopped at the first closing balance
-of at least 20,000, or took the best of those six caps. Each frozen target is
-the resulting balance rounded down to 1,000 and capped at 20,000. The reference
-planner uses those calibrated fleet caps. These are attainable thresholds on
-published maps, not estimates of optimal performance or held-out generalization.
+The metric is `league_score`. Native reward accounts for elimination. Full credit requires an outright win and the bank target in every match.
+
+The single reference planner caps its fleet at 14 in duels and 10 with four players. It returns at 620 cargo or near the deadline and ranks cells using both travel and return distance. For each player count, the target is the lowest reference closing bank across all six fixtures rounded down to the nearest thousand. The planner and targets were calibrated on these public boards before model evaluation. Performance on unseen maps can differ.
 
 See the [frozen schedule](../../tasks/halite/README.md). List the task with
 `harbor run --game-suite halite --standard --list`. Run
 `bash game_first_exam/tests/benchmarks/halite/verify_harbor.command` for the
-reference policy, an idle control and recordings. Older single-match demos
-illustrate the previous suite, which required outright wins.
+reference policy, an idle control and recordings.
+
+Run `python game_first_exam/tests/benchmarks/halite/check_tiers.py` in the native test environment to compare the fleets. It plays each tier in seat zero and checks all 24 cross-tier fixtures. In four-player matches the other three seats run the opposing policy independently. The check compares seat zero's bank to the largest opposing bank and ignores same-tier fixtures.

@@ -1,11 +1,23 @@
-"""Recompute the aggregate using only deposits in completed native games."""
+"""Recompute the aggregate from native match rankings and deposited resources."""
 import math
 
-from instance_schema import OPENING, PRIMARY, SEED, TARGETS, TURNS
+from instance_schema import OPENING, MAPS, PRIMARY, SCHEDULE, TARGETS, TIERS, TURNS
 
 
-def credit(bank, target):
-    return min(1.0, max(0.0, (bank - OPENING) / (target - OPENING)))
+def credit(bank, target, rewards):
+    victory = rewards[0] > max(rewards[1:])
+    deposits = min(1.0, max(0.0, (bank - OPENING) / (target - OPENING)))
+    return (20 * victory + 80 * deposits) / 100
+
+
+def standings(matches):
+    """Fixed denominators give zero credit to every unfinished fixture."""
+    result = []
+    for tier in TIERS:
+        rows = [m for m in matches if m["tier"] == tier]
+        result.append({"tier": tier, "played": len(rows), "wins": sum(m["won"] for m in rows),
+                       "score": sum(m["score"] for m in rows) / len(MAPS)})
+    return result
 
 
 def validate_metrics(final, instance):
@@ -17,8 +29,8 @@ def validate_metrics(final, instance):
     total = 0.0
     ticks = 0
     for i, game in enumerate(games):
-        players = 2 if i < 10 else 4
-        if (game["seed"], game["target"]) != (SEED + i, TARGETS[i]):
+        seed, players, tier, target = SCHEDULE[i]
+        if (game["seed"], game["tier"], game["target"]) != (seed, tier, target):
             raise ValueError("Incorrect schedule")
         if len(game["banks"]) != players or len(game["status"]) != players:
             raise ValueError("Incorrect player count")
@@ -28,11 +40,19 @@ def validate_metrics(final, instance):
             raise ValueError("Invalid turn count")
         if any(type(b) not in (int, float) or not math.isfinite(b) or b < 0 for b in game["banks"]):
             raise ValueError("Invalid bank")
+        rewards = game["rewards"]
+        if (len(rewards) != players
+                or any(type(x) not in (int, float) or not math.isfinite(x) for x in rewards)):
+            raise ValueError("Invalid native rewards")
+        if game["won"] is not (rewards[0] > max(rewards[1:])):
+            raise ValueError("Incorrect match winner")
         bank = game["banks"][0]
-        if game["net"] != bank - OPENING or game["score"] != credit(bank, TARGETS[i]):
+        if game["net"] != bank - OPENING or game["score"] != credit(bank, TARGETS[i], rewards):
             raise ValueError("Invalid deposit score")
         total += game["score"]
         ticks += game["tick"]
+    if m["tiers"] != standings(games):
+        raise ValueError("Inconsistent tier totals")
     partial = m["current_tick"]
     if type(partial) is not int or not 0 <= partial < TURNS or (complete and partial):
         raise ValueError("Invalid unfinished game")

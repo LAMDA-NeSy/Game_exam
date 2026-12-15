@@ -1,4 +1,4 @@
-"""Play 20 independent Kaggle Halite matches through a single coding-agent client."""
+"""Play 12 independent Kaggle Halite matches through a single coding-agent client."""
 import json
 import random
 
@@ -7,21 +7,22 @@ from kaggle_environments.envs.halite import halite as native
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from instance_schema import OPENING, PRIMARY, TARGETS, TURNS
-from metric_rules import credit
+from instance_schema import OPENING, PRIMARY, SCHEDULE, TARGETS, TURNS
+from metric_rules import credit, standings
+from opponents import bot
 from spectator import render
 
 
 class Adapter:
     def __init__(self, instance, assets=None):
-        self.base_seed = instance["seed"]
+        if instance["seed"] != SCHEDULE[0][0]:
+            raise ValueError("Unexpected league seed")
         self.matches = []
         self._start()
 
     def _start(self):
         self.index = len(self.matches)
-        self.count = 2 if self.index < 10 else 4
-        self.seed = self.base_seed + self.index
+        self.seed, self.count, self.tier, _ = SCHEDULE[self.index]
         random.seed(self.seed)
         config = {"episodeSteps": TURNS + 1, "randomSeed": self.seed}
         self.env = Environment(specification=native.specification, configuration=config,
@@ -37,7 +38,8 @@ class Adapter:
                 "fields": native.specification["observation"], "matches": len(TARGETS), "turns": TURNS}
 
     def observe(self):
-        return dict(self.env.state[0].observation, match=self.index + 1, target=TARGETS[self.index],
+        return dict(self.env.state[0].observation, match=self.index + 1, tier=self.tier,
+                    target=TARGETS[self.index],
                     completed=len(self.matches), last_result=self.matches[-1] if self.matches else None)
 
     def step(self, action):
@@ -45,7 +47,7 @@ class Adapter:
         obs = self.env.state[0].observation
         for i in range(1, self.count):
             active = self.env.state[i].status == "ACTIVE"
-            orders.append(native.random_agent(dict(obs, player=i), self.env.configuration) if active else {})
+            orders.append(bot(obs, i, self.tier) if active else {})
         self.env.step(orders)
         status = [s.status for s in self.env.state]
         if any(s not in ("ACTIVE", "DONE") for s in status):
@@ -55,10 +57,12 @@ class Adapter:
             obs = self.env.state[0].observation
             banks = [p[0] for p in obs["players"]]
             target = TARGETS[self.index]
-            value = credit(banks[0], target)
-            self.matches.append({"seed": self.seed, "target": target, "tick": obs["step"],
+            rewards = [s.reward for s in self.env.state]
+            value = credit(banks[0], target, rewards)
+            self.matches.append({"seed": self.seed, "tier": self.tier, "target": target,
+                                 "tick": obs["step"], "won": rewards[0] > max(rewards[1:]),
                                  "banks": banks, "status": status, "net": banks[0] - OPENING,
-                                 "score": value})
+                                 "rewards": rewards, "score": value})
             reward = value / len(TARGETS)
             if not self.finished():
                 self._start()
@@ -75,6 +79,7 @@ class Adapter:
 
     def metrics(self):
         return {"win": int(self.success()), PRIMARY: self.score(), "matches": list(self.matches),
+                "tiers": standings(self.matches),
                 "current_tick": 0 if self.finished() else self.env.state[0].observation["step"]}
 
     def fingerprint(self):

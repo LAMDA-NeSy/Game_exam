@@ -17,8 +17,8 @@ def canvas(title, progress):
 
 
 def render(obs, score):
-    label = f"Match {obs['match']}/20    Turn {obs['step']}/120    Target {obs['target']}    {100 * score:.2f} pts"
-    image, d = canvas("Halite", label)
+    label = f"Match {obs['match']}/12    Turn {obs['step']}/120    Target {obs['target']}    {100 * score:.2f} pts"
+    image, d = canvas(f"Halite   L{obs['tier']}", label)
     for i, (score, _, _) in enumerate(obs["players"]):
         label = "YOU" if i == 0 else f"BOT  {i}"
         y = 88 + i * 106

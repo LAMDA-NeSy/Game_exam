@@ -20,7 +20,7 @@ from adapter import Adapter
 from config_schema import register_instance_schema, validate_instance
 from game_client import GameClient
 from grade import grade
-from metric_rules import validate_metrics
+from metric_rules import credit, standings, validate_metrics
 from server import Game, Handler
 
 register_instance_schema(instance_schema)
@@ -63,19 +63,27 @@ class NativeTests(unittest.TestCase):
             validate_instance(config)
 
     def test_partial_credit(self):
-        # Completed matches use deposits even if a rival's bank is larger.
-        # The opening balance, losses and the unfinished map earn nothing.
-        banks = [12500, 5000, 1300, 22000]
-        scores = [0.5, 0.0, 0.0, 1.0]
-        matches = [{"seed": 101 + i, "target": instance_schema.TARGETS[i], "tick": 120,
-                    "banks": [bank, 25000], "status": ["DONE", "DONE"],
+        self.assertEqual(credit(5000, 20000, [5000, 1]), 0.2)
+        self.assertEqual(credit(5000, 20000, [5000, 5000]), 0)
+        self.assertEqual(credit(12500, 20000, [12500, 1, 0, 12500]), 0.4)
+        self.assertEqual(credit(20000, 20000, [20000, 22000]), 0.8)
+        self.assertEqual(credit(22000, 20000, [22000, 20000]), 1)
+        self.assertEqual(credit(4000, 20000, [-2, 3000]), 0)
+        banks = [12500, 5000]
+        scores = [credit(v, instance_schema.TARGETS[i], [v, 25000]) for i, v in enumerate(banks)]
+        matches = [{"seed": 101, "tier": i + 3, "won": False, "target": instance_schema.TARGETS[i], "tick": 120,
+                    "banks": [bank, 25000], "rewards": [bank, 25000], "status": ["DONE", "DONE"],
                     "net": bank - 5000, "score": scores[i]} for i, bank in enumerate(banks)]
-        metrics = {"win": 0, "matches": matches, "current_tick": 8, "net_deposit_score": 0.075}
-        final = {"terminated": False, "truncated": False, "success": False, "steps": 488,
-                 "metrics": metrics, "return": 0.075}
+        metrics = {"win": 0, "tiers": standings(matches), "matches": matches, "current_tick": 8, "league_score": sum(scores) / 12}
+        final = {"terminated": False, "truncated": False, "success": False, "steps": 248,
+                 "metrics": metrics, "return": sum(scores) / 12}
         validate_metrics(final, load(CONTROL))
-        for key, bad in [("target", 15000), ("seed", 100), ("score", 1.0), ("net", 12500),
-                         ("banks", [25000, 12500]), ("tick", 119)]:
+        self.assertEqual(metrics["tiers"][0]["score"], scores[0] / 4)
+        self.assertEqual(metrics["tiers"][2]["score"], 0)
+        with patch.dict(metrics["tiers"][1], wins=1), self.assertRaises(ValueError):
+            validate_metrics(final, load(CONTROL))
+        for key, bad in [("tier", 4), ("won", True), ("target", 12345), ("seed", 100), ("score", 1.0), ("net", 12500),
+                         ("banks", [25000, 12500]), ("tick", 119), ("rewards", [12500, 300])]:
             with self.subTest(field=key), patch.dict(matches[0], {key: bad}), self.assertRaises(ValueError):
                 validate_metrics(final, load(CONTROL))
 
@@ -91,6 +99,12 @@ class NativeTests(unittest.TestCase):
                 result = grade(final, load(task), validate_metrics)
                 self.assertEqual(result["primary_score"], expected)
                 self.assertTrue(result["result_valid"])
+                for level, row in enumerate(final["metrics"]["tiers"], start=3):
+                    self.assertEqual(row, {"tier": level, "played": 4, "wins": 4 * expected, "score": expected})
+                if expected == 0:
+                    for m in final["metrics"]["matches"]:
+                        self.assertEqual(m["banks"][0], 5000)
+                        self.assertGreater(max(m["banks"][1:]), 5000)
                 self.assertGreater((output / "replay.mp4").stat().st_size, 0)
                 self.assertFalse(json.loads((output / "recording.json").read_text())["render_error"])
                 final["metrics"]["win"] = 1 - expected

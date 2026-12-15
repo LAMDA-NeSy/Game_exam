@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/halite-league-i01-standard"
-description = "Halite league. Maximize net bank deposits over 20 matches."
+description = "Play 12 matches on four boards against three tiers of mining opponents."
 keywords = ["game", "halite", "strategy", "standard-mode"]
 
 [metadata]

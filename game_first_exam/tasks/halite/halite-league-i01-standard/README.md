@@ -12,10 +12,12 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Halite league. Maximize net bank deposits over 20 matches. One episode has up to 2400 decisions. See [the frozen schedule](../README.md).
+Play 12 matches on four boards against three tiers of mining opponents. One episode has up to 1440 decisions. See [the frozen schedule](../README.md).
+
+Each completed match awards 20 points for an outright win by native reward and up to 80 points for deposits. A tie or loss earns no win bonus. All players earn performance points equal to 80 times the ratio of net deposits to the target increase, clipped to [0, 1] before multiplication. Subtract the opening 5,000 from both your bank and the target. Cargo at sea earns nothing. Unfinished and unplayed matches earn zero. Average all 12 matches and divide by 100 for the normalized score.
 
 ## Difficulty
-The agent must maintain one controller across 20 independent openings using the public client.
+The agent must maintain one controller across three opponent tiers on each of four fixed openings using the public client.
 
 ## Reference solution
 The solution runs through the public client and plays the entire schedule.

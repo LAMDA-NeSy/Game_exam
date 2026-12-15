@@ -1,18 +1,20 @@
-"""One frozen 20-match series, with a pre-calibrated target bank per map."""
+"""One frozen 12-match series, with a pre-calibrated target bank per map."""
 BENCHMARK = "halite"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
-PROFILES = {"native-league-v1"}
-PRIMARY = "net_deposit_score"
+PROFILES = {"native-league-v3"}
+PRIMARY = "league_score"
 METRICS = {PRIMARY}
 REDUCERS = {("family_macro", "1.0.0")}
 SEED = 101
 TURNS = 120
 OPENING = 5000
-TARGETS = (
-    20000, 15000, 20000, 18000, 18000, 20000, 18000, 19000, 18000, 19000,
-    17000, 20000, 16000, 14000, 16000, 16000, 18000, 17000, 15000, 15000,
-)
+TIERS = (3, 4, 5)
+MAPS = ((101, 2), (111, 4), (103, 2), (113, 4))
+# Cycle all tiers on each board before changing the opening.
+SCHEDULE = tuple((seed, players, tier, 18000 if players == 2 else 11000)
+                 for seed, players in MAPS for tier in TIERS)
+TARGETS = tuple(row[3] for row in SCHEDULE)
 
 
 def validate(value):

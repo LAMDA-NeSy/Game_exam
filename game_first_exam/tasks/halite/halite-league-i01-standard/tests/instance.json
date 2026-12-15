@@ -12,13 +12,13 @@
   "env_id": "halite-league",
   "family": "league",
   "seed": 101,
-  "max_steps": 2400,
-  "observation_profile": "native-league-v1",
+  "max_steps": 1440,
+  "observation_profile": "native-league-v3",
   "metric_spec": {
-    "primary": "net_deposit_score",
+    "primary": "league_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "a6ab445bb0163861fe1507f7fb979cf180736cd8ebb8381b188e9474b61c7828"
+  "initial_state_sha256": "1706997e583e4b4a63b411baae97f749a88caa0305a71d20c639267cf4fffa17"
 }

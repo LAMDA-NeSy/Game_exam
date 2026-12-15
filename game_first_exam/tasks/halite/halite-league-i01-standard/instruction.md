@@ -1,19 +1,19 @@
-# Halite · net deposits
+# Halite · three opponent tiers
 
-Write one Python controller in `/app/output/` and play the full 20-match series against random opponents. The first ten matches have two players and the last ten have four. Each starts with 5,000 in the bank and lasts up to 120 turns. Elimination or a native match end advances the series immediately.
+Write one Python controller in `/app/output/` and play all 12 matches. Each tier plays the same two duels and two four-player matches. All opponents in a match use the same tier. On each board you face tiers 3, 4 and 5 in order, from local hazard avoidance to coordinated fleets with danger avoidance and timed returns. The boards alternate between two and four players. Every seat starts with 5,000. Each match lasts up to 120 turns. Elimination or a native match end advances the series immediately.
 
-Each completed match earns up to 5 points. Its fraction is `(final_bank - 5000) / (target - 5000)` clipped to [0, 1]. Only your bank counts. Cargo at sea and ranking earn nothing extra. Unfinished and unplayed matches earn zero. The primary score is the sum of fractions divided by 20. Full credit requires hitting all 20 targets.
+A strict win by native reward earns 20 points. Regardless of rank, add 80 times the fraction of the net deposit target reached, clipped to [0, 1]. Subtract the opening 5,000 from both your closing bank and the target bank (18,000 in duels, 11,000 with four players). Cargo at sea earns nothing. Ties earn no win bonus. Average four scores per tier, counting unfinished and unplayed matches as zero. The final score is the mean of the three tier scores divided by 100.
 
 ## Rules and controls
 
 - Seat 0 on a wrapping 21 by 21 grid. Cells use `row * 21 + column`. The `halite` array holds resources per cell.
 - `players[i]` contains `[bank, shipyards, ships]`. Yards map IDs to cells and ships map IDs to `[cell, cargo]`.
 - Send a JSON object mapping ship IDs to NORTH, SOUTH, EAST, WEST or CONVERT, and yard IDs to SPAWN. Conversion and spawning cost 500 each. A stationary ship mines. Return to a yard to deposit cargo. On collision the lightest ship survives unless tied. `{}` leaves all units idle.
-- `match` is one-based. Clear match-local memory when it changes. The observation's `step` resets to zero and `target` gives the full-credit bank for that map. `last_result` holds the latest completed match or null.
+- `match` is one-based and `tier` is the current opponent level (3 to 5). Clear match-local memory when it changes. The observation's `step` resets to zero and `target` gives the full-credit bank for that map. `last_result` holds the latest completed match or null.
 
 ## Client
 
-Use the public Python client for up to 2,400 decisions. The game waits between calls. Each accepted action advances one turn. There is no reset. Use the outer step for every call and stop on the outer `done`.
+Use the public Python client for up to 1,440 decisions. The game waits between calls. Each accepted action advances one turn. There is no reset. Use the outer step for every call and stop on the outer `done`.
 
 ```python
 import json

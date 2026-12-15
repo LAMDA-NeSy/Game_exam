@@ -1,9 +1,8 @@
-"""A single fleet planner. Limits were calibrated on the frozen seeds."""
+"""One fleet planner with a fixed fleet cap per player count."""
 import json
 
 from game_client import GameClient
 
-LIMITS = (16, 14, 16, 16, 16, 16, 10, 16, 18, 16, 14, 16, 14, 10, 16, 14, 14, 14, 16, 14)
 ACTIONS = ("", "EAST", "WEST", "SOUTH", "NORTH")
 SIZE = 21
 
@@ -26,7 +25,7 @@ DISTANCE = [[distance(a, b) for b in BOARD] for a in BOARD]
 
 
 def policy(obs):
-    limit = LIMITS[obs["match"] - 1]
+    limit = 14 if len(obs["players"]) == 2 else 10
     bank, yards, ships = obs["players"][0]
     turn = obs["step"]
     if not yards:
@@ -39,11 +38,11 @@ def policy(obs):
     # Reserve safe destinations for loaded ships first.
     for uid, (pos, cargo) in sorted(ships.items(), key=lambda item: -item[1][1]):
         dist, home_dist = DISTANCE[pos], DISTANCE[home]
-        if cargo >= 510 or (turn + dist[home] + min(8, len(ships)) >= 119 and cargo):
+        if cargo >= 620 or (turn + dist[home] + min(8, len(ships)) >= 119 and cargo):
             target = home
         else:
             target = max((v for v in BOARD if v not in targets and v not in enemies),
-                         key=lambda v: h[v] / (1 + dist[v] + 0.35 * home_dist[v]))
+                         key=lambda v: h[v] / (1 + dist[v] + 0.15 * home_dist[v]))
             targets.add(target)
 
         def penalty(q):
