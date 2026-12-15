@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/mota-finale-i01-standard"
-description = "Finish the true ending (TE) alive on floor 50. Select the HP category in the last menu. Arriving at the floor alone earns no credit."
+description = "Score 0.8 × (highest floor reached − 1) / 49, plus 0.2 for finishing the true ending alive on floor 50 with the HP category. Returning to lower floors or losing preserves floor credit."
 keywords = ["game", "mota", "strategy", "standard-mode"]
 
 [metadata]

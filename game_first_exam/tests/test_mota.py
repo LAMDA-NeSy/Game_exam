@@ -24,7 +24,7 @@ from metric_rules import validate_metrics
 from server import Game, Handler
 
 register_instance_schema(instance_schema)
-CONTROL = TASKS / "mota-ascent-i01-standard"
+CONTROL = TASKS / "mota-finale-i01-standard"
 
 
 def load(task):
@@ -117,18 +117,16 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(outcome(dict(state, ending=TRUE_END, hp=0)), "LOSS")
         self.assertEqual(outcome(dict(state, ending=TRUE_END)), "WIN")
 
-    def test_checkpoint_boundaries(self):
-        from metric_rules import outcome, GATES
-        for family, (floor, attack, defence) in GATES.items():
-            state = dict(family=family, floor=floor, hp=1, atk=attack,
-                         **{"def": defence}, ending=None)
-            self.assertEqual(outcome(state), "WIN")
-            self.assertEqual(outcome(dict(state, floor="MT1")), "PLAY")
-            self.assertEqual(outcome(dict(state, hp=0)), "LOSS")
-            if attack:
-                self.assertEqual(outcome(dict(state, atk=attack-1)), "PLAY")
-            if defence:
-                self.assertEqual(outcome({**state, "def": defence-1}), "PLAY")
+    def test_preserve_progress(self):
+        from metric_rules import score, TRUE_END
+        m = dict(highest=25, floor="MT1", hp=1, atk=30, **{"def": 60}, ending=None)
+        self.assertAlmostEqual(score(m), 0.8 * 24 / 49)
+        with self.assertRaises(ValueError):
+            score(dict(m, floor="MT26"))
+        top = dict(m, highest=50, floor="MT50")
+        self.assertEqual(score(top), 0.8)
+        self.assertEqual(score(dict(top, ending=TRUE_END)), 1.0)
+        self.assertEqual(score(dict(top, hp=0, ending=TRUE_END)), 0.8)
 
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
@@ -148,7 +146,7 @@ class NativeTests(unittest.TestCase):
 
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 5)
+        self.assertEqual(len(cases), 1)
         cases.append((CONTROL, EXAM / "tests/benchmarks/mota/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:

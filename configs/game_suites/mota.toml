@@ -1,28 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "1.0.1"
+version = "4.0.0"
 tier = "development"
-name = "games-mota-v1.0.1"
+name = "games-mota-v4.0.0"
 files_images = ["connection-files", "game-files", "mota-files"]
-
-[[tasks]]
-name = "mota-ascent-i01-standard"
-benchmark = "mota"
-family = "ascent"
-
-[[tasks]]
-name = "mota-sentinel-i01-standard"
-benchmark = "mota"
-family = "sentinel"
-
-[[tasks]]
-name = "mota-citadel-i01-standard"
-benchmark = "mota"
-family = "citadel"
-
-[[tasks]]
-name = "mota-summit-i01-standard"
-benchmark = "mota"
-family = "summit"
 
 [[tasks]]
 name = "mota-finale-i01-standard"

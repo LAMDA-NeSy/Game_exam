@@ -1,10 +1,10 @@
 # Magic Tower 50 · finale
 
-Finish the true ending (TE) alive on floor 50. Select the HP category in the last menu. Arriving at the floor alone earns no credit. Full completion scores 1. Any other outcome scores 0.
+Score 0.8 × (highest floor reached − 1) / 49, plus 0.2 for finishing the true ending alive on floor 50 with the HP category. Returning to lower floors or losing preserves floor credit.
 
 ## Rules and controls
 
-Start on floor 1 in pure mode without bonus HP. Use keys of matching colours to open doors, improve your stats with items and shops, and step into enemies to fight. A normal attack deals max(0, attack minus the other side's defence). Special enemies and scripted events can change this. Save HP, revisit earlier floors and check the messages for hints. Story events can temporarily reduce your stats. All conditions for a checkpoint must hold simultaneously.
+Start on floor 1 in pure mode without bonus HP. Use keys of matching colours to open doors, improve your stats with items and shops, and step into enemies to fight. A normal attack deals max(0, attack minus the other side's defence). Special enemies and scripted events can change this. Save HP, revisit earlier floors and check the messages for hints. Story events can temporarily reduce your stats.
 
 Read `floor` (MT plus a number), `hero` (position, direction, HP, attack, defence, gold and items), `grid[y][x]` (0 is empty), `tiles` (legend indexed by tile number as a string), `visited`, `messages`, `menu` and `ending`. Coordinates are zero-based from the top left. The hero overlays the grid. With the monster book, visible enemy types also have base stats. Native dialogue and menu text are Chinese.
 

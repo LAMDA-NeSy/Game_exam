@@ -2,26 +2,6 @@
 standard = ["game-standard/2.2"]
 
 [[tasks]]
-name = "mota-ascent-i01-standard"
-source_task = "Magic Tower 50-ascent"
-protocol = "game-standard/2.2"
-
-[[tasks]]
-name = "mota-sentinel-i01-standard"
-source_task = "Magic Tower 50-sentinel"
-protocol = "game-standard/2.2"
-
-[[tasks]]
-name = "mota-citadel-i01-standard"
-source_task = "Magic Tower 50-citadel"
-protocol = "game-standard/2.2"
-
-[[tasks]]
-name = "mota-summit-i01-standard"
-source_task = "Magic Tower 50-summit"
-protocol = "game-standard/2.2"
-
-[[tasks]]
 name = "mota-finale-i01-standard"
 source_task = "Magic Tower 50-finale"
 protocol = "game-standard/2.2"

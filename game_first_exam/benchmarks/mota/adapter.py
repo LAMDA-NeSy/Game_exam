@@ -14,14 +14,16 @@ class Adapter(NativeGame):
 
     def __init__(self, instance, assets=None):
         self.family = instance["family"]
+        self.highest = 1
         self.start(["node", str(HERE / "engine.cjs")], encoding="utf-8")
 
     def play(self, action):
         if action not in self.actions or self.status != "PLAY":
             raise ValueError("Unexpected tower action")
         self.send(action)
+        self.highest = max(self.highest, int(self.board["floor"][2:]))
         self.status = outcome({"family": self.family, **self.evidence()})
 
     def evidence(self):
-        return {"floor": self.board["floor"], "ending": self.board["ending"],
+        return {"highest": self.highest, "floor": self.board["floor"], "ending": self.board["ending"],
                 **{k: self.board["hero"][k] for k in ("hp", "atk", "def")}}

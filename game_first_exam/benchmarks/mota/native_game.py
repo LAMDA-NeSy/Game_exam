@@ -6,6 +6,7 @@ from pathlib import Path
 from contracts import Capabilities, Transition
 from encoding import state_hash
 from spectator import draw
+from metric_rules import score
 
 HERE = Path(__file__).resolve().parent
 
@@ -30,9 +31,10 @@ class NativeGame:
         self.read()
 
     def step(self, action):
+        before = score(self.evidence())
         self.play(action)
         self.tick += 1
-        return Transition(int(self.success()), self.status != "PLAY")
+        return Transition(score(self.evidence()) - before, self.status != "PLAY")
 
     def observe(self):
         return {**self.board, "status": self.status, "tick": self.tick}
@@ -48,7 +50,7 @@ class NativeGame:
         return self.status == "WIN"
 
     def metrics(self):
-        return {"win": int(self.success()), "status": self.status, "tick": self.tick,
+        return {"score": score(self.evidence()), "win": int(self.success()), "status": self.status, "tick": self.tick,
                 "family": self.family, **self.evidence()}
 
     def frame(self):

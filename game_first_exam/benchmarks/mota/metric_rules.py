@@ -1,25 +1,27 @@
 """Compute achievement from the final simulator evidence, also in isolation."""
 
-# Target floor, minimum attack and defence at the same instant.
-GATES = {"ascent": ("MT11", 0, 0), "sentinel": ("MT21", 60, 55),
-         "citadel": ("MT35", 120, 175), "summit": ("MT41", 130, 230)}
+import math
+
 TRUE_END = "纯净版-TE（生命）"
 
 
 def outcome(m):
     if any(type(m[k]) is not int for k in ("hp", "atk", "def")):
         raise ValueError("Invalid hero evidence")
-    if m["family"] == "finale":
-        reached = m["floor"] == "MT50" and m["ending"] == TRUE_END
-    else:
-        floor, attack, defence = GATES[m["family"]]
-        reached = (m["floor"] == floor and m["atk"] >= attack and m["def"] >= defence
-                   and m["ending"] is None)
+    reached = m["floor"] == "MT50" and m["ending"] == TRUE_END
     if reached and m["hp"] > 0:
         return "WIN"
     if m["ending"] is not None or m["hp"] <= 0:
         return "LOSS"
     return "PLAY"
+
+
+def score(m):
+    high = m["highest"]
+    if (type(high) is not int or not 1 <= high <= 50
+            or m["floor"] not in {f"MT{i}" for i in range(high + 1)}):
+        raise ValueError("Invalid floor history")
+    return 0.8 * ((high - 1) / 49) + 0.2 * (outcome(m) == "WIN")
 
 
 def validate_metrics(final, instance):
@@ -30,5 +32,6 @@ def validate_metrics(final, instance):
     won = expected == "WIN"
     if (m["status"] != expected or final["terminated"] != (expected != "PLAY")
             or final["truncated"] or m["win"] != int(won) or final["success"] != won
-            or final["return"] != int(won)):
+            or (not m["tick"] and m["highest"] != 1) or m["score"] != score(m)
+            or not math.isclose(final["return"], score(m), abs_tol=1e-10)):
         raise ValueError("Tower outcome and reported score disagree")

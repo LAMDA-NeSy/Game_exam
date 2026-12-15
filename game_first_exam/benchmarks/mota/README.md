@@ -1,6 +1,6 @@
 # Magic Tower 50 · 50层魔塔
 
-The [H5 game](https://h5mota.com/games/51/) runs in its own JavaScript replay checker, with seed 42 and the pure mode opening without extra HP. A fresh process starts on floor 1 for every task. There are no intermediate saves. The first four goals are benchmark checkpoints. The last one requires the engine's true ending on floor 50. Entering that floor, meeting the thief or winning a different ending is insufficient.
+The [H5 game](https://h5mota.com/games/51/) runs in its own JavaScript replay checker, with seed 42 and the pure mode opening without extra HP. A fresh process starts on floor 1 for every task. There are no intermediate saves. The campaign ends on a native ending, death or budget exhaustion.
 
 ## Runtime and source
 
@@ -16,6 +16,6 @@ The route uses play inputs from the [public 41,477 HP trace](https://github.com/
 
 ## Standard evaluation
 
-Each of the [five exams](../../tasks/mota/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Score 0.8 × (highest floor reached − 1) / 49, plus 0.2 for finishing the true ending alive on floor 50 with the HP category. Returning to lower floors or losing preserves floor credit. Step rewards track increases in score. The [campaign](../../tasks/mota/README.md) starts at seed 42.
 
-Run `bash game_first_exam/tests/benchmarks/mota/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
+Run `bash game_first_exam/tests/benchmarks/mota/verify_harbor.command` to verify the reference route, zero control and recordings.
