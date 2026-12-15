@@ -56,3 +56,64 @@ Replay-verified solutions used for calibration: 2100 m room 34 frames, custom to
 | Feedback | observe/step return observation, step, done, steps_remaining, time_left_s |
 | Score | completion_score 100/0; success only on a native room exit through the top edge |
 | Ending | Native room exit (success) / death (failure) / native frame budget; wall-clock seals the episode |
+
+## Demo
+
+The upstream README's demo runs on the pinned emulator exactly as it does there: load a
+room, print its ASCII render with `print(p8.game)` and replay inputs. The 2100 m exam's
+34-frame calibration solution, run from a clone of
+[CelesteClassic/Pyleste](https://github.com/CelesteClassic/Pyleste) at commit
+`db213e980908fb69c9ba7ddd3d4f215a450bc50f`:
+
+```python
+from PICO8 import PICO8
+from Carts.Celeste import Celeste
+import CelesteUtils as utils
+
+p8 = PICO8(Celeste)
+utils.load_room(p8, 20)          # 2100 m
+utils.skip_player_spawn(p8)      # skip the spawn animation (the exam's frozen start)
+print(p8.game)                   # the room, ASCII-rendered
+
+solution = [2, 2, 2, 2, 2, 2, 18, 2, 2, 2, 2, 2, 2, 2, 38, 0, 0, 0, 0, 0, 0,
+            2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]   # 34 frames, room exit
+for a in solution:
+    p8.set_btn_state(a)
+    p8.step()
+    p = p8.game.get_player()
+    if p is None or type(p).__name__ == "player_spawn":
+        print("room exit -> next room's spawn")
+        break
+```
+
+Recorded output of that snippet (the room render, then the start position and the exit
+line):
+
+```text
+                        ████████
+            ʌʌ                ██
+           <██>   ΞΞ
+      ʌʌ    vv   <██>       ()
+     <██>         vv
+      vv      ʌʌ
+             <██>     ()
+  :D          vv
+  ██ʌʌʌʌʌʌʌʌʌʌʌʌʌʌʌʌʌʌʌʌʌʌʌ  ()
+  ██████████████████████████>
+  ██          ██          ██>
+  vv          vv          ██>
+        ()          ()
+                            ()
+[player] start: 8 56
+[frame 34] room exit -> next room's spawn
+```
+
+Three solved exams rendered from the live emulator state (first frame, 25%, 50%, 75%,
+last frame):
+
+![2100 m room](demo-2100m.png)
+![custom tower](demo-tower.png)
+![custom spire](demo-spire.png)
+
+The frames come from the emulator's native state (terrain, spikes, balloons, springs and
+the player hitbox); Pyleste itself draws no pixels.
