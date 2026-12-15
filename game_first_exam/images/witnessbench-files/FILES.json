@@ -1,10 +1,11 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:witnessbench-files-0.1.0@sha256:029945528c6ba325127d72fce82cb9bf667d2779c7c8454535974bfa10597237",
- "source": "game_first_exam/benchmarks/witnessbench",
- "files": {
-  "adapter.py": "5e08d038a8991f7ac583a34627f4ecb250d9b43c096cb75563d33643ebee1a9e",
-  "instance_schema.py": "78933187cc35f96d50ad6ed0d186832696689512d26de940c8181202b025cf39",
-  "metric_rules.py": "8c47a9fa6b2cd06afc79314fd101d3389ed5261ee7cd511006c8115dc557eca5",
-  "requirements.txt": "44953451b4ce656759e873bd8dca9a465243432e714d337149e358182b75ac5e"
- }
+  "image": "ghcr.io/mll-lab-nu/efe:witnessbench-files-0.4.0@sha256:1f98bd813e6e5476b37ca1aff4440447fb925d33c19162dd06702c1ce4737380",
+  "source": "game_first_exam/benchmarks/witnessbench",
+  "files": {
+    "adapter.py": "d4089e47c5b0cc7c2471332fe1a60b3cf460176f1491520913a3c8008312e341",
+    "boards.json": "1c114300cb3357d940f4f5ca6e4a469875d93d4886ccf7134bffba10dd6ed500",
+    "instance_schema.py": "ab724c8b4dc9674eec5dce0eada301be0f082490844efb7e4439423d5a57c0de",
+    "metric_rules.py": "b51b6465312a2c4c9ed3b4f1d0572e0c7fcdc1183bd6f8d164e195f022c1365d",
+    "requirements.txt": "44953451b4ce656759e873bd8dca9a465243432e714d337149e358182b75ac5e"
+  }
 }

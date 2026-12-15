@@ -17,7 +17,7 @@ Win the five-level rule-discovery puzzle `fv04` from the WitnessBench validation
 - **Task**: complete all five levels; the game's rule is hidden and must be discovered by playing.
 - **Observation**: the board as text (grid, legend, cell content, path, budget); no images.
 - **Action**: enum actions `ACTION1`-`ACTION4` (moves), `ACTION5` (checks the rule), `RESET` (current level only).
-- **Scoring**: primary `won`; `levels_completed` and `steps` retained as context.
+- **Scoring**: primary `map_score`; `levels_completed` and `steps` retained as context.
 - **Reference solution**: `solution/actions.json`, an offline search that reuses the game's own rule check, replayed by `solution/solve.sh`; always wins.
 
 See `game_first_exam/benchmarks/witnessbench/README.md` for engine, packaging and deviation notes.

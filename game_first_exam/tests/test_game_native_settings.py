@@ -72,15 +72,32 @@ class NativeSettings(unittest.TestCase):
                             self.assertIsNone(re.fullmatch(a.spec()['action_schema']['pattern'], command))
                     elif BENCHMARK == 'witnessbench':
                         ids = {n: i for i, n in enumerate(("RESET", "ACTION1", "ACTION2", "ACTION3", "ACTION4", "ACTION5"))}
-                        raw = m.LocalGameClient(m.make_game(cfg['game_id']))
-                        frame = raw.reset()
-                        levels = frame.levels_completed
-                        for action in json.loads((task/'solution/actions.json').read_text()):
-                            frame = raw.step(ids[action])
-                            transition = a.step(action)
-                            self.assertEqual(transition.reward, float(max(0, frame.levels_completed - levels)))
-                            self.assertEqual(a.state.levels_completed, frame.levels_completed)
-                            levels = frame.levels_completed
+                        boards = json.loads((ROOT/'game_first_exam/benchmarks/witnessbench/boards.json').read_text())
+                        plans = boards.get(cfg['game_id'])
+                        actions = iter(json.loads((task/'solution/actions.json').read_text()))
+                        sets = cfg['game_id'].split('-')
+                        for i, game_id in enumerate(sets):
+                            native = m.make_game(game_id)
+                            if plans is not None:
+                                class NativeWithBoards(type(native)):
+                                    def _level_configs(self):
+                                        return plans[i]
+                                native = NativeWithBoards()
+                            raw = m.LocalGameClient(native)
+                            frame = raw.reset()
+                            self.assertEqual(a.key, m.state_key(m.board_view(frame.truth)))
+                            while not frame.won:
+                                action = next(actions)
+                                previous = frame.levels_completed
+                                frame = raw.step(ids[action])
+                                transition = a.step(action)
+                                self.assertEqual(transition.reward, float(frame.levels_completed - previous))
+                                self.assertEqual(a.completed, 5 * i + frame.levels_completed)
+                                self.assertFalse(transition.truncated)
+                                self.assertEqual(transition.terminated, frame.won and i + 1 == len(sets))
+                                if not frame.won:
+                                    self.assertEqual(a.key, m.state_key(m.board_view(frame.truth)))
+                        self.assertIsNone(next(actions, None))
                         self.assertTrue(frame.won)
                         self.assertEqual(set(a.observe()), {'board', 'progress', 'won'})
                         self.assertEqual(a.metrics()['won'], 1)

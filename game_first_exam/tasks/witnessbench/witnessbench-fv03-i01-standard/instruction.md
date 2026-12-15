@@ -33,7 +33,7 @@ if not obs['done']:
 
 ## Scoring
 
-`success` is the native `won` outcome: all five levels completed. The reported metrics are `levels_completed` (0-5), `win_levels` (5), `won` (0/1) and `steps`.
+Every solved map earns the same credit. Your score is the number of solved maps divided by the total map count. Only a full clear sets `won`.
 
 ## Limits
 
