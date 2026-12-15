@@ -4,13 +4,13 @@ Version 4.0.0 has 32 levels in eight equally weighted exams. Each of four levels
 
 | Exam | Goal | Decisions | Seconds | Reference |
 |---|---|---:|---:|---|
-| 1. [primer](cubecomposer-primer-i01-standard/) | Match four single walls with short programs. | 40 | 180 | [Win](../../../docs/demos/cubecomposer/primer-win.mp4) |
-| 2. [stacks](cubecomposer-stacks-i01-standard/) | Solve four one-wall puzzles using larger menus and deeper substitutions. | 56 | 110 | [Win](../../../docs/demos/cubecomposer/stacks-win.mp4) |
-| 3. [paired](cubecomposer-paired-i01-standard/) | Find a shared program for both walls in each of four puzzles. | 64 | 74 | [Win](../../../docs/demos/cubecomposer/paired-win.mp4) |
-| 4. [partition](cubecomposer-partition-i01-standard/) | Apply one sequence to each pair of walls with six-step optimal programs. | 60 | 60 | [Win](../../../docs/demos/cubecomposer/partition-win.mp4) |
-| 5. [sprint](cubecomposer-sprint-i01-standard/) | Solve four more pairs with a smaller margin for edits. | 50 | 52 | [Win](../../../docs/demos/cubecomposer/sprint-win.mp4) |
-| 6. [triple](cubecomposer-triple-i01-standard/) | Advance from paired walls to triple-wall programs. | 46 | 46 | [Win](../../../docs/demos/cubecomposer/triple-win.mp4) |
-| 7. [precision](cubecomposer-precision-i01-standard/) | Satisfy three targets per level under a shared edit budget. | 38 | 40 | [Win](../../../docs/demos/cubecomposer/precision-win.mp4) |
-| 8. [minimal](cubecomposer-minimal-i01-standard/) | Solve four triple-wall levels with only two spare actions. | 32 | 35 | [Win](../../../docs/demos/cubecomposer/minimal-win.mp4) |
+| 1. [primer](cubecomposer-primer-i01-standard/) | Match four single walls with short programs. | 40 | 180 | [Solution](cubecomposer-primer-i01-standard/solution/) |
+| 2. [stacks](cubecomposer-stacks-i01-standard/) | Solve four one-wall puzzles using larger menus and deeper substitutions. | 56 | 110 | [Solution](cubecomposer-stacks-i01-standard/solution/) |
+| 3. [paired](cubecomposer-paired-i01-standard/) | Find a shared program for both walls in each of four puzzles. | 64 | 74 | [Solution](cubecomposer-paired-i01-standard/solution/) |
+| 4. [partition](cubecomposer-partition-i01-standard/) | Apply one sequence to each pair of walls with six-step optimal programs. | 60 | 60 | [Solution](cubecomposer-partition-i01-standard/solution/) |
+| 5. [sprint](cubecomposer-sprint-i01-standard/) | Solve four more pairs with a smaller margin for edits. | 50 | 52 | [Solution](cubecomposer-sprint-i01-standard/solution/) |
+| 6. [triple](cubecomposer-triple-i01-standard/) | Advance from paired walls to triple-wall programs. | 46 | 46 | [Solution](cubecomposer-triple-i01-standard/solution/) |
+| 7. [precision](cubecomposer-precision-i01-standard/) | Satisfy three targets per level under a shared edit budget. | 38 | 40 | [Solution](cubecomposer-precision-i01-standard/solution/) |
+| 8. [minimal](cubecomposer-minimal-i01-standard/) | Solve four triple-wall levels with only two spare actions. | 32 | 35 | [Solution](cubecomposer-minimal-i01-standard/solution/) |
 
-[Loss control](../../../docs/demos/cubecomposer/primer-loss.mp4) · [Engine and setup](../../benchmarks/cubecomposer/README.md)
+[Earlier gameplay example](../../../docs/demos/cubecomposer/primer-win.mp4) · [Loss control](../../../docs/demos/cubecomposer/primer-loss.mp4) · [Engine and setup](../../benchmarks/cubecomposer/README.md)
