@@ -4,7 +4,7 @@
   "adapter_version": "1.0.0",
   "capabilities": {
     "images": false,
-    "action_mode": "enum",
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
@@ -12,7 +12,7 @@
   "env_id": "fluidpush-delta",
   "family": "delta",
   "seed": 42,
-  "max_steps": 13,
+  "max_steps": 420,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

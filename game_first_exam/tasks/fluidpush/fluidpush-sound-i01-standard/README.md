@@ -8,14 +8,14 @@
 | Simulator / robot | `fluidpush` / `game-agent` |
 | Family / instance | `sound` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 137 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 360 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-On board 9, keep count at least 38 after every action. Pass every checkpoint at the indicated step. Step 4 needs gap <= 179, count >= 38, center x in [120,127] and center y in [170,176]. Step 9 needs gap <= 165, count >= 38, center x in [111,118] and center y in [157,164]. Step 14 needs gap <= 148, count >= 38, center x in [104,108] and center y in [144,148].
+Clear native board 9 by guiding green particles to the exit. A native win earns 1 and every other outcome earns 0.
 
 ## Difficulty
-The decision budget is 14.
+420 drags of four frames each. Watch the currents and avoid losing all green particles.
 
 ## Reference solution
 The oracle replays a route through the public client.

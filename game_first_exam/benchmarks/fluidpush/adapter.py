@@ -2,26 +2,28 @@ from copy import deepcopy
 import json
 import sys
 import math
+import re
 import os
 from pathlib import Path
 import subprocess
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import TARGETS, CHECKS, qualifies, failed, next_checkpoint
+from metric_rules import LEVELS, at_goal
 from runtime_files import validate
 from spectator import draw
 
-ACTIONS = ["wait"]+[f"{x},{y}" for x in range(-7, 8) for y in range(-7, 8) if 0 < x*x+y*y <= 64]
+POSITION = r"(?:-?[0-9]{1,2}|[12][0-9]{2}|3[0-4][0-9]|35[0-5])"
+VECTOR = r"-?[0-9]{1,2}"
+ACTION = rf"wait|{POSITION},{POSITION},{VECTOR},{VECTOR}"
 
 
 class Adapter:
     def __init__(self, instance, assets=None):
         self.family = instance["family"]
         self.limit = instance["max_steps"]
-        self.level = TARGETS[self.family][0]
+        self.level = LEVELS[self.family]
         self.steps = 0
-        self.samples = []
         self.history = state_hash([self.family, instance["seed"]])
         self.page = validate(Path(os.environ.get("FLUIDPUSH_PATH", "/opt/fluidpush")))
         self._start()
@@ -38,58 +40,49 @@ class Adapter:
 
     def _read(self):
         self.state = s = json.loads(self.proc.stdout.readline())
+        self.surface = s.pop("frame")
+        self.objects = s.pop("objects")
+        if "terrain" in s:
+            self.terrain = s.pop("terrain")
         s["goal"] = [128+108.8*j for j in s["goal"]]
         s["count"] = len(s["pixels"])
         s["gap"] = round(min((math.dist(q, s["goal"]) for q in s["pixels"]), default=400))
         s["center"] = [round(sum(q[i] for q in s["pixels"])/max(1, s["count"])) for i in (0, 1)]
 
-    def _summary(self):
-        summary = {k: self.state[k] for k in ("count", "gap", "end", "won", "center")}
-        if self.family in CHECKS:
-            summary["samples"] = self.samples
-        return summary
-
-    def _failed(self):
-        return failed(self._summary(), self.family)
-
     def spec(self):
-        return {"adapter_version": "1.0.0", "capabilities": Capabilities(False, "enum").to_dict(),
-                "action_schema": {"type": "string", "enum": list(ACTIONS)}}
+        return {"adapter_version": "1.0.0", "capabilities": Capabilities(False, "text").to_dict(),
+                "action_schema": {"type": "string", "pattern": ACTION}}
 
     def success(self):
-        return qualifies(self._summary(), self.family)
+        return self.state["won"]
 
     def observe(self):
-        status = "WIN" if self.success() else ("LOSS" if self.state["end"] or self._failed() else "PLAY")
-        observation = {**self.state, "status": status}
-        if self.family in CHECKS:
-            observation["next_checkpoint"] = next_checkpoint(self.family, self.steps) if status == "PLAY" else None
-        return deepcopy(observation)
+        status = "WIN" if self.success() else ("LOSS" if self.state["end"] else "PLAY")
+        return deepcopy({**self.state, "status": status, "level": self.level,
+                         "terrain": self.terrain, "objects": self.objects})
 
     def step(self, action):
-        if (type(action) is not str or action not in ACTIONS or self.success()
-                or self.steps >= self.limit or self.state["end"] or self._failed()):
+        if (type(action) is not str or not re.fullmatch(ACTION, action)
+                or self.steps >= self.limit or self.state["end"]):
             raise ValueError("Invalid input or closed episode")
-        x, y = self.state["center"]
-        dx, dy = (0, 0) if action == "wait" else map(int, action.split(","))
-        print(json.dumps([x-3*dx, y-3*dy, dx, dy, 8]), file=self.proc.stdin, flush=True)
+        drag = [0]*4 if action == "wait" else list(map(int, action.split(",")))
+        print(json.dumps([*drag, 4]), file=self.proc.stdin, flush=True)
         self._read()
         self.steps += 1
-        if self.family in CHECKS:
-            s = self.state
-            self.samples.append([s["gap"], s["count"], *s["center"]])
         self.history = state_hash([self.history, action])
-        return Transition(int(self.success()), self.success() or self.state["end"] or self._failed())
+        return Transition(int(self.success()), self.state["end"])
 
     def metrics(self):
-        return deepcopy({"family": self.family, "win": int(self.success()),
-                         **self._summary()})
+        s = self.state
+        return deepcopy({"family": self.family, "level": self.level, "win": int(self.success()),
+                         "contact": at_goal(s["pixels"], s["goal"]),
+                         **{k: s[k] for k in ("count", "gap", "end", "won", "center")}})
 
     def fingerprint(self):
         return state_hash([self.history, self.steps, self.level, self.state])
 
     def frame(self):
-        return draw(self.observe(), self.family, self.steps, self.limit)
+        return draw(self.surface)
 
     def close(self):
         self.proc.stdin.close()

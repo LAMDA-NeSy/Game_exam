@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/fluidpush-bay-i01-standard"
-description = "On board 1, reduce gap to 203 or less with at least 185 green pixels visible at the same time."
+description = "Clear native board 1 by guiding green particles to the exit."
 keywords = ["game", "fluidpush", "simulation", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 185.0
+timeout_sec = 360.0
 network_mode = "public"
 
 [environment]

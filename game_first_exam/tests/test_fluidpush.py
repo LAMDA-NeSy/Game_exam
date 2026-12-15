@@ -25,7 +25,7 @@ from metric_rules import validate_metrics
 from server import Game, Handler
 
 register_instance_schema(instance_schema)
-CONTROL = TASKS / "fluidpush-bay-i01-standard"
+CONTROL = TASKS / "fluidpush-glade-i01-standard"
 
 
 def load(task):
@@ -71,21 +71,24 @@ class NativeTests(unittest.TestCase):
         game.step("wait")
         self.assertFalse(game.success())
 
-    def test_station_checks(self):
-        from metric_rules import CHECKS, failed, next_checkpoint, qualifies
-        family = "shoal"
-        gates = CHECKS[family]
-        rows = [[123, 421, 120, 128] for _ in range(gates[-1][0])]
-        state = {"samples": rows}
-        self.assertTrue(qualifies(state, family))
-        self.assertEqual(next_checkpoint(family, 0), list(gates[0]))
-        self.assertFalse(qualifies({"samples": rows[:-1]}, family))
-        rows[0][1] = gates[0][2] - 1
-        self.assertTrue(failed(state, family))
-        rows[0][1] = 421
-        rows[gates[0][0]-1][2] = gates[0][4] + 1
-        self.assertTrue(failed(state, family))
-        self.assertFalse(qualifies(state, family))
+    def test_native_goal(self):
+        from metric_rules import LEVELS, at_goal
+        self.assertEqual(sorted(LEVELS.values()), list(range(1, 13)))
+        self.assertTrue(at_goal([[26, 18]], [19.2, 19.2]))
+        self.assertFalse(at_goal([[28, 18]], [19.2, 19.2]))
+        self.assertFalse(at_goal([], [19.2, 19.2]))
+
+    def test_actions_and_walls(self):
+        game = Adapter(load(CONTROL))
+        self.addCleanup(game.close)
+        self.assertEqual(len(game.observe()["terrain"]), 64)
+        self.assertIn("#", "".join(game.observe()["terrain"]))
+        self.assertIn("red", game.observe()["objects"])
+        for move in ("1,2", "0,0,100,0", "356,0,1,1", "-100,0,2,2"):
+            with self.assertRaises(ValueError):
+                game.step(move)
+        game.step("0,0,1,1")
+        self.assertFalse(game.success())
 
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]

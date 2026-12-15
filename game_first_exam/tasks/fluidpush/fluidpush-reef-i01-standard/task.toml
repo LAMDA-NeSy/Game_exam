@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/fluidpush-reef-i01-standard"
-description = "On board 12, keep count at least 99 after every action. Pass every checkpoint at the indicated step. Step 6 needs gap <= 189, count >= 99, center x in [32,38] and center y in [214,220]. Step 8 needs gap <= 187, count >= 99, center x in [35,41] and center y in [211,217]. Step 10 needs gap <= 185, count >= 99, center x in [40,44] and center y in [208,213]."
+description = "Clear native board 12 by guiding green particles to the exit."
 keywords = ["game", "fluidpush", "simulation", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 155.0
+timeout_sec = 600.0
 network_mode = "public"
 
 [environment]

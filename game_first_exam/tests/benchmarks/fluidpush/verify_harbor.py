@@ -15,7 +15,7 @@ import stamp_mtimes
 import task_conventions
 from prepare_games import load_suite, prepare
 
-CONTROL = "fluidpush-bay-i01-standard"
+CONTROL = "fluidpush-glade-i01-standard"
 
 
 def verify(job, expected, score):

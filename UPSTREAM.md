@@ -10,6 +10,6 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI, MiniHack/NLE and Push Back. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
-[Push Back integration notes](game_first_exam/benchmarks/fluidpush/README.md) — Twelve native shader boards with three approach tasks and nine staged navigation tasks. The simulator uses software GLES, fixed drags and schematic views. These objectives assess partial progress toward a rescue.
+[Push Back integration notes](game_first_exam/benchmarks/fluidpush/README.md) — Twelve original boards with different obstacles. Each native victory earns one point. The simulator runs the original shaders with software GLES and records the native framebuffer.
 
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.

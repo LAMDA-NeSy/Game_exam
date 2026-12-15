@@ -1,18 +1,18 @@
 # Push Back · glade
 
-On board 6, keep count at least 55 after every action. Pass every checkpoint at the indicated step. Step 4 needs gap <= 196, count >= 55, center x in [172,179] and center y in [147,154]. Step 8 needs gap <= 193, count >= 55, center x in [174,181] and center y in [138,145]. Step 12 needs gap <= 186, count >= 55, center x in [178,182] and center y in [127,131]. Full completion scores 1. Any other outcome scores 0.
+Clear native board 6 by guiding green particles to the exit.
 
 ## Rules and controls
 
-Each input advances eight frames. Use wait or a string dx,dy such as 5,5. Each component is an integer from -7 to 7, with squared length from 1 through 64. The pointer travels by that vector each frame, starting three vectors behind the current green centroid. The 256 by 256 field uses a bottom-left origin, with x right and y up. Input acts on the fluid indirectly, and motion persists.
+Your program steers the current by dragging an imaginary pointer. Each decision advances four native frames. Send the string `x,y,dx,dy` with integer start coordinates from -99 through 355 and integer displacement per frame from -99 through 99, without spaces. The four pointer positions are (x+i*dx,y+i*dy) for i in 0..3. An off-screen start is allowed. Send `wait` to let the flow evolve without dragging. Motion persists and can carry samples past the target.
 
-pixels lists visible green sample positions. count is their number. center is their rounded centroid. gap is the rounded Euclidean distance of the closest sample to goal. The current can move samples in unexpected directions. The game ends if all green pixels disappear or the native destination is reached.
+The playfield is 256 by 256, origin at the lower left, x right and y up. `pixels` lists the green samples, `count` their number and `center` their rounded centroid. `goal` is the exit centre. `gap` is the rounded distance from the closest sample to the exit. It is only a guide. `terrain` is a coarse 64 by 64 map, row zero at the bottom, # for a wall and . for open space. Cell (i,j) covers x from 4i to 4i+3 and y from 4j to 4j+3. `objects` lists visible red, yellow, blue and purple sample positions by colour where present. Red can remove green, green can convert yellow and yellow can change blue. Colours and flow evolve as you play.
 
-On the first three single-target boards, meet the distance and marker thresholds together. On checkpoint boards keep the group above the required minimum count after every action and steer the rounded center through each indicated rectangle. All ranges include both endpoints. Each checkpoint is sampled immediately after its numbered action, counting from one. Entering a rectangle early does not lock in a pass. At that step, the gap, count and both center coordinates must meet the specified limits simultaneously. Missing a checkpoint or dropping below the survival minimum ends the attempt. A wait also counts as one action. The next_checkpoint field shows the next test as [step, maximum gap, minimum count, minimum x, maximum x, minimum y, maximum y].
+The original game checks contact every four frames. At least one green sample's 2 by 2 cell centre must fall strictly within 8.96 pixels of the exit. The game ends on contact or when all green samples disappear. Your score is 1 only for a native win and 0 otherwise. The path, intermediate positions and number of survivors give no separate credit.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 12 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 420 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient
@@ -23,7 +23,7 @@ state = game.observe()
 print(spec["action_schema"], state["observation"])
 # Syntax example only. Use the latest step number for each action.
 if not state["done"]:
-    state = game.step("5,5", expected_step=state["step"])
+    state = game.step("64,64,5,5", expected_step=state["step"])
     print(state["step"], state["done"], state["observation"])
 ```
 
@@ -36,6 +36,6 @@ The network is open. You may install packages (pip, apt), and you may search for
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
-You have 149 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+You have 360 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
 This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
