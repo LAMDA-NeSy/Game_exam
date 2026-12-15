@@ -12,10 +12,10 @@
   "env_id": "minigolfmania-finale",
   "family": "finale",
   "seed": 42,
-  "max_steps": 135,
+  "max_steps": 320,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"

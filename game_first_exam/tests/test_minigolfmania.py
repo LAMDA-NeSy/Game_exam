@@ -25,7 +25,7 @@ from metric_rules import validate_metrics
 from server import Game, Handler
 
 register_instance_schema(instance_schema)
-CONTROL = TASKS / "minigolfmania-practice-i01-standard"
+CONTROL = TASKS / "minigolfmania-bend-i01-standard"
 
 
 def load(task):
@@ -68,7 +68,7 @@ class NativeTests(unittest.TestCase):
         game = Adapter(load(CONTROL))
         self.addCleanup(game.close)
         schema = game.spec()["action_schema"]
-        self.assertEqual(game.observe()["map"]["cup"], [0, 0, -6])
+        self.assertEqual(game.observe()["map"]["cup"], [27, 1.5, -9])
         start = game.fingerprint()
         game.observe()["map"]["cup"].clear()
         self.assertEqual(game.fingerprint(), start)
@@ -89,20 +89,20 @@ class NativeTests(unittest.TestCase):
         while game.state["mode"] == "moving":
             game.step("wait")
         self.assertFalse(game.success())
-        game.step("putt 0 30")
-        while game.state["mode"] == "moving":
-            game.step("wait")
-        self.assertEqual(game.observe()["status"], "WIN")
-        self.assertEqual(game.state["sink"]["scoreRelative"], 0)
-        with self.assertRaises(ValueError):
-            game.step("wait")
+        self.assertEqual(game.observe()["score"], 0)
+
+    def test_scores_relative_to_par(self):
+        from metric_rules import score
+        self.assertEqual([score(True, s, 4) for s in range(1, 8)],
+                         [1, 1, 1, .8, .6, .4, .2])
+        self.assertEqual(score(False, 1, 4), 0)
 
     def test_water_respawn_and_miss(self):
         task = TASKS / "minigolfmania-leap-i01-standard"
         config = load(task)
         game = Adapter(config)
         self.addCleanup(game.close)
-        for count in range(1, 4):
+        for count in range(1, 7):
             game.step("putt 0 75")
             while game.state["mode"] == "moving":
                 result = game.step("wait")
@@ -110,7 +110,7 @@ class NativeTests(unittest.TestCase):
             self.assertEqual(len(game.state["hazards"]), count)
             self.assertEqual(game.state["strokes"], count)
             self.assertEqual(game.state["ball"][::2], game.course_map["tee"][::2])
-            self.assertEqual(result.terminated, count == 3)
+            self.assertEqual(result.terminated, count == 6)
         self.assertEqual(game.observe()["status"], "LOSS")
         self.assertFalse(game.success())
         self.assertIsNone(game.state["sink"])
@@ -164,7 +164,7 @@ class NativeTests(unittest.TestCase):
 
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 5)
+        self.assertEqual(len(cases), 9)
         cases.append((CONTROL, EXAM / "tests/benchmarks/minigolfmania/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:

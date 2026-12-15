@@ -8,14 +8,14 @@
 | Simulator / robot | `minigolfmania` / `game-agent` |
 | Family / instance | `bend` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 200 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 180 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Sink the ball on Sunny Creek & Midway Bend (hole 1) in at most 3 strokes. The fairway turns right before the bridge and climbs to the green.
+Sink the ball on Sunny Creek & Midway Bend (hole 1, par 3) in as few strokes as possible. You have at most 6 strokes. A birdie or better earns 1, par earns 0.8, and one, two or three strokes over par earn 0.6, 0.4 or 0.2 respectively. An unfinished hole earns zero. The reward arrives when the ball drops. Only full credit counts as success.
 
 ## Difficulty
-The decision budget is 130.
+The decision budget is 240.
 
 ## Reference solution
 The oracle replays a route through the public client.

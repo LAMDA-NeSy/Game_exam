@@ -1,18 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "1.0.0"
+version = "2.0.0"
 tier = "development"
-name = "games-minigolfmania-v1.0.0"
+name = "games-minigolfmania-v2.0.0"
 files_images = ["connection-files", "game-files", "minigolfmania-files"]
-
-[[tasks]]
-name = "minigolfmania-practice-i01-standard"
-benchmark = "minigolfmania"
-family = "practice"
-
-[[tasks]]
-name = "minigolfmania-leap-i01-standard"
-benchmark = "minigolfmania"
-family = "leap"
 
 [[tasks]]
 name = "minigolfmania-bend-i01-standard"
@@ -23,6 +13,36 @@ family = "bend"
 name = "minigolfmania-windmill-i01-standard"
 benchmark = "minigolfmania"
 family = "windmill"
+
+[[tasks]]
+name = "minigolfmania-carousel-i01-standard"
+benchmark = "minigolfmania"
+family = "carousel"
+
+[[tasks]]
+name = "minigolfmania-leap-i01-standard"
+benchmark = "minigolfmania"
+family = "leap"
+
+[[tasks]]
+name = "minigolfmania-pinball-i01-standard"
+benchmark = "minigolfmania"
+family = "pinball"
+
+[[tasks]]
+name = "minigolfmania-cliff-i01-standard"
+benchmark = "minigolfmania"
+family = "cliff"
+
+[[tasks]]
+name = "minigolfmania-cove-i01-standard"
+benchmark = "minigolfmania"
+family = "cove"
+
+[[tasks]]
+name = "minigolfmania-slalom-i01-standard"
+benchmark = "minigolfmania"
+family = "slalom"
 
 [[tasks]]
 name = "minigolfmania-finale-i01-standard"

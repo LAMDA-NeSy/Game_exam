@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/minigolfmania-windmill-i01-standard"
-description = "Finish Big Top Windmill (hole 2) in at most 4 strokes. The elevated lane runs through a rotating gate and past three bumpers."
+description = "Sink the ball on Big Top Windmill (hole 2, par 4) in as few strokes as possible. You have at most 7 strokes."
 keywords = ["game", "minigolfmania", "sports", "standard-mode"]
 
 [metadata]

@@ -1,6 +1,6 @@
 # Mini Golf Mania · windmill
 
-Finish Big Top Windmill (hole 2) in at most 4 strokes. The elevated lane runs through a rotating gate and past three bumpers. Full completion scores 1. Any other outcome scores 0.
+Sink the ball on Big Top Windmill (hole 2, par 4) in as few strokes as possible. You have at most 7 strokes. A birdie or better earns 1, par earns 0.8, and one, two or three strokes over par earn 0.6, 0.4 or 0.2 respectively. An unfinished hole earns zero. The reward arrives when the ball drops. Only full credit counts as success.
 
 ## Rules and controls
 
@@ -12,7 +12,7 @@ Pullback is nonlinear. The launch impulse is 0.18 times (exp(2.6 * P / 100) - 1)
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 175 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 280 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient

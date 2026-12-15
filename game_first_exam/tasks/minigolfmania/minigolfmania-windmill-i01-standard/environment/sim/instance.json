@@ -12,10 +12,10 @@
   "env_id": "minigolfmania-windmill",
   "family": "windmill",
   "seed": 42,
-  "max_steps": 175,
+  "max_steps": 280,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"

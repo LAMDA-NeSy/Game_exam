@@ -2,8 +2,18 @@
 standard = ["game-standard/2.2"]
 
 [[tasks]]
-name = "minigolfmania-practice-i01-standard"
-source_task = "Mini Golf Mania-practice"
+name = "minigolfmania-bend-i01-standard"
+source_task = "Mini Golf Mania-bend"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minigolfmania-windmill-i01-standard"
+source_task = "Mini Golf Mania-windmill"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minigolfmania-carousel-i01-standard"
+source_task = "Mini Golf Mania-carousel"
 protocol = "game-standard/2.2"
 
 [[tasks]]
@@ -12,13 +22,23 @@ source_task = "Mini Golf Mania-leap"
 protocol = "game-standard/2.2"
 
 [[tasks]]
-name = "minigolfmania-bend-i01-standard"
-source_task = "Mini Golf Mania-bend"
+name = "minigolfmania-pinball-i01-standard"
+source_task = "Mini Golf Mania-pinball"
 protocol = "game-standard/2.2"
 
 [[tasks]]
-name = "minigolfmania-windmill-i01-standard"
-source_task = "Mini Golf Mania-windmill"
+name = "minigolfmania-cliff-i01-standard"
+source_task = "Mini Golf Mania-cliff"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minigolfmania-cove-i01-standard"
+source_task = "Mini Golf Mania-cove"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minigolfmania-slalom-i01-standard"
+source_task = "Mini Golf Mania-slalom"
 protocol = "game-standard/2.2"
 
 [[tasks]]

@@ -2,14 +2,24 @@
 
 from math import isfinite
 
-# Course index (0 denotes the engine's practice hole), par, stroke cap, cup rim.
+# Carnival course index, par, stroke cap, cup rim.
 EXAMS = {
-    "practice": (0, 2, 2, [0, 0, -6]),
-    "leap": (4, 3, 3, [0, 0, -24]),
-    "bend": (1, 3, 3, [27, 1.5, -9]),
-    "windmill": (2, 4, 4, [30, 0, 6]),
-    "finale": (9, 5, 3, [30, 0, 18]),
+    "bend": (1, 3, 6, [27, 1.5, -9]),
+    "windmill": (2, 4, 7, [30, 0, 6]),
+    "carousel": (3, 3, 6, [3.515, 0, -26.485]),
+    "leap": (4, 3, 6, [0, 0, -24]),
+    "pinball": (5, 4, 7, [0, 0, -25.456]),
+    "cliff": (6, 4, 7, [-18, 3, -30]),
+    "cove": (7, 3, 6, [11.196, 0, -25.392]),
+    "slalom": (8, 4, 7, [-3, 0, -29.196]),
+    "finale": (9, 5, 8, [30, 0, 18]),
 }
+
+
+def score(sunk, strokes, par):
+    if not sunk:
+        return 0.
+    return min(5, max(0, 4 + par - strokes)) / 5
 
 
 def validate_metrics(final, instance):
@@ -67,6 +77,8 @@ def validate_metrics(final, instance):
     elif m["sink"] is not None:
         raise ValueError("Unexpected cup event")
     closed = sunk or (strokes == cap and mode == "aiming")
-    if (m["win"] != int(sunk) or final["success"] != sunk or final["return"] != int(sunk)
-            or final["terminated"] != closed or final["truncated"]):
+    expected = score(sunk, strokes, par)
+    if (type(m["score"]) not in (int, float) or m["score"] != expected
+            or m["win"] != int(expected == 1) or final["success"] != (expected == 1)
+            or final["return"] != expected or final["terminated"] != closed or final["truncated"]):
         raise ValueError("Inconsistent Mini Golf Mania result")

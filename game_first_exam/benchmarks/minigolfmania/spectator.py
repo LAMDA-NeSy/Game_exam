@@ -184,7 +184,7 @@ def draw(state, step, limit, trail):
         disc(d, x, y, 5, INK)
         disc(d, x, y, 3, GOLD)
     x, y = project(state["ball"])
-    if state["status"] == "WIN":
+    if state["status"] == "SUNK":
         for r in (16, 22, 30):
             d.ellipse((x-r, y-r, x+r, y+r), outline=GOLD, width=2)
     disc(d, x+2, y+3, 9, "#2b6141")
@@ -199,7 +199,7 @@ def draw(state, step, limit, trail):
     text(d, x0, 99, "STROKES", 15, MINT)
     text(d, x0, 147, str(state["strokes"]), 58)
     text(d, x1, 149, f'LIMIT   {state["stroke_limit"]}', 22, PAPER, "rm")
-    status = {"WIN": "IN THE CUP", "LOSS": "OUT OF STROKES"}.get(state["status"])
+    status = {"SUNK": f'IN THE CUP   {state["score"]:.0%}' , "LOSS": "OUT OF STROKES"}.get(state["status"])
     if not status:
         status = "ON THE MOVE" if state["mode"] == "moving" else "READY TO PUTT"
     d.rounded_rectangle((x0, 194, x1, 236), fill=CORAL if state["status"] == "LOSS" else GOLD, radius=10)

@@ -12,10 +12,10 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Finish Big Top Windmill (hole 2) in at most 4 strokes. The elevated lane runs through a rotating gate and past three bumpers.
+Sink the ball on Big Top Windmill (hole 2, par 4) in as few strokes as possible. You have at most 7 strokes. A birdie or better earns 1, par earns 0.8, and one, two or three strokes over par earn 0.6, 0.4 or 0.2 respectively. An unfinished hole earns zero. The reward arrives when the ball drops. Only full credit counts as success.
 
 ## Difficulty
-The decision budget is 175.
+The decision budget is 280.
 
 ## Reference solution
 The oracle replays a route through the public client.

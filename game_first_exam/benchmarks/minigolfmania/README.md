@@ -1,14 +1,6 @@
 # Mini Golf Mania
 
-The five exams use the practice hole and four holes of the Carnival Park Showcase in [Mini Golf Mania by Luiz Vicente](https://github.com/LCmaster/minigolf). The [browser release](https://minigolfmania.vercel.app/) uses mouse or touch input. The adapter makes a drag on a virtual overhead viewport with the same slingshot controls.
-
-| Exam | Native hole | Objective | Reference strokes | Decisions used / allowed |
-|---|---|---|---:|---:|
-| practice | Practice green | Learn pullback on the straight, par 2 | 1 | 17 / 85 |
-| leap | 4 · Sky-Hoop Leap | Cross the water gap and finish within par 3 | 1 | 21 / 125 |
-| bend | 1 · Sunny Creek & Midway Bend | Round the bend and climb back up within par 3 | 2 | 58 / 130 |
-| windmill | 2 · Big Top Windmill | Navigate a moving gate, bumpers and a descent within par 4 | 3 | 83 / 175 |
-| finale | 9 · Grand Big-Top Finale | Eagle or better on the par 5 finale | 3 | 97 / 135 |
+The nine exams cover every hole of the Carnival Park Showcase in [Mini Golf Mania by Luiz Vicente](https://github.com/LCmaster/minigolf). The [browser release](https://minigolfmania.vercel.app/) uses mouse or touch input. The adapter makes a drag on a virtual overhead viewport with the same slingshot controls.
 
 ## Native execution
 
@@ -20,7 +12,7 @@ The observation reports ball position and velocity, shot and hazard history, a s
 
 ## Scoring
 
-A successful attempt requires the engine's `cupSink` event within the indicated stroke and decision limits. A shot that skims over the rim does not count. Water or cliff recovery keeps the spent stroke. The attempt closes at a sink or when the final allowed stroke settles. The verifier checks the hole, par, shot chronology, hazard records, frame count, native cup event and resting ball position against the fixed objective. It does not require any particular route.
+A birdie or better earns 1, par earns 0.8, and one, two or three strokes over par earn 0.6, 0.4 or 0.2 respectively. An unfinished hole earns zero. The reward arrives when the ball drops. Only full credit counts as success. Each hole allows three strokes beyond par. Only the native `cupSink` event awards points. The `score` metric is the fraction earned on that hole. A shot that skims over the rim does not count. Water or cliff recovery keeps the spent stroke. The attempt closes at a sink or when the final allowed stroke settles. The verifier checks the hole, par, shot chronology, hazard records, frame count, native cup event and resting ball position against the fixed objective. It does not require any particular route.
 
 ## Dependencies and host setup
 
@@ -37,6 +29,6 @@ python runtime_files.py "$MINIGOLFMANIA_PATH"
 
 ## Standard evaluation
 
-Each of the [five exams](../../tasks/minigolfmania/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Each of the [nine exams](../../tasks/minigolfmania/README.md) starts independently with seed 42. Each exam contributes one ninth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
-Run `bash game_first_exam/tests/benchmarks/minigolfmania/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
+Run `bash game_first_exam/tests/benchmarks/minigolfmania/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all nine wins, a losing control and recordings without a model call.

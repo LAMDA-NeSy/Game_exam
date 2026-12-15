@@ -9,7 +9,7 @@ import subprocess
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import EXAMS
+from metric_rules import EXAMS, score
 from runtime_files import validate
 from spectator import draw
 
@@ -50,15 +50,20 @@ class Adapter:
         return {"adapter_version": "1.0.0", "capabilities": Capabilities(False, "text").to_dict(),
                 "action_schema": {"type": "string", "pattern": PATTERN, "max_length": 12}}
 
+    def _score(self):
+        return score(self.state["sink"] is not None, self.state["strokes"], self.course_map["par"])
+
     def success(self):
-        return self.state["sink"] is not None and self.state["strokes"] <= self.cap
+        return self._score() == 1
 
     def _done(self):
-        return self.success() or (self.state["strokes"] >= self.cap and self.state["mode"] == "aiming")
+        return self.state["sink"] is not None or (
+            self.state["strokes"] >= self.cap and self.state["mode"] == "aiming")
 
     def observe(self):
-        status = "WIN" if self.success() else "LOSS" if self._done() else "PLAY"
-        return deepcopy({**self.state, "map": self.course_map, "stroke_limit": self.cap, "status": status})
+        status = "SUNK" if self.state["sink"] else "LOSS" if self._done() else "PLAY"
+        return deepcopy({**self.state, "map": self.course_map, "stroke_limit": self.cap,
+                         "score": self._score(), "status": status})
 
     def step(self, action):
         if (not isinstance(action, str) or re.fullmatch(PATTERN, action) is None
@@ -79,11 +84,11 @@ class Adapter:
             self.trail = []
         self.steps += 1
         self.history = state_hash([self.history, action])
-        return Transition(int(self.success()), self._done())
+        return Transition(self._score(), self._done())
 
     def metrics(self):
         fields = ("ball", "frames", "strokes", "mode", "sink", "hazards")
-        return deepcopy({"family": self.family, "win": int(self.success()), "course": self.course,
+        return deepcopy({"family": self.family, "win": int(self.success()), "score": self._score(), "course": self.course,
                          "stroke_limit": self.cap, "shots": self.shots, "cup": self.course_map["cup"],
                          "par": self.course_map["par"], **{k: self.state[k] for k in fields}})
 
