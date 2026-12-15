@@ -25,7 +25,7 @@ from metric_rules import validate_metrics
 from server import Game, Handler, InvalidAction
 
 register_instance_schema(instance_schema)
-CONTROL = TASKS / "escapethepit-pursuit-i01-standard"
+CONTROL = TASKS / "escapethepit-escape-i01-standard"
 
 
 def load(task):
@@ -108,16 +108,15 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(game.metrics()["changes"], [[8, "exit", 8], [11, "caught", 9]])
         for _ in range(16):
             transition = game.step("right")
-        self.assertTrue(transition.terminated)
-        self.assertEqual(transition.reward, 1)
+        self.assertFalse(transition.terminated)
+        self.assertAlmostEqual(transition.reward, 1 / 9)
         self.assertFalse(game.observe()["escaped"])
         self.assertEqual(game.metrics()["changes"][-1], [27, "exit", 7])
-        with self.assertRaises(ValueError):
-            game.step("right")
+        self.assertAlmostEqual(game.metrics()["score"], 2 / 9)
 
     def test_native_boundary_turn_and_two_snakes(self):
         # Native depth 6 traces from the upstream scripts, revision 61bcf92.
-        task = TASKS / "escapethepit-switchback-i01-standard"
+        task = TASKS / "escapethepit-escape-i01-standard"
         for delay in (False, True):
             game = Adapter(load(task))
             self.addCleanup(game.close)
@@ -132,7 +131,8 @@ class NativeTests(unittest.TestCase):
                 self.assertEqual(state["blue"], [[6, 3], [7, 3], [7, 4], [7, 5], [8, 5]])
             for _ in range(8 if delay else 4):
                 game.step("right")
-            self.assertEqual(game.success(), delay)
+            self.assertFalse(game.success())
+            self.assertAlmostEqual(game.metrics()["score"], (3 + int(delay)) / 9)
             self.assertEqual(game.metrics()["changes"][-1],
                              [33, "exit", 5] if delay else [28, "caught", 7])
 
@@ -154,7 +154,7 @@ class NativeTests(unittest.TestCase):
 
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 5)
+        self.assertEqual(len(cases), 1)
         cases.append((CONTROL, EXAM / "tests/benchmarks/escapethepit/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:
@@ -167,18 +167,19 @@ class NativeTests(unittest.TestCase):
                 self.assertGreater((output / "replay.mp4").stat().st_size, 0)
                 self.assertFalse(json.loads((output / "recording.json").read_text())["render_error"])
                 m = final["metrics"]
-                if m["family"] == "escape":
+                if expected:
                     self.assertEqual(final["steps"], 87)
                     self.assertTrue(final["budget_exhausted"])
                     self.assertTrue(m["escaped"])
                     self.assertEqual(final["reason"], "native_terminated")
                 if not expected:
                     self.assertEqual(final["reason"], "step_limit")
-                    self.assertIn([11, "caught", 9], m["changes"])
-                m["changes"][0][2] = 7
+                    self.assertEqual(m["changes"], [])
+                original = m["changes"]
+                m["changes"] = [[8, "exit", 7]]
                 with self.assertRaises(ValueError):
                     grade(final, load(task), validate_metrics)
-                m["changes"][0][2] = 8
+                m["changes"] = original
                 m["win"] = 1 - expected
                 with self.assertRaises(ValueError):
                     grade(final, load(task), validate_metrics)

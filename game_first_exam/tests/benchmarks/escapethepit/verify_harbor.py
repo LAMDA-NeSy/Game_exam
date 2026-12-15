@@ -14,7 +14,7 @@ import stamp_mtimes
 import task_conventions
 from prepare_games import load_suite, prepare
 
-CONTROL = "escapethepit-pursuit-i01-standard"
+CONTROL = "escapethepit-escape-i01-standard"
 
 
 def verify(job, expected, score):
@@ -62,7 +62,7 @@ def main():
     task_conventions.normalize(task)
     stamp_mtimes.stamp_tree(str(task), full=True)
     run("loss", ["-c", str(config)], {CONTROL}, 0)
-    print(f"PASS: 5 wins and one loss. Results in {batch}")
+    print(f"PASS: 1 win and one loss. Results in {batch}")
 
 
 if __name__ == "__main__":

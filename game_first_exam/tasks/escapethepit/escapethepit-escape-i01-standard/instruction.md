@@ -1,6 +1,6 @@
 # Escape the Pit · escape
 
-Escape the pit by reaching depth 0 through all nine floors in at most 87 actions. Full completion scores 1. Any other outcome scores 0.
+Escape all nine floors in 87 actions. Each new floor cleared earns 1/9. Score equals (9 − lowest depth reached) / 9. Captures preserve credit and clearing a floor again adds nothing.
 
 ## Rules and controls
 
@@ -12,7 +12,7 @@ Use `up`, `down`, `left` or `right` to move one cell. Pressing against a boundar
 
 Each snake takes the first step on a shortest four-direction path to you, or stays still if blocked. Both tails, the other head and the exit are blocked. The search uses A* with Manhattan distance, considering neighbors left, right, up, down. Its binary min-heap compares total estimated distance only. Equal costs never swap, the left child wins ties, and the last entry replaces the popped root. A cell's predecessor changes only for a shorter path.
 
-`event` is `start`, `move`, `caught` or `exit`. The observation after a transfer already shows the new depth and room. Reaching the target depth sets `status` to `WIN` and ends the exam with reward 1, including on the last permitted action. Otherwise `status` is `PLAY` and reward is 0. Only reaching depth 0 sets `escaped` to true.
+`event` is `start`, `move`, `caught` or `exit`. The observation after a transfer already shows the new depth and room. Only escaping at depth 0 ends play with WIN. Step reward is the change in score.
 
 ## Client
 
@@ -38,6 +38,6 @@ The network is open. You may install packages (pip, apt), and you may search for
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
-You have 26 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+You have 45 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
 This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

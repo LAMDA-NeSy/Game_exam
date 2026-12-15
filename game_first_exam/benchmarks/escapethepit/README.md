@@ -1,6 +1,6 @@
 # Escape the Pit
 
-These five independent exams follow progressively longer stretches of Mark Vasilkov's 2014 [Escape the Pit](https://github.com/mvasilkov/escape-js13k/tree/61bcf92b56250cf0a3d37017316522f427dff1fc). Every attempt begins at the original opening at depth 9. The first four exams stop on a specified native floor transition. The last one requires the game's own win at depth 0.
+Play the complete campaign in Mark Vasilkov's 2014 [Escape the Pit](https://github.com/mvasilkov/escape-js13k/tree/61bcf92b56250cf0a3d37017316522f427dff1fc). Every attempt begins at the original opening at depth 9. The only win is the native escape at depth 0.
 
 ## Native execution
 
@@ -16,22 +16,14 @@ The local cross-check used the original keydown and transitionend handlers with 
 
 ## Difficulty and scoring
 
-| Exam | Floors to clear | Target depth | Reference actions | Limit | Seconds |
-|---|---:|---:|---:|---:|---:|
-| pursuit | 2 | 7 | 16 | 32 | 300 |
-| switchback | 4 | 5 | 33 | 56 | 300 |
-| swarm | 5 | 4 | 42 | 58 | 32 |
-| detour | 6 | 3 | 60 | 68 | 29 |
-| escape | 9 | 0 | 87 | 87 | 26 |
+Breadth-first search over the native player and ordered snake positions found the shortest capture-free crossings from each floor's initial state. The first three rooms take eight turns each. Depths 6 and 5 both require at least nine. Depth 4 requires eighteen, followed by eight, nine and ten. The campaign allows exactly the sum of these lengths. Captures consume turns and restore a previously crossed floor. The simulator grants no free retries.
 
-Breadth-first search over the native player and ordered snake positions found the shortest capture-free crossings from each floor's initial state. The first three rooms take eight turns each. Depths 6 and 5 both require at least nine. Depth 4 requires eighteen, followed by eight, nine and ten. The final exam allows exactly the sum of these lengths. Captures consume turns and restore a previously crossed floor. The simulator grants no free retries.
-
-The game has no numerical reward. The adapter grants one point on the transition to the exam's target depth and zero earlier. The isolated verifier checks the sealed sequence of exits and captures for ordering, possible direction and crossing distance, and checks the native win flag against depth zero. It rejects intermediate credit, skipped floors and actions after completion. It relies on the trusted simulator for movement and pursuit.
+The game has no numerical reward. The adapter grants one ninth on each first crossing. The isolated verifier checks the sealed sequence of exits and captures for ordering, possible direction and crossing distance, and checks the native win flag against depth zero. It rejects skipped floors and actions after completion. It relies on the trusted simulator for movement and pursuit.
 
 ## Standard evaluation
 
-Version 3.0.0 sets the agent deadlines to 300 / 300 / 32 / 29 / 26 seconds in exam order. The simulator retains the same puzzles, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
+Escape all nine floors in 87 actions. Each new floor cleared earns 1/9. Score equals (9 − lowest depth reached) / 9. Captures preserve credit and clearing a floor again adds nothing. Step rewards track increases in score. The [campaign](../../tasks/escapethepit/README.md) starts at seed 42.
 
-Each of the [five exams](../../tasks/escapethepit/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Run `bash game_first_exam/tests/benchmarks/escapethepit/verify_harbor.command` to verify the reference route, zero control and recordings.
 
-Run `bash game_first_exam/tests/benchmarks/escapethepit/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
+Version 4.1.0 changes only the agent deadline for escape to 45 seconds. Native rules, scoring and decision limits are unchanged. The deadline includes planning, API latency and client calls. Compare scores only at the same budget.

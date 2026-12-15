@@ -6,7 +6,7 @@ from pathlib import Path
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import TARGETS
+from metric_rules import TARGETS, progress
 from spectator import draw
 
 ACTIONS = ("left", "right", "up", "down")
@@ -52,15 +52,16 @@ class Adapter:
         self.proc.stdin.flush()
         state = self._read()
         self.step_count += 1
+        before = progress(self.changes)
         self.last_key = action
         self.last_exit = self.state if state["event"] == "exit" else None
         if state["depth"] != self.state["depth"]:
             self.changes.append([self.step_count, state["event"], state["depth"]])
         self.state = state
-        return Transition(int(self.success()), self.success())
+        return Transition(progress(self.changes) - before, self.success())
 
     def metrics(self):
-        return {"family": self.family, "win": int(self.success()), "tick": self.step_count,
+        return {"score": progress(self.changes), "family": self.family, "win": int(self.success()), "tick": self.step_count,
                 "depth": self.state["depth"], "escaped": self.state["escaped"],
                 "changes": deepcopy(self.changes)}
 

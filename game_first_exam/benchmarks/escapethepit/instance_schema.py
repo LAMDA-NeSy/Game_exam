@@ -2,9 +2,9 @@ BENCHMARK = "escapethepit"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
 PROFILES = {"native-state-v1"}
-METRICS = {"win"}
+METRICS = {"score"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'pursuit': (42, 32), 'switchback': (42, 56), 'swarm': (42, 58), 'detour': (42, 68), 'escape': (42, 87)}
+SCENARIOS = {'escape': (42, 87)}
 
 
 def validate(value):
@@ -16,6 +16,6 @@ def validate(value):
     if value["capabilities"] != {"images": False, "action_mode": "enum", "timing": "action-stepped",
                                   "native_truncation": False}:
         raise ValueError("Unexpected capabilities")
-    if value["metric_spec"] != {"primary": "win", "reducer": "family_macro",
+    if value["metric_spec"] != {"primary": "score", "reducer": "family_macro",
                                 "reducer_version": "1.0.0", "success_label": "task_solved"}:
         raise ValueError("Unexpected scoring rules")

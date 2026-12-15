@@ -1,28 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "3.0.0"
+version = "4.1.0"
 tier = "development"
-name = "games-escapethepit-v3.0.0"
+name = "games-escapethepit-v4.1.0"
 files_images = ["connection-files", "game-files", "escapethepit-files"]
-
-[[tasks]]
-name = "escapethepit-pursuit-i01-standard"
-benchmark = "escapethepit"
-family = "pursuit"
-
-[[tasks]]
-name = "escapethepit-switchback-i01-standard"
-benchmark = "escapethepit"
-family = "switchback"
-
-[[tasks]]
-name = "escapethepit-swarm-i01-standard"
-benchmark = "escapethepit"
-family = "swarm"
-
-[[tasks]]
-name = "escapethepit-detour-i01-standard"
-benchmark = "escapethepit"
-family = "detour"
 
 [[tasks]]
 name = "escapethepit-escape-i01-standard"

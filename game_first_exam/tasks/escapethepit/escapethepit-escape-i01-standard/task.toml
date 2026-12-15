@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/escapethepit-escape-i01-standard"
-description = "Escape the pit by reaching depth 0 through all nine floors in at most 87 actions."
+description = "Escape all nine floors in 87 actions. Each new floor cleared earns 1/9. Score equals (9 − lowest depth reached) / 9. Captures preserve credit and clearing a floor again adds nothing."
 keywords = ["game", "escapethepit", "strategy", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 26.0
+timeout_sec = 45.0
 network_mode = "public"
 
 [environment]

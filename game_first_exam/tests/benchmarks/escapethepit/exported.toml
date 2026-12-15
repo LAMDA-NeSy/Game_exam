@@ -2,26 +2,6 @@
 standard = ["game-standard/2.2"]
 
 [[tasks]]
-name = "escapethepit-pursuit-i01-standard"
-source_task = "Escape the Pit-pursuit"
-protocol = "game-standard/2.2"
-
-[[tasks]]
-name = "escapethepit-switchback-i01-standard"
-source_task = "Escape the Pit-switchback"
-protocol = "game-standard/2.2"
-
-[[tasks]]
-name = "escapethepit-swarm-i01-standard"
-source_task = "Escape the Pit-swarm"
-protocol = "game-standard/2.2"
-
-[[tasks]]
-name = "escapethepit-detour-i01-standard"
-source_task = "Escape the Pit-detour"
-protocol = "game-standard/2.2"
-
-[[tasks]]
 name = "escapethepit-escape-i01-standard"
 source_task = "Escape the Pit-escape"
 protocol = "game-standard/2.2"
