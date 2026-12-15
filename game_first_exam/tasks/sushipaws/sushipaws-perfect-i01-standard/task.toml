@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/sushipaws-perfect-i01-standard"
-description = "Finish first without taking a single Wasabi penalty. Score at least 6,400 points, eat at least 44 scoring sushi plates including at least two Golden and achieve a chain of at least 3."
+description = "Play a full round against all three rivals on seed 42."
 keywords = ["game", "sushipaws", "arcade", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 45.0
+timeout_sec = 150.0
 network_mode = "public"
 
 [environment]

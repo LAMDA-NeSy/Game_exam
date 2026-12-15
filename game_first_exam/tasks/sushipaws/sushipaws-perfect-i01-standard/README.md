@@ -8,14 +8,14 @@
 | Simulator / robot | `sushipaws` / `game-agent` |
 | Family / instance | `perfect` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 45 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 150 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Finish first without taking a single Wasabi penalty. Score at least 6,400 points, eat at least 44 scoring sushi plates including at least two Golden and achieve a chain of at least 3.
+Play a full round against all three rivals on seed 42. Your final place earns 50, 20, 10 or 0 points for first through fourth. Add your percentage of all four scores, capped at 50 points. For example, second with a 25% share earns 45/100. Before the round ends, only the share counts, multiplied by elapsed ticks divided by 4501. You must eat at least one scoring dish to earn any points, even if a random bonus awards points.
 
 ## Difficulty
-The decision budget is 301.
+301 decisions with seed 42.
 
 ## Reference solution
 The oracle replays a route through the public client.

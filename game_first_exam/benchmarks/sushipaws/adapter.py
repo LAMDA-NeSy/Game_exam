@@ -8,7 +8,7 @@ import subprocess
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import TARGETS, qualifies
+from metric_rules import RANK_POINTS, score
 from runtime_files import validate
 from spectator import draw
 
@@ -28,7 +28,7 @@ class Adapter:
         self.history = state_hash([self.family, instance["seed"]])
         root = Path(os.environ.get("SUSHIPAWS_PATH", "/opt/sushipaws")).resolve()
         validate(root)
-        self.proc = subprocess.Popen(["node", str(HOST), str(root)], text=True,
+        self.proc = subprocess.Popen(["node", str(HOST), str(root), str(instance["seed"])], text=True,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         try:
             self._receive()
@@ -48,28 +48,33 @@ class Adapter:
         return {"adapter_version": "1.0.0", "capabilities": Capabilities(False, "enum").to_dict(),
                 "action_schema": {"type": "string", "enum": list(ACTIONS)}}
 
+    def round_score(self):
+        return score(self.state, [cat["score"] for cat in self.state["cats"]])
+
     def success(self):
-        return qualifies(self.state, self.family)
+        return self.round_score() == 1
 
     def observe(self):
-        status = "WIN" if self.success() else ("LOSS" if self.state["done"] else "PLAY")
-        return deepcopy({**self.state, "target": TARGETS[self.family], "status": status})
+        status = "WIN" if self.success() else ("FINAL" if self.state["done"] else "PLAY")
+        return deepcopy({**self.state, "status": status, "round_score": self.round_score(),
+                         "target": {"rank_points": list(RANK_POINTS), "share_cap": 0.5}})
 
     def step(self, action):
         if (type(action) is not str or action not in ACTIONS or self.success()
                 or self.steps >= self.limit or self.state["done"]):
             raise ValueError("Unknown Sushi Paws action or closed episode")
+        before = self.round_score()
         self.proc.stdin.write(json.dumps(ACTIONS[action]) + "\n")
         self.proc.stdin.flush()
         self.steps += 1
         self._receive()
         self.history = state_hash([self.history, action])
-        won = self.success()
-        return Transition(int(won), won or self.state["done"])
+        return Transition(self.round_score() - before, self.state["done"])
 
     def metrics(self):
         fields = ("ticks", "done", "rank", "score", "eaten", "best", "golden", "wasabiHits")
         return deepcopy({"family": self.family, "win": int(self.success()), "bites": self.bites,
+                         "round_score": self.round_score(),
                          "scores": [c["score"] for c in self.state["cats"]],
                          **{key: self.state[key] for key in fields}})
 

@@ -10,7 +10,7 @@ const { InputManager } = await load('src/core/InputManager');
 const { AISystem } = await load('src/systems/AISystem');
 const { Group } = await load('node_modules/three/build/three.module');
 
-let seed = 42;
+let seed = Number(process.argv[3]);
 Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
 const nop = () => {};
 globalThis.window = { addEventListener: nop };

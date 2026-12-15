@@ -11,14 +11,14 @@
   "benchmark": "sushipaws",
   "env_id": "sushipaws-podium",
   "family": "podium",
-  "seed": 42,
+  "seed": 45,
   "max_steps": 301,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "round_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "f83be7dd2ffae5c147216988adcde16a4dcd9a38c778e664b36a91c86487b8a4"
+  "initial_state_sha256": "a254b5cdeb7640dea49417a754441e3b1d3b5601fee7ad920d188a0d6cf7d2f2"
 }

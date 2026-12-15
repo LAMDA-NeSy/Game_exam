@@ -1,21 +1,18 @@
 """Check the native clock, completed bites, scores, ranking and objective."""
 
-TARGETS = {
-    "snack": dict(eaten=5, best=0, score=0, golden=0, clean=False, final=False, rank=4),
-    "chain": dict(eaten=7, best=3, score=0, golden=0, clean=False, final=False, rank=4),
-    "podium": dict(eaten=30, best=2, score=3500, golden=0, clean=False, final=True, rank=2),
-    "champion": dict(eaten=38, best=3, score=5000, golden=1, clean=False, final=True, rank=1),
-    "perfect": dict(eaten=44, best=3, score=6400, golden=2, clean=True, final=True, rank=1),
-}
+import math
+
+RANK_POINTS = (50, 20, 10, 0)
 VALUES = dict(Salmon=100, Tuna=150, Shrimp=120, Ikura=180, Maki=70, Tamago=60, Avocado=50,
               Golden=300, Wasabi=0, Catnip=0)
 
 
-def qualifies(m, family):
-    t = TARGETS[family]
-    return (all(m[k] >= t[k] for k in ("eaten", "best", "score", "golden"))
-            and m["rank"] <= t["rank"] and (not t["final"] or m["done"])
-            and (not t["clean"] or not m["wasabiHits"]))
+def score(state, scores):
+    if not state["eaten"]:
+        return 0.0
+    share = state["score"] / sum(scores)
+    placing = RANK_POINTS[state["rank"] - 1] if state["done"] else 0
+    return placing / 100 + min(0.5, share) * (state["ticks"] / 4501)
 
 
 def check_bites(m):
@@ -81,7 +78,9 @@ def validate_metrics(final, instance):
             or scores[0] != m["score"] or m["rank"] != 1 + sum(s > scores[0] for s in scores)):
         raise ValueError("Inconsistent standings")
     check_bites(m)
-    won = qualifies(m, family)
-    if (m["win"] != int(won) or final["success"] != won or final["return"] != int(won)
-            or final["terminated"] != (won or m["done"]) or final["truncated"]):
+    value = score(m, scores)
+    if (type(m["round_score"]) not in (int, float) or m["round_score"] != value
+            or m["win"] != int(value == 1) or final["success"] != (value == 1)
+            or not math.isclose(final["return"], value, abs_tol=1e-10, rel_tol=0)
+            or final["terminated"] != m["done"] or final["truncated"]):
         raise ValueError("Inconsistent Sushi Paws result")

@@ -11,14 +11,14 @@
   "benchmark": "sushipaws",
   "env_id": "sushipaws-snack",
   "family": "snack",
-  "seed": 42,
-  "max_steps": 65,
+  "seed": 43,
+  "max_steps": 301,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "round_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "6cf63a88d0a706f5001be72611219ce0f712c0c7f58f7370ed20576a8e164872"
+  "initial_state_sha256": "f85d2320b01ae402fd9efa0f5137d4206c757c225774bdfe0a67e24997b04278"
 }

@@ -93,6 +93,23 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(game.state["bite"], [53, "Ikura", 180, 1])
         self.assertEqual(game.metrics()["bites"], [[53, "Ikura", 180, 1]])
 
+    def test_partial_score_and_ranking(self):
+        from metric_rules import score
+        config = load(TASKS / "sushipaws-perfect-i01-standard")
+        game = Adapter(config)
+        self.addCleanup(game.close)
+        total = sum(game.step(action).reward for action in ("d4+dash+eat", "wait", "d0", "d15"))
+        m = game.metrics()
+        self.assertAlmostEqual(total, m["round_score"])
+        self.assertTrue(0 < total < 0.5)
+        final = {"metrics": m, "steps": 4, "success": False, "terminated": False,
+                 "return": total, "truncated": False}
+        validate_metrics(final, config)
+        with patch.dict(m, {"round_score": 1}), self.assertRaises(ValueError):
+            validate_metrics(final, config)
+        m.update(ticks=4501, done=True, score=25, rank=2)
+        self.assertAlmostEqual(score(m, [25, 30, 25, 20]), 0.45)
+
     def test_idle_round_closes_on_the_last_tick(self):
         config = load(TASKS / "sushipaws-perfect-i01-standard")
         game = Adapter(config)

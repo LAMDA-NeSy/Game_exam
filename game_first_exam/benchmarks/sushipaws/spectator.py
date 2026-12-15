@@ -209,12 +209,6 @@ def draw(state, family, steps, limit):
     label(d, 651, 361, bite[1] if bite else "Waiting", 17)
     label(d, 502, 412, f'MISO   /   RANK {state["rank"]}', 16, GOLD)
     label(d, 778, 412, f'{state["score"]:,} pts', 19, WHITE, "rm")
-    goals = []
-    if target["score"]:
-        goals.append(f'{target["score"]:,} pts')
-    if target["final"]:
-        goals.append("Finish first" if target["rank"] == 1 else f'Top {target["rank"]} finish')
-    if target["clean"]:
-        goals.append("No wasabi")
-    label(d, 502, 447, "   /   ".join(goals) or "Meet the marked totals", 14, MINT)
+    share = state["score"] / max(1, sum(c["score"] for c in cats))
+    label(d, 502, 447, f'Share {share:.1%}    /    Round {100*state["round_score"]:.2f}', 15, MINT)
     return np.array(image)

@@ -28,7 +28,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
-| [Sushi Paws](game_first_exam/tasks/sushipaws/README.md) | 5 | — | 回转寿司争夺、连击和排名 | snack、chain、podium、champion、perfect |
+| [Sushi Paws](game_first_exam/tasks/sushipaws/README.md) | 5 | — | 五个随机种子下的完整回转寿司对局 | snack、chain、podium、champion、perfect |
 | MiniGrid | 18 | — | 导航、钥匙与门、障碍、记忆、跨越、多个房间 | 6 个任务族，每族 3 个固定 seed |
 | Crafter | 3 | 1 realtime | 生存、采集、制造、成就 | 原生 RGB 与成就记录；realtime 是额外的定时交互条件 |
 | TextWorld | 9 | — | 文字探索、寻宝、烹饪 | 冻结 `.z8` 游戏，通过原生引擎执行 |
@@ -245,7 +245,7 @@ harbor view jobs
 
 | 游戏 | 主指标 | 同时保留的信息 |
 |---|---|---|
-| Sushi Paws | 完成单轮进食与竞赛目标 | 寿司数、连击、分数与排名 |
+| Sushi Paws | 五局排名分与个人得分占比之和的平均值 | 原生积分、排名和对局进度 |
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |

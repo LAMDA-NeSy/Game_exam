@@ -11,14 +11,14 @@
   "benchmark": "sushipaws",
   "env_id": "sushipaws-chain",
   "family": "chain",
-  "seed": 42,
-  "max_steps": 115,
+  "seed": 44,
+  "max_steps": 301,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "round_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "e942dea077acebb50051c2a2d162890943913494ca91ae79fb87b8b1f9b61677"
+  "initial_state_sha256": "4f585e0e39d099789ae4baba52b152552343a1f166482ec5da5fa707f18e9433"
 }

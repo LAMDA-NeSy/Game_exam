@@ -12,12 +12,17 @@ The first Docker build needs internet access. The installer retrieves the pinned
 
 Each decision holds a direction for a quarter second. Use `wait` or `d0` through `d15` in clockwise steps of 22.5 degrees from right. Optional suffixes are `+dash` on the first tick, then `+eat` on tick 15. The native timer crosses zero on tick 4501, so the last decision of a full match advances one tick. Each command returns the four cats, the conveyor, scores, active effects, latest completed bite and objective. The exam instructions include the scoring and control details.
 
-`metric_rules.py` checks the simulator's completed bite history, chain lengths, score changes, ranking and game clock. A Golden Plate bonus adds points independently of Golden sushi. The first two objectives resolve immediately upon success. The final three require an official finish, including the tiebreak used by the engine.
+`metric_rules.py` checks the simulator's completed bite history, chain lengths, score changes, ranking and game clock. A Golden Plate bonus adds points independently of Golden sushi. Each trial runs the entire round. Ties use the original stable ranking with the player first. Each seed initializes the gameplay stream before the game starts, changing dishes, bonuses and AI choices.
 
 ## Standard evaluation
 
-Version 3.0.0 sets the agent deadlines to 240 / 220 / 90 / 50 / 45 seconds in exam order. The simulator retains the same challenges, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
+[Version 4.0.0](../../tasks/sushipaws/README.md) runs 5 independent trials. Five seeded 75-second rounds vary the conveyor, bonuses and rival choices. Each allows 150 seconds for the agent to play using the public client.
 
-Each of the [five exams](../../tasks/sushipaws/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Your final place earns 50, 20, 10 or 0 points for first through fourth. Add your percentage of all four scores, capped at 50 points. For example, second with a 25% share earns 45/100. Before the round ends, only the share counts, multiplied by elapsed ticks divided by 4501. You must eat at least one scoring dish to earn any points, even if a random bonus awards points.
 
-Run `bash game_first_exam/tests/benchmarks/sushipaws/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
+The suite averages `round_score` across trials on a 0–1 scale. Only 1 sets win and success.
+Step rewards are changes in the current score. Agent time includes planning and tool calls.
+Each run starts from a fresh native state and is reproducible with its published seed.
+
+Run `bash game_first_exam/tests/benchmarks/sushipaws/verify_harbor.command` with Docker
+and the project Harbor environment active to check all reference routes and a zero-score control.

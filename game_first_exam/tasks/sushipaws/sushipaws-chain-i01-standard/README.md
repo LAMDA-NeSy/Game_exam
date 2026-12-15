@@ -6,16 +6,16 @@
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Sushi Paws has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `sushipaws` / `game-agent` |
-| Family / instance | `chain` / seed 42 |
+| Family / instance | `chain` / seed 44 |
 | Oracle | `full` |
-| Agent time budget | 220 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 150 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Eat at least 7 scoring sushi plates and achieve a chain of at least 3 of the same kind.
+Play a full round against all three rivals on seed 44. Your final place earns 50, 20, 10 or 0 points for first through fourth. Add your percentage of all four scores, capped at 50 points. For example, second with a 25% share earns 45/100. Before the round ends, only the share counts, multiplied by elapsed ticks divided by 4501. You must eat at least one scoring dish to earn any points, even if a random bonus awards points.
 
 ## Difficulty
-The decision budget is 115.
+301 decisions with seed 44.
 
 ## Reference solution
 The oracle replays a route through the public client.

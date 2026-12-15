@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/sushipaws-champion-i01-standard"
-description = "Finish first with at least 5,000 points and 38 scoring sushi plates including at least one Golden. Reach a chain of at least 3."
+description = "Play a full round against all three rivals on seed 46."
 keywords = ["game", "sushipaws", "arcade", "standard-mode"]
 
 [metadata]
@@ -20,7 +20,7 @@ family = "champion"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
 oracle = "full"
-instance_seed = 42
+instance_seed = 46
 expert_time_estimate_hours = 0.5
 
 [verifier]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 50.0
+timeout_sec = 150.0
 network_mode = "public"
 
 [environment]
