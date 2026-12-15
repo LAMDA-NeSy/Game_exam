@@ -1,6 +1,6 @@
 # LLLOOOT! · vault
 
-Escape level 5 with the vault key, all loot and 100% mapped. Keep the level ghost bonus by avoiding every spotting. Full completion scores 1. Any other outcome scores 0.
+Escape mansion 5 after collecting all loot and mapping every room. Avoid being spotted. Earn 0.25 × loot / total even on an unfinished run. A successful exit adds 0.60 plus 0.15 / (1 + spotted). A clean exit scores 1, an exit after one spotting scores 0.925. Being spotted does not end play.
 
 ## Rules and controls
 
@@ -9,8 +9,8 @@ You start outside the building with five health. Explore by moving through rooms
 - Use `up`, `down`, `left` or `right` to step one tile. To leap two tiles use `leap_up`, `leap_down`, `leap_left` or `leap_right`. Use `wait` to stay put for one turn. Even a blocked input costs a decision. Compare `turns` to see if guards moved.
 - Walk onto a coin or step toward the furniture holding it. A leap collects coins along its path. Leap across a gate or through a window from the adjacent tile. Step through doors. A blocked leap may become a step. You cannot leap from water.
 - Guards patrol, investigate light and noise and chase intruders. Darkness reduces detection range. Hide under furniture, in bushes or underwater while you have air. Step toward a torch to toggle it. Leaping over a lit torch douses it. Creaky boards make noise when you land on them.
-- To pick a pocket, step toward the same guard on two consecutive turns while staying adjacent and out of pursuit. Leaping toward an adjacent guard who is not chasing you can knock them out and collect their purse or key. A pursuing guard can damage you at close range. The `spotted` counter increases when a guard enters a chase. An alert alone leaves it unchanged. With a ghost objective the first spotting ends the exam. Knockouts are allowed.
-- For an escape, collect all coins including purses and reach 100% mapped. When `ready` becomes true, move to any map edge and step outward. If the objective requires a key, take it before leaving.
+- To pick a pocket, step toward the same guard on two consecutive turns while staying adjacent and out of pursuit. Leaping toward an adjacent guard who is not chasing you can knock them out and collect their purse or key. A pursuing guard can damage you at close range. The `spotted` counter increases when a guard enters a chase. An alert alone leaves it unchanged. Knockouts are allowed.
+- For an escape, collect all coins including purses and reach 100% mapped. When `ready` becomes true, move to any map edge and step outward. A vault key can unlock closed rooms.
 
 ## Observations and feedback
 
@@ -28,7 +28,7 @@ Read `map[y][x]` with your position in `x`, `y`. Coordinates start at zero in th
 
 `items` lists [x, y, kind] on mapped tiles. Look for `Coin` and `Health`. Multiple items can share a tile. `guards` lists [x, y, facing dx, facing dy, state, has purse, has torch, has key] for visible guards, speakers and nearby silhouettes. States are Relaxed, Angry, Alerted, Chasing and Unconscious.
 
-`mapped` is the whole percentage explored, excluding the pre-mapped exterior. `loot` counts coins collected. `total` stays null until the map is complete. In `target`, a zero loot quota means all loot, and `escape`, `ghost` and `key` indicate additional requirements. Other fields include `level`, `hp`, `air`, `noisy`, `hidden`, `key`, `knockouts` and `escaped`. Reward is 1 at success and 0 otherwise. `status` is PLAY, WIN or LOSS. Always stop if the outer `done` is true.
+`mapped` is the whole percentage explored, excluding the pre-mapped exterior. `loot` counts coins collected. `total` is the available coin count. Other fields include `level`, `hp`, `air`, `noisy`, `hidden`, `key`, `knockouts` and `escaped`. Reward is the change in `score`. Status is PLAY, ESCAPED or LOSS. Only a clean exit gives full credit.
 
 ## Client
 

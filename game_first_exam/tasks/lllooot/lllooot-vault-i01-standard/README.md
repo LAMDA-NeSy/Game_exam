@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Escape level 5 with the vault key, all loot and 100% mapped. Keep the level ghost bonus by avoiding every spotting.
+Escape mansion 5 after collecting all loot and mapping every room. Avoid being spotted. Earn 0.25 × loot / total even on an unfinished run. A successful exit adds 0.60 plus 0.15 / (1 + spotted). A clean exit scores 1, an exit after one spotting scores 0.925. Being spotted does not end play.
 
 ## Difficulty
 The decision budget is 200.

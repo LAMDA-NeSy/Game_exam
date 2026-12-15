@@ -1,15 +1,15 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:lllooot-files-0.1.0@sha256:6bff93c3f685d11537086fc9304bc50e9c61f69e1ec1b352dda5f571ed9bac78",
+  "image": "ghcr.io/mll-lab-nu/efe:lllooot-files-0.2.0@sha256:e657c2118e3d11c6ce92975ca67917745a1090119aa4fd7f479e40d6ae2935dc",
   "source": "game_first_exam/benchmarks/lllooot",
   "files": {
     "UPSTREAM-LICENSE": "48153fb8d2793fbcbac3ab18bdbfd9c663723faf85c671c481fc28009ac3d03d",
-    "adapter.py": "c6e2e56dd0071344cce97628d86030645dca63e7baba3b40e82edbb82c4d686f",
+    "adapter.py": "4f9ef919af80c246cf69a6ea419e06a112333a9c42752178af73e3ec0fd47e29",
     "compile.cjs": "88228591baaf5def2154be02882165886d062b2488947a2592d3005588d73120",
     "engine.cjs": "9a51de973753e786f5c9fb6ffbe3350fb2a0b74404665fd1f5eb7ca1737db18e",
-    "instance_schema.py": "b9755b5aefe736ee5266ba522be5b89a726592a64e0de64a641cbd6bfd3655c5",
-    "metric_rules.py": "71c63e84a3919af72021c448656564ef67fb2440cd106fa281d4c8c9621762d4",
+    "instance_schema.py": "99fe860c5de016a60fe54e84a4b938d969d13934a1722f8407f797f7ae15a774",
+    "metric_rules.py": "8629ec411e2a90795adadf3a47cee18df4b315a5ea8e19c9a4181e575f0331c1",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "runtime_files.py": "cb6b816aa8b2d332e1b4bbbadc4ae02e30ac7902d2f2fd3325d2e8604b010776",
-    "spectator.py": "7aa353cfb2905e86659a80581e4d001a1a70636b0835fe5df3a96bca699a0caa"
+    "spectator.py": "7d7e336057fd39a866963c0b84cbfc479a95ce4e8b5f77bf2f671e5e57b662ef"
   }
 }

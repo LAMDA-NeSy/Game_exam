@@ -8,7 +8,7 @@ import subprocess
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import COUNTERS, FLAGS, MANSIONS, TARGETS, lost, qualifies
+from metric_rules import COUNTERS, FLAGS, MANSIONS, closed, score
 from runtime_files import validate
 from spectator import draw
 
@@ -48,29 +48,26 @@ class Adapter:
     def observe(self):
         public = self.state.copy()
         del public["cells"], public["seen"]
-        if public["mapped"] < 100:
-            public["total"] = None
-        public["target"] = TARGETS[self.family]
-        public["status"] = ("WIN" if self.success() else
-                            "LOSS" if lost(self.state, self.family) else "PLAY")
+        public["score"] = score(self.state)
+        public["status"] = "ESCAPED" if public["escaped"] else "LOSS" if not public["hp"] else "PLAY"
         return deepcopy(public)
 
     def success(self):
-        return qualifies(self.state, self.family)
+        return score(self.state) == 1
 
     def step(self, action):
-        if self.success() or lost(self.state, self.family) or action not in ACTIONS:
+        if closed(self.state) or self.steps >= self.limit or action not in ACTIONS:
             raise ValueError("Mansion closed or unknown action")
+        before = score(self.state)
         self.proc.stdin.write(json.dumps(action) + "\n")
         self.proc.stdin.flush()
         self._receive()
         self.history = state_hash([self.history, action])
         self.steps += 1
-        won = self.success()
-        return Transition(int(won), won or lost(self.state, self.family))
+        return Transition(score(self.state) - before, closed(self.state))
 
     def metrics(self):
-        return {"family": self.family, "win": int(self.success()),
+        return {"family": self.family, "win": int(self.success()), "score": score(self.state),
                 **{k: self.state[k] for k in COUNTERS + FLAGS}}
 
     def fingerprint(self):

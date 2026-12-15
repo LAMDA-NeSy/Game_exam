@@ -202,7 +202,6 @@ def draw(observation, family, steps, limit):
         dot(d, x, 598, 6, color)
         text(x+13, 599, label, 14, MUTED)
     text(615, 598, f'{s["x"]}, {s["y"]}', 14, MUTED, "rm")
-    target = s["target"]
     text(696, 88, f'LEVEL {s["level"]:02d}    /    {family.upper()}', 15, MUTED)
     def gauge(y, name, value, goal, color, suffix=""):
         text(696, y, name, 17)
@@ -212,8 +211,8 @@ def draw(observation, family, steps, limit):
         if value and goal:
             d.rounded_rectangle((696, y+19, 696+round(243*min(1, value/goal)), y+26), 3, color)
 
-    gauge(143, "Loot", s["loot"], target["loot"] or s["total"], GOLD)
-    gauge(205, "Explored", s["mapped"], target["mapped"] or 100, MINT, "%")
+    gauge(143, "Loot", s["loot"], s["total"], GOLD)
+    gauge(205, "Explored", s["mapped"], 100, MINT, "%")
     text(696, 261, "Health", 16)
     for i in range(5):
         x = 819+i*25
@@ -224,7 +223,7 @@ def draw(observation, family, steps, limit):
                     (357, "Key", "Yes" if s["key"] else "No")]:
         text(696, y, k, 15, MUTED)
         text(938, y, v, 16, PAPER, "rm")
-    text(696, 406, "Ghost run" if target["ghost"] else "Position", 14, MUTED)
+    text(696, 406, f'Score  {s["score"]:.1%}', 14, MUTED)
     stage = ("Escaped" if s["escaped"] else "Exit open" if s["ready"] else
              "Hidden" if s["hidden"] else "Noisy" if s["noisy"] else "Sneaking")
     text(696, 444, stage, 23, MINT if s["hidden"] or s["escaped"] else PAPER)
@@ -232,8 +231,8 @@ def draw(observation, family, steps, limit):
     state = s["status"]
     if state == "PLAY" and steps >= limit:
         state = "LIMIT"
-    tag = {"WIN": "Complete", "LOSS": "Failed", "LIMIT": "Action limit"}.get(state, "In progress")
-    color = MINT if state == "WIN" else MUTED if state == "PLAY" else CORAL
+    tag = {"ESCAPED": "Complete", "LOSS": "Failed", "LIMIT": "Action limit"}.get(state, "In progress")
+    color = MINT if state == "ESCAPED" else MUTED if state == "PLAY" else CORAL
     text(696, 587, tag, 17, color)
     text(938, 587, f'Turn {s["turns"]}', 15, MUTED, "rm")
     return np.asarray(img)

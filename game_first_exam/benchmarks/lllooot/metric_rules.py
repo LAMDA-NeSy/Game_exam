@@ -10,31 +10,20 @@ MANSIONS = {
     "vault":  (5, 9, 471, 23, 31, 34, 5),
 }
 
-# A zero loot quota uses the game's own all-loot requirement.
-TARGETS = {
-    "purse":  dict(loot=1, mapped=0, escape=False, ghost=False, key=False),
-    "survey": dict(loot=2, mapped=70, escape=False, ghost=False, key=False),
-    "escape": dict(loot=0, mapped=100, escape=True, ghost=False, key=False),
-    "shadow": dict(loot=0, mapped=100, escape=True, ghost=True, key=False),
-    "vault":  dict(loot=0, mapped=100, escape=True, ghost=True, key=True),
-}
 COUNTERS = ("level", "turns", "x", "y", "hp", "loot", "total", "mapped", "seen",
             "cells", "spotted", "knockouts")
 FLAGS = ("ready", "escaped", "key")
 
 
-def qualifies(m, family):
-    goal = TARGETS[family]
-    return (m["hp"] > 0 and m["mapped"] >= goal["mapped"]
-            and m["loot"] >= (goal["loot"] or m["total"])
-            and (not goal["escape"] or m["escaped"])
-            and (not goal["ghost"] or m["spotted"] == 0)
-            and (not goal["key"] or m["key"]))
+def score(m):
+    collection = .25 * m["loot"] / m["total"]
+    if not m["escaped"]:
+        return collection
+    return .60 + collection + .15 / (1 + m["spotted"])
 
 
-def lost(m, family):
-    return (m["hp"] == 0 or (TARGETS[family]["ghost"] and m["spotted"] > 0)
-            or (m["escaped"] and not qualifies(m, family)))
+def closed(m):
+    return m["escaped"] or m["hp"] == 0
 
 
 def validate_metrics(final, instance):
@@ -65,7 +54,9 @@ def validate_metrics(final, instance):
     if m["escaped"] and (not m["ready"] or not m["hp"]
                          or (x not in (0, width - 1) and y not in (0, height - 1))):
         raise ValueError("Invalid exit")
-    won = qualifies(m, family)
-    if (m["win"] != int(won) or final["success"] != won or final["return"] != int(won)
-            or final["terminated"] != (won or lost(m, family)) or final["truncated"]):
+    expected = score(m)
+    if (type(m["score"]) not in (int, float) or m["score"] != expected
+            or m["win"] != int(expected == 1) or final["success"] != (expected == 1)
+            or abs(final["return"] - expected) > 1e-9
+            or final["terminated"] != closed(m) or final["truncated"]):
         raise ValueError("Inconsistent result")

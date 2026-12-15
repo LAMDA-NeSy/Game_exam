@@ -68,14 +68,14 @@ class NativeTests(unittest.TestCase):
         self.addCleanup(game.close)
         before = game.fingerprint()
         obs = game.observe()
-        self.assertIsNone(obs["total"])
+        self.assertEqual(obs["total"], 2)
         self.assertNotIn("cells", obs)
         self.assertNotIn("seen", obs)
         self.assertFalse(any(item[2] == "Coin" for item in obs["items"]))
         obs["map"].clear()
-        obs["target"]["loot"] = 0
+        obs["score"] = 1
         self.assertEqual(game.fingerprint(), before)
-        self.assertEqual(game.observe()["target"]["loot"], 1)
+        self.assertEqual(game.observe()["score"], 0)
         for bad in ("seeAll", "leap_wait", "up up", "nextLevel"):
             with self.assertRaises(ValueError):
                 game.step(bad)
@@ -102,17 +102,26 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(obs["spotted"], 0)
         self.assertTrue(any(g[4] == "Alerted" and g[7] for g in obs["guards"]))
         result = game.step("leap_right")
-        self.assertTrue(result.terminated)
-        self.assertEqual(result.reward, 0)
-        self.assertEqual(game.observe()["status"], "LOSS")
+        self.assertFalse(result.terminated)
+        self.assertEqual(game.observe()["status"], "PLAY")
         self.assertEqual(game.observe()["hp"], 5)
         self.assertEqual(game.observe()["spotted"], 1)
-        with self.assertRaises(ValueError):
-            game.step("wait")
-        final = {"metrics": game.metrics(), "steps": game.steps, "terminated": True,
-                 "truncated": False, "return": 0, "success": False}
+        game.step("wait")
+
+    def test_collection_credit(self):
+        config = load(CONTROL)
+        game = Adapter(config)
+        self.addCleanup(game.close)
+        for action in json.loads((CONTROL / "solution/route.json").read_text()):
+            game.step(action)
+            if game.state["loot"]:
+                break
+        metrics = game.metrics()
+        self.assertEqual(metrics["score"], .125)
+        final = {"metrics": metrics, "steps": game.steps, "terminated": False,
+                 "truncated": False, "return": .125, "success": False}
         validate_metrics(final, config)
-        with patch.dict(final["metrics"], spotted=0), self.assertRaises(ValueError):
+        with patch.dict(metrics, score=.5), self.assertRaises(ValueError):
             validate_metrics(final, config)
 
     def test_exit_and_counter_validation(self):
@@ -136,8 +145,10 @@ class NativeTests(unittest.TestCase):
         final = {"metrics": metrics, "steps": game.steps, "terminated": True,
                  "truncated": False, "return": 1, "success": True}
         validate_metrics(final, config)
+        with patch.dict(metrics, spotted=1, score=.85 + .075, win=0):
+            validate_metrics({**final, "return": .925, "success": False}, config)
         for key, bad in [("turns", game.steps), ("hp", 6), ("cells", 0),
-                         ("mapped", 99), ("total", 1), ("loot", 0), ("key", False),
+                         ("mapped", 99), ("total", 1), ("loot", 0), ("key", 1),
                          ("escaped", 1), ("ready", False), ("spotted", 1), ("x", -1)]:
             with patch.dict(metrics, {key: bad}), self.assertRaises(ValueError):
                 validate_metrics(final, config)

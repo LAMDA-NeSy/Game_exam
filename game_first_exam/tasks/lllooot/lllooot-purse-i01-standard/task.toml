@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/lllooot-purse-i01-standard"
-description = "Collect one coin in level 1. The exam ends when you have it."
+description = "Escape mansion 1 after collecting all loot and mapping every room. Avoid being spotted."
 keywords = ["game", "lllooot", "stealth", "standard-mode"]
 
 [metadata]

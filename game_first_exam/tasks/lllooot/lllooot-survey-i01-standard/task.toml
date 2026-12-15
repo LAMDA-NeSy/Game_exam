@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/lllooot-survey-i01-standard"
-description = "Collect at least two coins and map at least 70% of level 2. No exit is required."
+description = "Escape mansion 2 after collecting all loot and mapping every room. Avoid being spotted."
 keywords = ["game", "lllooot", "stealth", "standard-mode"]
 
 [metadata]

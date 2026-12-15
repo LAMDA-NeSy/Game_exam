@@ -4,15 +4,16 @@ The simulator runs [James McNeill and Damien Moore’s game](https://mcneja.itch
 
 ## Five independent heists
 
-| Exam | Native level | Objective | Reference decisions | Limit |
-|---|---:|---|---:|---:|
-| purse | 1 | Collect one coin | 10 | 55 |
-| survey | 2 | Collect two coins and map at least 70% | 22 | 90 |
-| escape | 3 | Complete the mansion and leave | 60 | 150 |
-| shadow | 4 | Leave with the level ghost bonus | 75 | 155 |
-| vault | 5 | Leave with the level ghost bonus and the vault key | 127 | 200 |
+Explore each mansion, collect every coin and move outward from an edge.
+The five levels contain 2, 3, 5, 5 and 9 coins. They introduce gates, patrols,
+guard purses and a vault key. An alert or knockout is allowed. Each new
+chase adds a spotting, and play continues until escape, death or a budget limit.
 
-The first stage introduces gated movement and coins on furniture. The second adds a patrol. The last three require all loot, complete exploration and an outward move from the edge. The fourth introduces a guard carrying a purse. The fifth adds a key carrier and a larger building with two wings. In the final two exams, entering a chase ends the exam immediately. Alerts and knockouts are compatible with the game's level ghost bonus, awarded for zero spottings in `scoreCompletedLevel`. All reference runs finish at full health with zero spottings.
+Earn 0.25 × loot / total even on an unfinished run. A successful exit adds 0.60 plus 0.15 / (1 + spotted). A clean exit scores 1, an exit after one spotting scores 0.925. Being spotted does not end play.
+
+The primary metric is `score`. Step rewards are differences in that value.
+Success means full credit. All reference routes finish at full health with
+zero spottings.
 
 ## Engine and information boundary
 
@@ -20,7 +21,7 @@ The first stage introduces gated movement and coins on furniture. The second add
 
 The build exports initialization and controller update functions, redirects seedrandom to a local file and disables image imports and animation easing. `engine.cjs` supplies inert canvas, storage, audio and gamepad interfaces. It sends arrow keys, Shift with an arrow, or the period key through the upstream keyboard controller. Movement, sight, lighting, patrols, interaction, noise, inventory and win transitions execute in the original game. Key repeat, camera navigation, menus, idle effects and audio are outside this turn-based interface. The simulator does not load the original artwork or sound files.
 
-The public map uses top-left coordinates. The adapter retains discovered tiles, hides unidentified dark creaky boards and withholds the loot total until full coverage. Guard observations follow the upstream rendering check for visible tiles, speakers and silhouettes within six tiles. They contain facing, overhead state and equipment. Patrol routes, future moves, hidden item positions and RNG state stay private. `spectator.py` draws a new schematic replay from the same observation, one frame per decision plus the initial view.
+The public map uses top-left coordinates. The adapter retains discovered tiles, hides unidentified dark creaky boards and reports the loot denominator from the start to make partial credit interpretable. Guard observations follow the upstream rendering check for visible tiles, speakers and silhouettes within six tiles. They contain facing, overhead state and equipment. Patrol routes, future moves, hidden item positions and RNG state stay private. `spectator.py` draws a new schematic replay from the same observation, one frame per decision plus the initial view.
 
 Blocked inputs cost a decision even if the game clock stays still. Leaving the map also consumes a decision without adding a native turn. The verifier checks the sealed counters against fixed map dimensions, loot supply, explored tile counts, native turn count, guard events, health, exit position and the objective. It does not reconstruct a trajectory from the counters.
 
@@ -37,6 +38,6 @@ For an offline build, pass a second directory containing `game.tgz`, `seedrandom
 
 ## Standard evaluation
 
-Each of the [five exams](../../tasks/lllooot/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Each of the [five exams](../../tasks/lllooot/README.md) starts independently with seed 42. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
 Run `bash game_first_exam/tests/benchmarks/lllooot/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
