@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/hotproperty-river-i01-standard"
-description = "Extinguish at least 2 fires and collect at least 100 litres from the river. Finish with a full 200-litre bucket and the helicopter at y = 300 or higher in the sky (y ≤ 300)."
+description = "Save as much property as possible through level 3 on seed 44."
 keywords = ["game", "hotproperty", "simulation", "standard-mode"]
 
 [metadata]
@@ -20,7 +20,7 @@ family = "river"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
 oracle = "full"
-instance_seed = 42
+instance_seed = 44
 expert_time_estimate_hours = 0.5
 
 [verifier]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 220.0
+timeout_sec = 180.0
 network_mode = "public"
 
 [environment]

@@ -66,7 +66,7 @@ function report() {
     g.fire.forEach((f, id) => {
         const w = WINDOWS[id];
         if (f.state === 'burning') fires.push({
-            id, x: round(w.cx), y: round(w.cy), w: round(w.w), h: round(w.h), heat: round(f.heat)
+            id, price: w.price, x: round(w.cx), y: round(w.cy), w: round(w.w), h: round(w.h), heat: round(f.heat)
         });
         if (f.state === 'burnt') ruins.push(id);
         else if (f.wet > 0) wet.push(id);

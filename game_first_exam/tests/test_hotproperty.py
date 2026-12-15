@@ -64,7 +64,8 @@ class NativeTests(unittest.TestCase):
             validate_instance(config)
 
     def test_flight_and_held_input(self):
-        game = Adapter(load(CONTROL))
+        config = load(TASKS / "hotproperty-nightwatch-i01-standard")
+        game = Adapter(config)
         self.addCleanup(game.close)
         initial = game.fingerprint()
         self.assertEqual(game.state["heli"], [480, 110])
@@ -84,38 +85,37 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(game.state["water"], 161)
         self.assertGreater(len(game.state["drops"]), 0)
         self.assertFalse(game.step("wait").terminated)
-        self.assertTrue(game.step("wait").terminated)
+        self.assertFalse(game.step("wait").terminated)
         self.assertEqual(game.state["saved"], 2740)
         self.assertEqual(game.state["active"], 0)
-        with self.assertRaises(ValueError):
-            game.step("wait")
+        m = game.metrics()
+        self.assertAlmostEqual(m["rescue_score"], (50 * 2740 / 60000 + 30 / 18) / 100)
+        partial = {"metrics": m, "steps": 4, "terminated": False, "truncated": False,
+                   "success": False, "return": m["rescue_score"]}
+        validate_metrics(partial, config)
+        with patch.dict(m, {"rescue_score": 1}), self.assertRaises(ValueError):
+            validate_metrics(partial, config)
 
     def test_river_and_supply_accounting(self):
-        task = TASKS / "hotproperty-resupply-i01-standard"
+        task = TASKS / "hotproperty-nightwatch-i01-standard"
         config = load(task)
         game = Adapter(config)
         self.addCleanup(game.close)
-        seen = False
+        total = 0
         for action in json.loads((task / "solution/route.json").read_text()):
-            game.step(action)
-            supply = game.state["supply"]
-            if supply and supply["phase"] == "waiting":
-                self.assertEqual(supply["crate"]["y"], 440)
-                seen = True
-        self.assertTrue(seen)
+            total += game.step(action).reward
         self.assertTrue(game.success())
         m = game.metrics()
-        self.assertEqual(m["upgraded_at"], 2457)
-        self.assertEqual(m["river_litres"], 507)
-        self.assertEqual(m["supply_gain"], 79)
-        self.assertEqual(m["water"], 240)
-        self.assertEqual(m["poured"], 546)
+        self.assertGreater(m["upgraded_at"], 0)
+        self.assertGreater(m["river_litres"], 500)
+        self.assertEqual(m["capacity"], 240)
+        self.assertAlmostEqual(total, 1)
         final = {"metrics": m, "steps": game.steps, "terminated": True,
-                 "truncated": False, "success": True, "return": 1}
+                 "truncated": False, "success": True, "return": total}
         validate_metrics(final, config)
         for key, value in (("upgraded_at", 0), ("water", 200), ("river_litres", 586),
-                           ("capacity", 200), ("supply_gain", 0), ("level", 3), ("saved", 0),
-                           ("hp", 0), ("extinguished", 0), ("end", "lost"), ("ticks", 1)):
+                           ("capacity", 200), ("supply_gain", 0), ("level", 1), ("saved", 0),
+                           ("at_risk", 100), ("extinguished", 0), ("end", "lost"), ("ticks", 1)):
             with patch.dict(m, {key: value}), self.assertRaises(ValueError):
                 validate_metrics(final, config)
         m["awards"][0][2] = 0

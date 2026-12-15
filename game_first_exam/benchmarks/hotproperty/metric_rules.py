@@ -1,29 +1,20 @@
 """Reconcile native window awards, river intake, supply swaps and mission goals."""
 
-from math import isfinite
+from math import isclose, isfinite
 
-TARGETS = {
-    "alarm": dict(extinguished=1, water=80, max_river_litres=0),
-    "river": dict(extinguished=2, river_litres=100, water=200, max_height_y=300),
-    "containment": dict(extinguished=7, saved=22000, max_lost=0, max_active=0),
-    "resupply": dict(extinguished=10, river_litres=300, capacity=240, hp=90, max_lost=5000),
-    "nightwatch": dict(level=3, extinguished=18, river_litres=500, capacity=240, hp=95,
-                       saved=65000, max_lost=3000, max_active=0),
-}
+TARGET = dict(extinguished=18, saved=60000, level=3, max_lost=0, max_active=0)
 TOTAL = 374330
 WINDOWS = 108
 
 
-def qualifies(m, family):
-    if m["end"] is not None:
-        return False
-    for key, value in TARGETS[family].items():
-        if key.startswith("max_"):
-            if m[key[4:]] > value:
-                return False
-        elif m[key] < value:
-            return False
-    return True
+def rescue_score(m):
+    if not m["poured"] or not m["extinguished"]:
+        return 0.0
+    exposed = m["saved"] + m["lost"] + m["at_risk"]
+    protected = m["saved"] / max(TARGET["saved"], exposed)
+    fires = min(1, m["extinguished"] / TARGET["extinguished"])
+    levels = 0 if m["end"] else min(2, m["level"] - 1)
+    return (50 * protected + 30 * fires + 10 * levels) / 100
 
 
 def check_awards(m, steps):
@@ -50,7 +41,7 @@ def validate_metrics(final, instance):
     m = final["metrics"]
     family = instance["family"]
     for key in ("ticks", "level", "capacity", "upgraded_at", "extinguished", "saved",
-                "burnt", "lost", "total", "active", "win"):
+                "burnt", "lost", "total", "active", "at_risk", "win"):
         if type(m[key]) is not int or m[key] < 0:
             raise ValueError("Invalid native counter")
     for key in ("river_litres", "water", "supply_gain", "poured", "height_y", "hp"):
@@ -67,6 +58,9 @@ def validate_metrics(final, instance):
             or (m["lost"] * 2 >= TOTAL) != (end == "lost") or m["hp"] > 100
             or (end == "heli" and m["hp"] != 0) or not 60 <= m["height_y"] <= 462):
         raise ValueError("Invalid damage evidence")
+    if (m["at_risk"] % 10 or not 2400 * m["active"] <= m["at_risk"] <= 5000 * m["active"]
+            or m["at_risk"] + m["lost"] > TOTAL):
+        raise ValueError("Inconsistent value of active fires")
     check_awards(m, steps)
 
     # The second delivery is beyond every mission's action budget.
@@ -81,7 +75,10 @@ def validate_metrics(final, instance):
     if (m["water"] > m["capacity"] or abs(balance - m["water"]) > .002
             or m["poured"] / 1.3 + m["river_litres"] / 3 > ticks + .002):
         raise ValueError("Inconsistent bucket accounting")
-    won = qualifies(m, family)
-    if (m["win"] != int(won) or final["success"] != won or final["return"] != int(won)
+    value = rescue_score(m)
+    won = value == 1
+    if (type(m["rescue_score"]) not in (int, float) or m["rescue_score"] != value
+            or m["win"] != int(won) or final["success"] != won
+            or not isclose(final["return"], value, rel_tol=0, abs_tol=1e-10)
             or final["terminated"] != (won or end is not None) or final["truncated"]):
         raise ValueError("Inconsistent Hot Property result")

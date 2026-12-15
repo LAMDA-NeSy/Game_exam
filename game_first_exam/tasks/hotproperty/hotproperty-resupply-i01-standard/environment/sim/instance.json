@@ -11,14 +11,14 @@
   "benchmark": "hotproperty",
   "env_id": "hotproperty-resupply",
   "family": "resupply",
-  "seed": 42,
-  "max_steps": 112,
+  "seed": 46,
+  "max_steps": 158,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "rescue_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "6a1819a651390108614eec570f95a4dbbb4ff663124b9f636d753a0020c1e5a5"
+  "initial_state_sha256": "71417107e72791d03521605d0ea9fbb593c2c51704ad906fe0402af80e21cbd2"
 }

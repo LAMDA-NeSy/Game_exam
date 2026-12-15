@@ -8,7 +8,7 @@ import subprocess
 
 from contracts import Capabilities, Transition
 from encoding import state_hash
-from metric_rules import TARGETS, qualifies
+from metric_rules import TARGET, rescue_score
 from runtime_files import validate
 from spectator import draw
 
@@ -44,6 +44,7 @@ class Adapter:
     def _receive(self):
         self.state = json.loads(self.proc.stdout.readline())
         self.state["active"] = len(self.state["fires"])
+        self.state["at_risk"] = sum(fire["price"] for fire in self.state["fires"])
         self.state["height_y"] = self.state["heli"][1]
         if self.state["burnt"] != len(self.state["ruins"]):
             raise ValueError("Missed a native window loss")
@@ -53,11 +54,12 @@ class Adapter:
                 "action_schema": {"type": "string", "enum": list(ACTIONS)}}
 
     def success(self):
-        return qualifies(self.state, self.family)
+        return rescue_score(self.state) == 1
 
     def observe(self):
         status = "WIN" if self.success() else "LOSS" if self.state["end"] else "PLAY"
-        return deepcopy({**self.state, "status": status, "target": TARGETS[self.family]})
+        return deepcopy({**self.state, "status": status, "target": TARGET,
+                         "rescue_score": rescue_score(self.state)})
 
     def step(self, action):
         if action not in ACTIONS or self.success() or self.state["end"] or self.steps >= self.limit:
@@ -72,12 +74,13 @@ class Adapter:
         if any(change):
             self.awards.append([self.steps, *change])
         won = self.success()
-        return Transition(int(won), won or self.state["end"] is not None)
+        return Transition(rescue_score(self.state) - rescue_score(before), won or self.state["end"] is not None)
 
     def metrics(self):
-        fields = LEDGER + ("ticks", "end", "level", "hp", "active", "height_y", "total",
+        fields = LEDGER + ("ticks", "end", "level", "hp", "active", "at_risk", "height_y", "total",
                            "river_litres", "water", "supply_gain", "capacity", "upgraded_at", "poured")
         return {"family": self.family, "win": int(self.success()), "awards": deepcopy(self.awards),
+                "rescue_score": rescue_score(self.state),
                 **{key: self.state[key] for key in fields}}
 
     def fingerprint(self):

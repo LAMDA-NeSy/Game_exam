@@ -1,13 +1,17 @@
 # Hot Property
 
-Each exam has one fixed instance. The full objective earns 1, any other valid outcome earns 0. All five scores have equal weight.
+Five seeded missions allow 158 decisions and 180 seconds of agent time each.
 
-| Exam | Goal | Decisions | Seconds | Reference |
-|---|---|---:|---:|---|
-| 1. [alarm](hotproperty-alarm-i01-standard/) | Extinguish at least one fire with the initial water supply. Keep at least 80 litres in the bucket and draw no water from the river. | 18 | 240 | [Win](../../../docs/demos/hotproperty/alarm-win.mp4) |
-| 2. [river](hotproperty-river-i01-standard/) | Extinguish at least 2 fires and collect at least 100 litres from the river. Finish with a full 200-litre bucket and the helicopter at y = 300 or higher in the sky (y ≤ 300). | 36 | 220 | [Win](../../../docs/demos/hotproperty/river-win.mp4) |
-| 3. [containment](hotproperty-containment-i01-standard/) | Extinguish at least 7 fires and save at least €22 million in property. Finish with no active fires and no property lost. | 64 | 90 | [Win](../../../docs/demos/hotproperty/containment-win.mp4) |
-| 4. [resupply](hotproperty-resupply-i01-standard/) | Take the 240-litre bucket from the supply truck. Extinguish at least 10 fires and collect at least 300 litres from the river. Finish with at least 90 HP and at most €5 million lost. | 112 | 85 | [Win](../../../docs/demos/hotproperty/resupply-win.mp4) |
-| 5. [nightwatch](hotproperty-nightwatch-i01-standard/) | Reach level 3 with the 240-litre bucket. Extinguish at least 18 fires, save at least €65 million and collect at least 500 litres from the river. Finish with no active fires, at least 95 HP and at most €3 million lost. | 158 | 80 | [Win](../../../docs/demos/hotproperty/nightwatch-win.mp4) |
+Earn up to 50 points for property. Divide the value saved by the larger of €60 million and the sum of saved, lost and currently burning values, then multiply by 50. Earn up to 30 points in proportion to fires extinguished, reaching 30 at 18 fires. Add 10 points at level 2 and another 10 at level 3. Native failure forfeits only the level points. You must pour water and register at least one extinguished fire to earn credit.
 
-[Loss control](../../../docs/demos/hotproperty/alarm-loss.mp4) · [Engine and setup](../../benchmarks/hotproperty/README.md)
+Each row contributes equally. The primary metric is `rescue_score` on a 0–1 scale. Step rewards are changes in that metric. Full credit sets both win and success.
+
+| Exam | Starting conditions | Seed | Decisions | Seconds | Reference |
+|---|---|---:|---:|---:|---|
+| 1. [alarm](hotproperty-alarm-i01-standard/) | Save as much property as possible through level 3 on seed 43. | 43 | 158 | 180 | [Full score](../../../docs/demos/hotproperty/alarm-win.mp4) |
+| 2. [river](hotproperty-river-i01-standard/) | Save as much property as possible through level 3 on seed 44. | 44 | 158 | 180 | [Full score](../../../docs/demos/hotproperty/river-win.mp4) |
+| 3. [containment](hotproperty-containment-i01-standard/) | Save as much property as possible through level 3 on seed 45. | 45 | 158 | 180 | [Full score](../../../docs/demos/hotproperty/containment-win.mp4) |
+| 4. [resupply](hotproperty-resupply-i01-standard/) | Save as much property as possible through level 3 on seed 46. | 46 | 158 | 180 | [Full score](../../../docs/demos/hotproperty/resupply-win.mp4) |
+| 5. [nightwatch](hotproperty-nightwatch-i01-standard/) | Save as much property as possible through level 3 on seed 42. | 42 | 158 | 180 | [Full score](../../../docs/demos/hotproperty/nightwatch-win.mp4) |
+
+[Zero-score control](../../../docs/demos/hotproperty/alarm-loss.mp4) · [Engine and setup](../../benchmarks/hotproperty/README.md)

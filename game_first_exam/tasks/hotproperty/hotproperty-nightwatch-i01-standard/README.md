@@ -8,14 +8,14 @@
 | Simulator / robot | `hotproperty` / `game-agent` |
 | Family / instance | `nightwatch` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 80 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 180 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Reach level 3 with the 240-litre bucket. Extinguish at least 18 fires, save at least €65 million and collect at least 500 litres from the river. Finish with no active fires, at least 95 HP and at most €3 million lost.
+Save as much property as possible through level 3 on seed 42. Earn up to 50 points for property. Divide the value saved by the larger of €60 million and the sum of saved, lost and currently burning values, then multiply by 50. Earn up to 30 points in proportion to fires extinguished, reaching 30 at 18 fires. Add 10 points at level 2 and another 10 at level 3. Native failure forfeits only the level points. You must pour water and register at least one extinguished fire to earn credit.
 
 ## Difficulty
-The decision budget is 158.
+158 decisions with seed 42.
 
 ## Reference solution
 The oracle replays a route through the public client.

@@ -28,7 +28,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
-| [Hot Property](game_first_exam/tasks/hotproperty/README.md) | 5 | — | 直升机取水、控火与升级 | alarm、river、containment、resupply、nightwatch |
+| [Hot Property](game_first_exam/tasks/hotproperty/README.md) | 5 | — | 五组风向和飞火条件下的持续灭火 | alarm、river、containment、resupply、nightwatch |
 | MiniGrid | 18 | — | 导航、钥匙与门、障碍、记忆、跨越、多个房间 | 6 个任务族，每族 3 个固定 seed |
 | Crafter | 3 | 1 realtime | 生存、采集、制造、成就 | 原生 RGB 与成就记录；realtime 是额外的定时交互条件 |
 | TextWorld | 9 | — | 文字探索、寻宝、烹饪 | 冻结 `.z8` 游戏，通过原生引擎执行 |
@@ -245,7 +245,7 @@ harbor view jobs
 
 | 游戏 | 主指标 | 同时保留的信息 |
 |---|---|---|
-| Hot Property | 达成取水、灭火或保护资产目标 | 取水量、灭火、损失和机况 |
+| Hot Property | 五局财产挽救、灭火数量与关卡进度均分 | 挽救、损失和在险金额、灭火数、等级 |
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |

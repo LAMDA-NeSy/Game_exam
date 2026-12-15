@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/hotproperty-nightwatch-i01-standard"
-description = "Reach level 3 with the 240-litre bucket. Extinguish at least 18 fires, save at least €65 million and collect at least 500 litres from the river. Finish with no active fires, at least 95 HP and at most €3 million lost."
+description = "Save as much property as possible through level 3 on seed 42."
 keywords = ["game", "hotproperty", "simulation", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 80.0
+timeout_sec = 180.0
 network_mode = "public"
 
 [environment]

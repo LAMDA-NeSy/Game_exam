@@ -2,9 +2,9 @@ BENCHMARK = "hotproperty"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
 PROFILES = {"native-state-v1"}
-METRICS = {"win"}
+METRICS = {"rescue_score"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'alarm': (42, 18), 'river': (42, 36), 'containment': (42, 64), 'resupply': (42, 112), 'nightwatch': (42, 158)}
+SCENARIOS = {'alarm': (43, 158), 'river': (44, 158), 'containment': (45, 158), 'resupply': (46, 158), 'nightwatch': (42, 158)}
 
 
 def validate(value):
@@ -16,6 +16,6 @@ def validate(value):
     if value["capabilities"] != {"images": False, "action_mode": "enum", "timing": "action-stepped",
                                   "native_truncation": False}:
         raise ValueError("Unexpected capabilities")
-    if value["metric_spec"] != {"primary": "win", "reducer": "family_macro",
+    if value["metric_spec"] != {"primary": "rescue_score", "reducer": "family_macro",
                                 "reducer_version": "1.0.0", "success_label": "task_solved"}:
         raise ValueError("Unexpected scoring rules")

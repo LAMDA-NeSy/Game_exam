@@ -1,6 +1,6 @@
 # Hot Property · alarm
 
-Extinguish at least one fire with the initial water supply. Keep at least 80 litres in the bucket and draw no water from the river. Full completion scores 1. Any other outcome scores 0.
+Save as much property as possible through level 3 on seed 43. Earn up to 50 points for property. Divide the value saved by the larger of €60 million and the sum of saved, lost and currently burning values, then multiply by 50. Earn up to 30 points in proportion to fires extinguished, reaching 30 at 18 fires. Add 10 points at level 2 and another 10 at level 3. Native failure forfeits only the level points. You must pour water and register at least one extinguished fire to earn credit.
 
 ## Rules and controls
 
@@ -24,11 +24,11 @@ Each decision lasts 30 native ticks (0.5 game seconds). Join components with `+`
 
 `saved` and `lost` are cumulative property values in thousands of euros. Each extinguished fire adds the flat's value to `saved`, even on repeat visits. A burnt-out flat is permanently lost. The fire crew can help the front row after 40 seconds. Its saves count towards the same native totals. Every 30 seconds the level increases. New fires may appear soon after the last one goes out.
 
-Meet all entries in `target` together at a decision boundary. They are minimums except for keys starting with `max_`, which are upper limits. The attempt ends immediately on success, helicopter failure or loss of at least half the complex's value. Only success pays reward 1. Stop when the client reports `done`, including a budget cutoff.
+Each burning window includes its price. Their sum is `at_risk`. The current `rescue_score` ranges from 0 to 1. Step rewards are changes in this score. The minima and upper limits in `target` describe full credit. Full credit ends the run immediately. Helicopter failure or loss of at least half the complex also ends play. Stop when the client reports `done`.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 18 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 158 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient
@@ -52,6 +52,6 @@ The network is open. You may install packages (pip, apt), and you may search for
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
-You have 240 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+You have 180 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
 This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

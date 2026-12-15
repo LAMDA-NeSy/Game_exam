@@ -11,14 +11,14 @@
   "benchmark": "hotproperty",
   "env_id": "hotproperty-alarm",
   "family": "alarm",
-  "seed": 42,
-  "max_steps": 18,
+  "seed": 43,
+  "max_steps": 158,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "rescue_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "ccd4cc863000b207f3ec8532a05ad003716d3e8fe9b9c539b6b90fc2eeeb7806"
+  "initial_state_sha256": "6fdc32fe7ac05a94733737b60799524c625bc0d31a6555430242664f51d691e8"
 }

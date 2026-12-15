@@ -11,14 +11,14 @@
   "benchmark": "hotproperty",
   "env_id": "hotproperty-river",
   "family": "river",
-  "seed": 42,
-  "max_steps": 36,
+  "seed": 44,
+  "max_steps": 158,
   "observation_profile": "native-state-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "rescue_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "bf62b85bf005036c480c1d4c6268bafcceb8cf0ce82295bd9cdabb7e3629c835"
+  "initial_state_sha256": "b35a69805c7b7ab1370d11c14a492791a66125830335eb7d44454d9d746902fb"
 }

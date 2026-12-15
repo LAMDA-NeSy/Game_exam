@@ -11,6 +11,5 @@
   "up", "halfright+up", "tapright", "wait", "wait", "wait", "wait", "halfright+down", "tapup+drop", "up",
   "wait", "wait", "wait", "left+tapup", "left+tapup", "tapleft", "tapleft+drop", "down", "down", "down",
   "up", "left+halfup", "left", "wait+drop", "up", "wait", "wait", "wait", "right+halfup", "right",
-  "right", "halfright", "tapright", "wait+drop", "down", "down", "down", "left+up", "left+halfup", "left",
-  "tapleft+drop"
+  "right", "halfright", "tapright", "wait+drop"
 ]

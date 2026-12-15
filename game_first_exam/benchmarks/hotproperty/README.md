@@ -17,7 +17,7 @@ python runtime_files.py "$HOTPROPERTY_PATH"
 
 ## Controls and evidence
 
-The driver creates a new native state and calls `resetGame` with the default fire. One decision feeds up to 30 keyboard control records into the original 60 Hz `update` loop. Directional keys can be held for 5, 15 or 30 ticks per axis. All native calls to Math.random, including particle and sound choices, share a deterministic linear congruential sequence starting at seed 42. Identical inputs reproduce the same wind, fires and vehicle arrivals. The engine stops at the start of the native loss sequence so the last input can be shorter.
+The driver creates a new native state and calls `resetGame` with the default fire. One decision feeds up to 30 keyboard control records into the original 60 Hz `update` loop. Directional keys can be held for 5, 15 or 30 ticks per axis. All native calls to Math.random, including particle and sound choices, share a deterministic linear congruential sequence initialized from the published mission seed. Identical inputs reproduce the same wind, fires and vehicle arrivals. The engine stops at the start of the native loss sequence so the last input can be shorter.
 
 The agent sees rounded flight and bucket data, current wind, active windows, wet or burnt windows, property totals and vehicle positions. The observation omits future wind targets, random state, ignition clocks and the supply stop before parking. Window values contribute to the native score on extinguishing or burning out. Every successful suppression counts, including the ground crew's work and repeat visits. A temporarily clear skyline can soon receive another ember.
 
@@ -25,20 +25,23 @@ The verifier checks the clock, incident counts and values, aircraft and property
 
 The recording uses a separate diagram built from public observations. Blue windows indicate wet flats. Crosses mark losses. Flames and smoke are schematic. The plotted water samples show every fifth live drop. The values on the right compare progress with the mission thresholds at the current decision.
 
-## Progression
+## Flight conditions
 
-| Mission | Reference outcome | Decisions used / allowed |
-|---|---|---:|
-| alarm | First fire out with 122 L remaining | 6 / 18 |
-| river | 2 fires out, 117 L collected, full bucket back above the river | 16 / 36 |
-| containment | 7 fires out, €22.84 million saved, no active fires or losses | 48 / 64 |
-| resupply | 13 fires out, 507 L collected, 240 L bucket acquired | 82 / 112 |
-| nightwatch | Level 3, 19 fires out, €67.63 million saved, 636 L collected, no losses | 131 / 158 |
+Each mission uses a different wind and ember stream. The aircraft, apartment
+prices and initial incident are fixed. The ledger reports values in thousands
+of euros. Active exposure sums the native prices of burning windows. A new
+ignition can reduce the rescue score. The run stops at full credit, native
+failure, the decision limit or the agent deadline.
 
 ## Standard evaluation
 
-Version 2.0.0 sets the agent deadlines to 240 / 220 / 90 / 85 / 80 seconds in exam order. The simulator retains the same challenges, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
+[Version 3.0.0](../../tasks/hotproperty/README.md) runs 5 independent trials. Five seeded missions allow 158 decisions and 180 seconds of agent time each.
 
-Each of the [five exams](../../tasks/hotproperty/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Earn up to 50 points for property. Divide the value saved by the larger of €60 million and the sum of saved, lost and currently burning values, then multiply by 50. Earn up to 30 points in proportion to fires extinguished, reaching 30 at 18 fires. Add 10 points at level 2 and another 10 at level 3. Native failure forfeits only the level points. You must pour water and register at least one extinguished fire to earn credit.
 
-Run `bash game_first_exam/tests/benchmarks/hotproperty/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
+The suite averages `rescue_score` across trials on a 0–1 scale. Only 1 sets win and success.
+Step rewards are changes in the current score. Agent time includes planning and tool calls.
+Each run starts from a fresh native state and is reproducible with its published seed.
+
+Run `bash game_first_exam/tests/benchmarks/hotproperty/verify_harbor.command` with Docker
+and the project Harbor environment active to check all reference routes and a zero-score control.

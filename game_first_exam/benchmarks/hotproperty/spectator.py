@@ -190,6 +190,10 @@ def draw(s, family, step, limit):
         text(d, (left, y), keys[key], 15)
         text(d, (1152, y), f"{val:.0f}", 15, GREEN if ok else GOLD, "rm")
         text(d, (right, y), f"{op}{bound}", 14, MUTED, "rm")
+    text(d, (left, 536), "AT RISK", 15, MUTED)
+    text(d, (right, 536), f'{s["at_risk"]/1000:.2f} M EUR', 17, GOLD, "rm")
+    text(d, (left, 572), "RESCUE SCORE", 15, MUTED)
+    text(d, (right, 572), f'{s["rescue_score"] * 100:.2f} / 100', 17, GREEN, "rm")
     d.line((0, 600, W, 600), LINE)
     for x, label, value, colour in [
         (22, "INPUT", (s["held"] or "READY").upper(), GOLD),
