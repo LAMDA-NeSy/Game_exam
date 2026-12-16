@@ -78,6 +78,36 @@ class NativeTests(unittest.TestCase):
             finally:
                 game.close()
 
+    def test_last_card_on_native_expiry_frame(self):
+        task = TASKS / "mission404-cavern-i01-standard"
+        config = load(task)
+        route = json.loads((task / "solution/route.json").read_text())
+        # Place the final pickup and oxygen expiry on the same native frame.
+        commands = route[:40] + ["space+" + move for move in route[40:]]
+        commands[45:45] = ["wait"] * 29
+        with tempfile.TemporaryDirectory() as output:
+            game = Game.open(Adapter, config, None, Path(output))
+            try:
+                for step, action in enumerate(commands):
+                    game.submit({"action": action, "expected_step": step, "request_id": str(step)})
+                final = game.final
+                m = final["metrics"]
+                self.assertEqual((final["steps"], m["frames"], m["outcome"]), (109, 1936, "lost"))
+                self.assertEqual((m["collected"], m["target"], m["oxygen"]), (4, 4, 0))
+                verdict = grade(final, config, validate_metrics)
+                self.assertTrue(verdict["result_valid"])
+                self.assertFalse(verdict["success"])
+                self.assertEqual(verdict["primary_score"], 0.5)
+                for key, value in [("oxygen", 1), ("frames", 1935), ("outcome", "active")]:
+                    with self.subTest(key=key):
+                        original = m[key]
+                        m[key] = value
+                        with self.assertRaises(ValueError):
+                            grade(final, config, validate_metrics)
+                        m[key] = original
+            finally:
+                game.close()
+
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
         self.assertEqual(len(cases), 10)

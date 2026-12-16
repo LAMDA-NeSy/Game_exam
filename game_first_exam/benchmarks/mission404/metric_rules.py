@@ -14,7 +14,12 @@ def validate_metrics(final, instance):
     if not 0 <= count <= goal or not m["tick"] <= m["frames"] <= 20 * m["tick"] or m["oxygen"] < 0:
         raise ValueError("Impossible ledger")
     win = m["outcome"] == "won"
-    if m["outcome"] not in ("won", "lost", "active") or win != (count == goal):
+    # The native scene processes pickups before the oxygen clock. Its 60 Hz
+    # accumulator ticks every 121 frames, with 15 starting units, an extra
+    # tick to expire at zero and three more ticks per oxygen bubble.
+    expiry = (m["outcome"] == "lost" and m["oxygen"] == 0 and m["frames"] >= 16 * 121
+              and (m["frames"] - 16 * 121) % (3 * 121) == 0)
+    if m["outcome"] not in ("won", "lost", "active") or (win != (count == goal) and not expiry):
         raise ValueError("Invalid mission outcome")
     if m["win"] != int(win) or final["success"] != win or final["truncated"] or (
         final["terminated"] != (m["outcome"] != "active")
