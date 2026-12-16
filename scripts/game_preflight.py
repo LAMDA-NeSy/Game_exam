@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'game_first_exam/runtime'))
 import files_image
 import task_conventions as tc
+from chess_policy import STRICT_POLICY, validate_task_network
 from config_schema import PROTOCOL, positive, validate_instance, validate_suite
 from game_schemas import load_schema, register_schemas, schema_paths
 sys.path.insert(0, str(ROOT / 'game_first_exam/runtime/modes'))
@@ -21,6 +22,9 @@ def validate_task(row, task_path=None):
     config = tomllib.loads((task / 'task.toml').read_text())
     instance = json.loads((task / 'tests/instance.json').read_text())
     validate_instance(instance)
+    strict_chess = instance.get('tool_policy') == STRICT_POLICY
+    if strict_chess:
+        validate_task_network(config)
     if json.loads((task / 'environment/sim/instance.json').read_text()) != instance:
         raise ValueError(f'{task.name}: simulator/verifier instances differ')
     if (instance['benchmark'], instance['family']) != (row['benchmark'], row['family']):
@@ -37,7 +41,7 @@ def validate_task(row, task_path=None):
             raise ValueError(f'{task.name}: asset mismatch: {name}')
     paths = {
         'environment/Dockerfile': {
-            '/app/game_client.py': ROOT / 'game_first_exam/runtime/game_client.py',
+            ('/app/_game_client.py' if strict_chess else '/app/game_client.py'): ROOT / 'game_first_exam/runtime/game_client.py',
             '/app/service_connection.py': ROOT / 'shared/connection/service_connection.py'},
         'environment/sim/Dockerfile': {f'/srv/{name}.py': ROOT / f'game_first_exam/runtime/{name}.py'
             for name in ('server', 'contracts', 'config_schema', 'reducers', 'encoding', 'recording')},
@@ -48,6 +52,22 @@ def validate_task(row, task_path=None):
     paths['tests/Dockerfile']['/tests/metric_rules.py'] = ROOT / f"game_first_exam/benchmarks/{row['benchmark']}/metric_rules.py"
     for file, prefix in [('environment/sim/Dockerfile', '/srv'), ('tests/Dockerfile', '/tests')]:
         paths[file][prefix + '/instance_schema.py'] = schema_paths()[row['benchmark']]
+    if row['benchmark'] == 'chess-research':
+        old = ROOT / 'game_first_exam/benchmarks/chess'
+        research = ROOT / 'game_first_exam/benchmarks/chess-research'
+        for filename, prefix in [('environment/sim/Dockerfile', '/srv'), ('tests/Dockerfile', '/tests')]:
+            for name in ('opponent_policy.py', 'search.py', 'repetition_guard.py'):
+                paths[filename][f'{prefix}/{name}'] = research / name
+            paths[filename][f'{prefix}/opponent.py'] = old / 'opponent.py'
+        paths['environment/sim/Dockerfile']['/srv/chess_native_adapter.py'] = old / 'adapter.py'
+        paths['environment/sim/Dockerfile']['/srv/metric_rules.py'] = old / 'metric_rules.py'
+        paths['tests/Dockerfile']['/tests/chess_native_metrics.py'] = old / 'metric_rules.py'
+    if row['benchmark'] == 'chess-v02':
+        candidate = ROOT / "game_first_exam/benchmarks/chess-v02"
+        paths['environment/sim/Dockerfile']['/srv/strict_server.py'] = candidate / 'strict_server.py'
+        for filename, prefix in [('environment/sim/Dockerfile', '/srv'), ('tests/Dockerfile', '/tests')]:
+            for name in ('clock.py', 'opponent_policy.py', 'stockfish_policy.py', 'legacy_stockfish_policy.py'):
+                paths[filename][f'{prefix}/{name}'] = candidate / name
     if mode != 'standard':
         mode_config = validate_mode(json.loads((task / 'tests/mode.json').read_text()))
         if mode_config['mode'] != mode:
@@ -98,6 +118,9 @@ def preflight(suite):
             raise ValueError(f'{name}: stale files image digest')
     # Validate the whole named suite, including tasks excluded by a CLI filter.
     plans = {row['name']: validate_task(row) for row in suite['tasks']}
+    chess_instances = [instance for _, _, instance in plans.values() if instance['benchmark'] in ('chess', 'chess-research', 'chess-v02')]
+    if any(instance['tool_policy'] != STRICT_POLICY for instance in chess_instances):
+        raise ValueError('the current Chess suite requires the strict tool policy')
     metrics = {}
     for task, _, instance in plans.values():
         previous = metrics.setdefault(instance['benchmark'], instance['metric_spec'])

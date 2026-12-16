@@ -1,0 +1,18 @@
+FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
+COPY --from=ghcr.io/mll-lab-nu/efe:chess-files-0.1.3@sha256:caf613eae18214c11135a71f309ea6afb1b52d31d5e399f24212b14c0324a81b /build-requirements.txt /chess-requirements.txt /requirements.txt /locks/
+RUN pip install --require-hashes --retries 0 --timeout 30 -r /locks/build-requirements.txt \
+    && pip install --require-hashes --no-build-isolation --retries 0 --timeout 30 -r /locks/requirements.txt \
+    && pip check
+COPY test.sh instance.json /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /grade.py /reducers.py /config_schema.py /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:chess-files-0.1.3@sha256:caf613eae18214c11135a71f309ea6afb1b52d31d5e399f24212b14c0324a81b /metric_rules.py /tests/chess_native_metrics.py
+COPY --from=ghcr.io/mll-lab-nu/efe:chess-files-0.1.3@sha256:caf613eae18214c11135a71f309ea6afb1b52d31d5e399f24212b14c0324a81b /opponent.py /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:chess-research-files-0.1.0@sha256:5ba1437840edca805065e724935db72441121dec36e2b92b087903bb482d5884 /opponent_policy.py /tests/base_opponent_policy.py
+COPY --from=ghcr.io/mll-lab-nu/efe:chess-research-files-0.1.0@sha256:5ba1437840edca805065e724935db72441121dec36e2b92b087903bb482d5884 /search.py /repetition_guard.py /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:chess-v02-files-0.2.1@sha256:8e7a2e8b61ca26eede5e95a6cf9d15c35f5dff77d1df7ca387994aea5f29397d /instance_schema.py /opponent_policy.py /clock.py /stockfish_policy.py /legacy_stockfish_policy.py /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:chess-research-files-0.1.0@sha256:5ba1437840edca805065e724935db72441121dec36e2b92b087903bb482d5884 /metric_rules.py /tests/chess_research_metrics.py
+COPY --from=ghcr.io/mll-lab-nu/efe:chess-v02-files-0.2.1@sha256:8e7a2e8b61ca26eede5e95a6cf9d15c35f5dff77d1df7ca387994aea5f29397d /metric_rules.py /tests/
+RUN chmod +x /tests/test.sh
+# resources (PROTOCOL §6) # rcb-monitor
+COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py
+COPY rcb_limits.json /tests/rcb_limits.json

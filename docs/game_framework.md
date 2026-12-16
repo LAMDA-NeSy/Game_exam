@@ -6,7 +6,7 @@
 
 `harbor run --game-suite <suite> --standard -c <agent-config>` 经过 `scripts/efe.py` 的任务筛选与 `prepare_games.py` 的预检/文件准备，随后交给原生 Harbor 0.23.0 执行。Agent、模型、工具权限和配置合并均沿用 Harbor。普通 `-p`、`-c` 源参数在不指定游戏筛选时原样传递。
 
-Harbor 保存 config、lock、result、agent 和 verifier 记录。`game_harbor:GameRecords` 是可选的原生 job plugin，仅增加实际镜像来源和派生游戏报告。它不代理模型请求、不篡改原始结果，不把不同模式混成一个分数。历史报告按保存的代码指纹重算，不能使用新算法默默覆盖旧成绩。
+Harbor 保存 config、lock、result、agent 和 verifier 记录。`game_harbor:GameRecords` 是可选的原生 job plugin，仅增加实际镜像来源和派生游戏报告。它不代理模型请求、不篡改原始结果，不把不同模式混成一个分数。历史报告按保存的代码指纹重算，不能使用新算法默默覆盖旧成绩。Chess Research 的正式宏平均要求六个冻结任务全部计划并有效完成。部分任务可有完整的作业记录和观察均值，此时报告会保留正式宏平均为空。
 
 ## 数据流和信任边界
 

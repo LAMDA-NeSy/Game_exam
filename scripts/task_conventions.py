@@ -72,6 +72,9 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
 # benchmark's game_first_exam/benchmarks/<folder>/; BENCHMARKS and BENCHMARK_DIRS below are views of this table, and
 # ci_checks/ci_scope.py --check holds its UNITS / FILES_IMAGE to it. A new benchmark adds one row here.
 BENCHMARK_TABLE = [
+    ("chess-v02-", "Chess v0.2", "chess-v02"),
+    ("chess-research-", "Chess Research", "chess-research"),
+    ("chess-", "Chess", "chess"),
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
@@ -145,6 +148,15 @@ OLD_RESOURCES_HEADINGS = ("## Resource limits",)   # another name of the section
 # simulator's and the benchmark's own source included) are fine; searching the web for, or downloading, a ready-made
 # solution to the task is not. No threat: trials are reviewed, the maintainers decide.
 EXTERNAL_HEADING = "## External material"
+CHESS_EXTERNAL_TEXT = (
+    "Write and run your own controller during this session. You may use the supplied GameClient, Python standard "
+    "library, and preinstalled general-purpose shell and editing tools. You may implement your own board "
+    "representation, evaluation, or search using the public observation and move history.\n\n"
+    "Use the supplied GameClient for game communication. Do not search the web, fetch external files or packages, "
+    "or install dependencies. Do not use existing chess engines, chess-specific libraries, opening books, "
+    "tablebases, pretrained chess agents, provided solutions, or private evaluator files. These restrictions "
+    "also apply to locally available resources."
+)
 EXTERNAL_TEXT = (
     "You may install packages you need (pip, apt), and you may read anything installed in your container, the "
     "simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web "
@@ -815,9 +827,13 @@ def render_external(task: "Path | str" = "") -> str:
     """instruction.md's `## External material` (PROTOCOL §5): the same words in every allowlist task (EXTERNAL_TEXT); a
     task with open egress (`[agent] network_mode = "public"`, network_of) keeps its own paragraph (EXTERNAL_TEXT_OPEN
     when it has none)."""
+    from chess_policy import strict_task
     text = EXTERNAL_TEXT
-    if isinstance(task, Path) and network_of(task) == "open":
-        text = external_paragraph(read_text(task / "instruction.md") or "") or EXTERNAL_TEXT_OPEN
+    if isinstance(task, Path):
+        if strict_task(task):
+            text = CHESS_EXTERNAL_TEXT
+        elif network_of(task) == "open":
+            text = external_paragraph(read_text(task / "instruction.md") or "") or EXTERNAL_TEXT_OPEN
     # the words above are the baseline every task carries; a task may add STRICTER requirements of
     # its own on top (never looser), as `[metadata.honour] stricter = "..."` in its task.toml, rendered after them
     stricter = ((metadata_of(task).get("honour") or {}).get("stricter", "")) if isinstance(task, Path) else ""
@@ -876,12 +892,22 @@ def render_agent_end(task: Path) -> str | None:
     return None
 
 
-def render_cutoff(sec: int, mode: str, bench: str = "", name: str = "") -> str:
+def render_cutoff(sec: int, mode: str, bench: str = "", name: str = "", *, strict_chess=False) -> str:
     """instruction.md's last section (PROTOCOL §5): the heading, the cutoff sentence, then what the cutoff means in
     the mode (`bench`, a BENCHMARKS label: a benchmark whose service counts on a clock of its own has its own note;
     `name`, the task directory's name: a task exported with its own service, CUTOFF_NOTE_TASK)."""
     note = CUTOFF_NOTE_TASK.get(name) or CUTOFF_NOTE_OWN.get((bench, mode), CUTOFF_NOTE[mode])
-    return CUTOFF_HEADING + "\n" + CUTOFF_SENTENCE.format(sec=sec) + "\n\n" + note + "\n"
+    sentence = CUTOFF_SENTENCE.format(sec=sec)
+    if strict_chess:
+        sentence = f"You have {sec} seconds to complete this task. Follow the restrictions in External material."
+        note = (
+            "The wall-clock budget covers writing, testing, model deliberation and waiting for replies. "
+            "At the cutoff the episode is graded as it stands. Use `deadline_utc` and `time_left_s` in "
+            "`/run/rcb-limits/usage.json` to plan around the agent deadline. GameClient has a separate "
+            "service countdown starting at the first `observe()` or accepted action, whichever comes first. "
+            "`spec()` does not start that countdown."
+        )
+    return CUTOFF_HEADING + "\n" + sentence + "\n\n" + note + "\n"
 
 
 def strip_cutoff(s: str) -> str:
@@ -958,7 +984,8 @@ def normalize_instruction(task: Path) -> None:
     ae = render_agent_end(task)
     s = s.rstrip() + "\n\n" + (ae + "\n" if ae else "") + render_external(task) + "\n" + render_resources(task)
     if sec is not None:
-        s += "\n" + render_cutoff(sec, mode_of(task), bench_of(task), task.name)
+        from chess_policy import strict_task
+        s += "\n" + render_cutoff(sec, mode_of(task), bench_of(task), task.name, strict_chess=strict_task(task))
     write_if_changed(p, s)
 
 

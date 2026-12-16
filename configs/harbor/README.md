@@ -45,6 +45,12 @@ not a replacement for task/container network isolation. The Harbor `GameRecords`
 independent of Codex plugins. Credentials and custom provider routing use existing Harbor/Codex
 authentication; they are not stored here. A profile alone does not configure a new provider account.
 
+The Chess 0.1.3 candidate uses `codex-deepseek-chess.json`. Its image pins the effective
+Codex configuration and requires the Chess tool sandbox before inference. Use
+`game_harbor:GameRecords` with the frozen Oracle, nop or Chess Codex profile. The plugin
+rejects network, agent, resource and instruction overrides for this condition. See the
+[Chess benchmark audit](../../game_first_exam/tasks/chess/README.md).
+
 Edit/copy the profile to change model or agent version. Harbor merges repeated `-c` using native
 semantics: agent/task lists are **appended**, not replaced. Keep these profiles free of task/dataset
 entries and do not layer two agent profiles. Adding `-a` replaces the entire profile agent,

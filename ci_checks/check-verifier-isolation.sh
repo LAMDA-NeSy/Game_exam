@@ -40,6 +40,9 @@ t = pathlib.Path(sys.argv[1]); root = pathlib.Path(sys.argv[2]); rc = 0
 def fail(m):
     global rc; print(f"FAIL {t}: {m}"); rc = 1
 d = tomllib.load(open(t / "task.toml", "rb"))
+sys.path.insert(0, str(root / "scripts"))
+from chess_policy import strict_task, validate_task_network
+strict_chess = strict_task(t)
 if (d.get("verifier") or {}).get("environment_mode") != "separate": fail('[verifier].environment_mode must be "separate"')
 ag = d.get("agent") or {}
 # Appendix H.6: the default is the allowlist; open egress is the task author's own declaration in Harbor's own field,
@@ -47,7 +50,12 @@ ag = d.get("agent") or {}
 md = d.get("metadata") or {}
 if "network" in md:
     fail(f'[metadata] network = {md["network"]!r}: the egress is declared by [agent] network_mode alone ("allowlist", or "public" for open egress; scripts/task_conventions.py normalize moves it)')
-if ag.get("network_mode") == "public":
+if strict_chess:
+    try:
+        validate_task_network(d)
+    except ValueError as error:
+        fail(str(error))
+elif ag.get("network_mode") == "public":
     if "allowed_hosts" in ag:
         fail('[agent] network_mode = "public" (open egress) with allowed_hosts: drop the list, or put the task on the allowlist')
 elif ag.get("network_mode") != "allowlist":
@@ -283,6 +291,9 @@ if env_c.is_file():
     for svc, info in services.items():
         if svc == "rcb_monitor": continue
         for k in WIDEN:
+            if (strict_chess and svc == "main" and k == "security_opt"
+                    and info["keys"].get(k) == '["no-new-privileges:true"]'):
+                continue
             if k in info["keys"]: fail(f"service {svc}: `{k}` is not allowed (it widens the container beyond its own namespaces and files)")
         for k in OWN_NETWORK:
             if k in info["keys"]: fail(f"service {svc}: `{k}` is not allowed (Harbor's egress control skips a service with its own network setting: the allowlist would not apply; a sidecar is reached on localhost only, PROTOCOL §3)")

@@ -86,7 +86,8 @@ def main():
         parser.error("--output is required unless --validate-only")
     path = prepare(suite, plans, selected, args.output)
     print(f"Prepared {len(selected)} tasks: {path}")
-    print("Run with harbor run -c <config> -c configs/harbor/oracle.json --plugin game_harbor:GameRecords")
+    profile = "nop" if any(row["benchmark"] in {"chess-research", "chess-v02"} for row in selected) else "oracle"
+    print(f"Run with harbor run -c <config> -c configs/harbor/{profile}.json --plugin game_harbor:GameRecords")
     return 0
 
 

@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import math
 import sys
+import tomllib
 from pathlib import Path
 from statistics import mean
 
@@ -14,21 +16,109 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "game_first_exam/runtime"))
 from config_schema import validate_metric_spec
+from chess_policy import RESEARCH_TASKS, STRICT_POLICY
 from game_runtime import (
     RUNNER_VERSION,
+    frozen_instance_metadata,
     validate_report_code,
 )
 from reducers import resolve
-from write_task_results import classify, load_json
+from write_task_results import classify, load_json, not_a_result
 
 
-def summarize_trial(path):
+def research_bridge_failure(artifacts):
+    audit = artifacts / "run/chess-private/bridge-submit.jsonl"
+    if not audit.is_file():
+        return "missing_chess_bridge_audit"
+    try:
+        remaining = set()
+        delivered = set()
+        for line in audit.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            key = (row["request_id"], row["expected_step"] + 1, row["action"])
+            if row["event"] == "transport_error":
+                if key not in delivered:
+                    remaining.add(key)
+            elif row["event"] == "response_available":
+                remaining.discard(key)
+                delivered.add(key)
+            else:
+                return "invalid_chess_bridge_audit"
+        if not remaining:
+            return None
+        episode = artifacts / "data/episode.jsonl"
+        for line in episode.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            if row.get("event") == "step" and (row["request_id"], row["step"], row["action"]) in remaining:
+                return "chess_committed_reply_unavailable"
+    except (OSError, ValueError, KeyError, TypeError):
+        return "invalid_chess_bridge_audit"
+    return None
+
+
+CHESS_BENCHMARKS = {"chess", "chess-research", "chess-v02"}
+CHESS_POINTS = {"win": 100, "draw": 50, "loss": 0, "illegal_action": 0, "unfinished": 0}
+
+
+def chess_evidence_matches(rewards, saved_reward, metrics, final, task_record):
+    """Cross-check the independently collected verifier and simulator records."""
+    native = metrics.get("native_metrics")
+    if (metrics.get("result_valid") is not True or final.get("result_valid") is not True
+            or not isinstance(native, dict) or native != final.get("metrics")
+            or final.get("instance_sha256") != task_record["instance_sha256"]):
+        return False
+    fields = ("primary_score", "success", "steps", "return", "infra_error")
+    if any(type(rewards.get(key)) not in (int, float)
+           or saved_reward.get(key) != rewards[key] or metrics.get(key) != rewards[key]
+           for key in fields):
+        return False
+    outcome = native.get("outcome")
+    points = CHESS_POINTS.get(outcome) if isinstance(outcome, str) else None
+    return (points is not None and type(native.get("match_points")) is int
+            and native["match_points"] == points == rewards["primary_score"]
+            and rewards["success"] == int(outcome == "win") and rewards["infra_error"] == 0
+            and rewards["steps"] == final.get("steps") == native.get("agent_decisions")
+            and rewards["return"] == final.get("return") and metrics.get("reason") == final.get("reason"))
+
+
+def trace_matches(trace, native_metrics):
+    try:
+        with trace.open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest() == native_metrics.get("trace_sha256")
+    except OSError:
+        return False
+
+
+def summarize_trial(path, snapshot=None):
     result = json.loads(path.read_text())
     rewards = (result.get("verifier_result") or {}).get("rewards") or {}
     status, reason, _ = classify(path.parent, result, rewards)
     final = load_json(path.parent / "artifacts/data/final.json") or load_json(path.parent / "verifier/final.json")
     metrics = load_json(path.parent / "verifier/metrics.json")
     error_category = metrics.get("error_category") or final.get("error_category")
+    task = result.get("task_name", "").rsplit("/", 1)[-1]
+    task_record = (snapshot or {}).get("tasks", {}).get(task, {})
+    is_chess = task_record.get("benchmark") in CHESS_BENCHMARKS
+    if is_chess and status != "not_a_result":
+        # Apply the same infrastructure veto to a recorded White win as to a draw or loss.
+        invalid_reason = not_a_result(path.parent, result, rewards)
+        if invalid_reason:
+            status, reason = "not_a_result", invalid_reason
+    if (snapshot and snapshot["agent"] == "codex" and task_record.get("tool_policy") == STRICT_POLICY):
+        marker = path.parent / "artifacts/run/chess-private/codex-state"
+        if not marker.is_file() or marker.read_text().strip() != "ready":
+            status, reason, error_category = "not_a_result", "chess_tool_sandbox_unverified", "infrastructure"
+    if task_record.get("benchmark") in {"chess-research", "chess-v02"}:
+        bridge_failure = research_bridge_failure(path.parent / "artifacts")
+        if bridge_failure and status != "not_a_result":
+            status, reason, error_category = "not_a_result", bridge_failure, "infrastructure"
+    native_metrics = metrics.get("native_metrics", final.get("metrics")) or {}
+    if is_chess and status != "not_a_result":
+        saved_reward = load_json(path.parent / "verifier/reward.json")
+        if not chess_evidence_matches(rewards, saved_reward, metrics, final, task_record):
+            status, reason, error_category = "not_a_result", "chess_verifier_evidence_mismatch", "evidence"
+        elif not trace_matches(path.parent / "artifacts/data/chess_plies.jsonl", native_metrics):
+            status, reason, error_category = "not_a_result", "chess_collected_trace_mismatch", "evidence"
     if status == "not_a_result" and not error_category:
         error_category = "infrastructure"
     return {
@@ -38,7 +128,7 @@ def summarize_trial(path):
             k: (result.get("agent_result") or {}).get(k)
             for k in ("n_input_tokens", "n_output_tokens", "n_cache_tokens", "cost_usd")
         },
-        "task": result.get("task_name", "").rsplit("/", 1)[-1],
+        "task": task,
         "trial": path.parent.name,
         "valid": status != "not_a_result",
         "status": status,
@@ -46,7 +136,7 @@ def summarize_trial(path):
         "success": rewards.get("success"),
         "steps": rewards.get("steps"),
         "return": rewards.get("return"),
-        "native_metrics": metrics.get("native_metrics", final.get("metrics")) or {},
+        "native_metrics": native_metrics if isinstance(native_metrics, dict) else {},
         "invalid_actions": final.get("invalid_actions"),
         "terminal_reason": final.get("reason"),
         "elapsed_seconds": final.get("elapsed_seconds"),
@@ -96,7 +186,7 @@ def aggregate(trials, records):
         row = matches[0]
         row.update({k: record[k] for k in ("benchmark", "family", "seed", "digest")})
         row["primary_metric"] = group["primary_metric"]
-        row["primary_score"] = row["native_metrics"].get(group["primary_metric"])
+        row["primary_score"] = row["native_metrics"].get(group["primary_metric"]) if row["valid"] else None
         if not row["valid"]:
             group["infra_errors"] += 1
             category = row.get("error_category") or "infrastructure"
@@ -108,12 +198,33 @@ def aggregate(trials, records):
             continue
         if type(row["primary_score"]) not in (int, float) or not math.isfinite(row["primary_score"]):
             raise ValueError(f"missing or nonfinite primary score in valid trial: {name}")
+        if record["benchmark"] in CHESS_BENCHMARKS and row["primary_score"] not in (0, 50, 100):
+            raise ValueError(f"invalid Chess primary score: {name}")
         group["valid"] += 1
         group["successes"] += int(row["success"] == 1)
         group["rows"].append(row)
         family["rows"].append(row)
-    for group in groups.values():
+    for benchmark, group in groups.items():
         rows = group.pop("rows")
+        if benchmark in CHESS_BENCHMARKS:
+            outcomes = dict.fromkeys(("win", "draw", "loss", "illegal_action", "unfinished", "unknown"), 0)
+            legal_counts = []
+            for row in rows:
+                outcome = row["native_metrics"].get("outcome")
+                if not isinstance(outcome, str) or outcome not in outcomes:
+                    outcome = "unknown"
+                outcomes[outcome] += 1
+                legal_plies = row["native_metrics"].get("agent_legal_plies")
+                decisions = row["native_metrics"].get("agent_decisions")
+                if type(legal_plies) is int and type(decisions) is int and 0 <= legal_plies <= decisions:
+                    legal_counts.append(legal_plies)
+            group["chess_diagnostics"] = {
+                "version": "chess-diagnostics/1.0.0",
+                "outcomes": outcomes,
+                "legal_plies_observed": len(legal_counts),
+                "at_least_one_legal_white_ply": sum(count >= 1 for count in legal_counts),
+                "at_least_two_legal_white_plies": sum(count >= 2 for count in legal_counts),
+            }
         group["complete"] = group["valid"] == group["expected"]
         group["mean_primary_score"] = mean(row["primary_score"] for row in rows) if rows else None
         group["success_rate"] = group["successes"] / group["valid"] if rows else None
@@ -126,10 +237,16 @@ def aggregate(trials, records):
             family["mean_primary_score"] = mean(row["primary_score"] for row in selected) if selected else None
             if selected:
                 observed.append(family["mean_primary_score"])
-        group["macro_primary_score"] = mean(observed) if group["complete"] else None
+        suite_complete = group["complete"]
+        if benchmark == "chess-research":
+            planned = {name for name, record in records.items() if record["benchmark"] == benchmark}
+            group["full_research_suite_planned"] = planned == RESEARCH_TASKS
+            suite_complete = suite_complete and group["full_research_suite_planned"]
+            group["full_research_suite_complete"] = suite_complete
+        group["macro_primary_score"] = mean(observed) if suite_complete else None
         group["observed_macro_primary_score"] = mean(observed) if observed else None
         spec = group["metric_spec"]
-        extra = resolve(spec["reducer"], spec["reducer_version"])(rows, group["complete"])
+        extra = resolve(spec["reducer"], spec["reducer_version"])(rows, suite_complete)
         if extra.keys() & group.keys():
             raise ValueError("reducer cannot overwrite common completeness/accounting fields")
         group.update(extra)
@@ -146,7 +263,7 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
     validate_report_code(snapshot)
     output_dir = Path(output) if output is not None else job
     output_dir.mkdir(parents=True, exist_ok=True)
-    trials = [summarize_trial(path) for path in sorted(job.glob("*/result.json"))]
+    trials = [summarize_trial(path, snapshot) for path in sorted(job.glob("*/result.json"))]
     summary = {
         **snapshot,
         "report_runner_version": RUNNER_VERSION,
@@ -185,7 +302,7 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
     lines = [
         "# Game evaluation",
         "",
-        f"Suite: {snapshot['suite']}; agent: {snapshot['agent']}; model: {snapshot['model']}.",
+        f"Job: {snapshot['suite']}; agent: {snapshot['agent']}; model: {snapshot['model']}.",
         "",
         f"Valid episodes: {summary['valid_trials']}/{summary['expected_trials']}; complete: {summary['complete']}.",
         "",
@@ -199,6 +316,18 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
             f"{fmt(group['mean_primary_score'])} | {fmt(group['macro_primary_score'])} | "
             f"{group['success_label']} | {group['successes']}/{group['valid']} |"
         )
+        if "chess_diagnostics" in group:
+            if group.get("full_research_suite_planned") is False:
+                notes += ["", "Chess Research selected a subset of the six frozen tasks; only observed means are reported."]
+            counts = group["chess_diagnostics"]["outcomes"]
+            notes += [
+                "",
+                f"{benchmark} verified outcomes (valid episodes): {counts['win']} wins, "
+                f"{counts['draw']} draws, {counts['loss']} losses, "
+                f"{counts['illegal_action']} illegal-action endings, {counts['unfinished']} unfinished, "
+                f"{counts['unknown']} unknown.",
+                "",
+            ]
         if "crafter_score" in group:
             notes += [
                 "",
@@ -213,7 +342,6 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
         "Environment faults, infrastructure failures and invalid evidence are separate invalid outcomes, not model failures.",
         "Live grading trusts the isolated simulator and collection boundary. Privileged grading independently replays the submitted actions in the verifier.",
         "Partial observed means are labelled; complete macro scores require every planned episode to be valid.",
-        "This is a fixed-model public-network integration track, not the original RL training protocol or an official leaderboard reproduction.",
         "",
         f"[Episode CSV](episodes.csv) · [Full summary and evidence paths](summary.json) · [Harbor run lock]({configuration_link})",
     ]
@@ -226,6 +354,7 @@ def write_harbor_report(job):
     from harbor.publisher.packager import Packager
     from config_schema import validate_instance
     from game_schemas import register_schemas
+    from task_conventions import task_dir
 
     job = Path(job).resolve()
     provenance = json.loads((job / "game-provenance.json").read_text())
@@ -234,6 +363,7 @@ def write_harbor_report(job):
     config = json.loads((job / "config.json").read_text())
     register_schemas()
     records = {}
+    planned_trials = {}
     agents = set()
     for trial in lock["trials"]:
         task = trial["task"]
@@ -249,7 +379,16 @@ def write_harbor_report(job):
         instance = json.loads((path / "tests/instance.json").read_text())
         validate_instance(instance)
         records[name] = {k: instance[k] for k in ("benchmark", "family", "seed", "metric_spec")}
+        if "tool_policy" in instance:
+            records[name]["tool_policy"] = instance["tool_policy"]
+        if instance["benchmark"] in CHESS_BENCHMARKS:
+            canonical_digest = (task_dir(name) / "DIGEST").read_text().strip()
+            if canonical_digest != task["digest"]:
+                raise ValueError(f"{name}: task digest differs from frozen Chess candidate")
+            records[name]["instance_sha256"] = frozen_instance_metadata(instance)["instance_sha256"]
         records[name]["digest"] = task["digest"]
+        config_task = tomllib.loads((path / "task.toml").read_text(encoding="utf-8")).get("task")
+        planned_trials[name] = (trial, config_task["name"] if config_task is not None else name)
         agents.add((trial["agent"].get("name"), trial["agent"].get("model_name")))
     if not records or len(agents) != 1:
         raise ValueError("game summary requires a nonempty single-agent job")
@@ -260,6 +399,17 @@ def write_harbor_report(job):
         task = trial_lock["task"]
         if task["name"] not in records or task["digest"] != records[task["name"]]["digest"]:
             raise ValueError("trial task differs from Harbor job lock")
+        planned_lock, task_name = planned_trials[task["name"]]
+        if trial_lock["agent"] != planned_lock["agent"]:
+            raise ValueError("trial agent configuration differs from Harbor job lock")
+        if trial_lock != planned_lock:
+            raise ValueError("trial configuration differs from Harbor job lock")
+        native_result = json.loads(result.read_text())
+        if (native_result.get("task_name") != task_name
+                or (native_result.get("task_id") or {}).get("path") != task["path"]):
+            raise ValueError("result task differs from Harbor trial lock")
+        if native_result.get("trial_name") != result.parent.name:
+            raise ValueError("result trial name differs from its directory")
     agent, model = next(iter(agents))
     context = {
         "suite": config["job_name"],
