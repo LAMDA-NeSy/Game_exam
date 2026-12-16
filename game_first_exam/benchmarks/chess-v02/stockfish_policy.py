@@ -1,5 +1,4 @@
 """Trusted Stockfish lifecycle telemetry for an independent local candidate."""
-from atexit import register
 import asyncio
 from contextlib import contextmanager
 import json
@@ -121,5 +120,11 @@ def trusted_engine():
     global _engine
     if _engine is None:
         _engine = Stockfish(os.environ.get("CHESS_S2_ENGINE", ENGINE))
-        register(_engine.close)
     return _engine
+
+
+def close_trusted_engine():
+    global _engine
+    if _engine is not None:
+        engine, _engine = _engine, None
+        engine.close()

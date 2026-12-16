@@ -6,6 +6,7 @@ from pathlib import Path
 from chess_native_metrics import validate_metrics as validate_standard
 from chess_research_metrics import validate_metrics as validate_research
 from clock import TRACE, verify_admission
+from stockfish_policy import close_trusted_engine
 
 
 def validate_metrics(final, instance):
@@ -14,4 +15,7 @@ def validate_metrics(final, instance):
     if instance["family"] == "standard-start":
         validate_standard(final, instance)
     else:
-        validate_research(final, instance)
+        try:
+            validate_research(final, instance)
+        finally:
+            close_trusted_engine()

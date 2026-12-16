@@ -10,9 +10,9 @@ COPY --from=ghcr.io/mll-lab-nu/efe:chess-files-0.1.3@sha256:caf613eae18214c11135
 COPY --from=ghcr.io/mll-lab-nu/efe:chess-files-0.1.3@sha256:caf613eae18214c11135a71f309ea6afb1b52d31d5e399f24212b14c0324a81b /opponent.py /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:chess-research-files-0.1.0@sha256:5ba1437840edca805065e724935db72441121dec36e2b92b087903bb482d5884 /opponent_policy.py /srv/base_opponent_policy.py
 COPY --from=ghcr.io/mll-lab-nu/efe:chess-research-files-0.1.0@sha256:5ba1437840edca805065e724935db72441121dec36e2b92b087903bb482d5884 /search.py /repetition_guard.py /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:chess-v02-files-0.2.0@sha256:5d1f8e272342f1438cff4a675e40cc74b322df0fbe2d19f6f3de2f76e60bc24d /instance_schema.py /opponent_policy.py /clock.py /stockfish_policy.py /legacy_stockfish_policy.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:chess-v02-files-0.2.1@sha256:8e7a2e8b61ca26eede5e95a6cf9d15c35f5dff77d1df7ca387994aea5f29397d /instance_schema.py /opponent_policy.py /clock.py /stockfish_policy.py /legacy_stockfish_policy.py /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:chess-research-files-0.1.0@sha256:5ba1437840edca805065e724935db72441121dec36e2b92b087903bb482d5884 /adapter.py /srv/chess_research_adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:chess-v02-files-0.2.0@sha256:5d1f8e272342f1438cff4a675e40cc74b322df0fbe2d19f6f3de2f76e60bc24d /adapter.py /strict_server.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:chess-v02-files-0.2.1@sha256:8e7a2e8b61ca26eede5e95a6cf9d15c35f5dff77d1df7ca387994aea5f29397d /adapter.py /strict_server.py /srv/
 ADD --checksum=sha256:09e953222dbe80aaea5c33dab265413b295cb8376418445c877708c61e31987d https://github.com/official-stockfish/Stockfish/releases/download/sf_17.1/stockfish-ubuntu-x86-64-avx2.tar /tmp/stockfish.tar
 RUN mkdir -p /engine \
     && tar -xOf /tmp/stockfish.tar stockfish/stockfish-ubuntu-x86-64-avx2 > /engine/stockfish \

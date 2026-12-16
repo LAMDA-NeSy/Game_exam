@@ -47,6 +47,15 @@ class ChessV02Tests(unittest.TestCase):
             finally:
                 game.close()
 
+    def test_stockfish_close_drains_singleton_once(self):
+        import stockfish_policy
+
+        with patch.object(stockfish_policy, "_engine") as engine:
+            stockfish_policy.close_trusted_engine()
+            stockfish_policy.close_trusted_engine()
+            engine.close.assert_called_once_with()
+            self.assertIsNone(stockfish_policy._engine)
+
     def test_monitor_clock_parsing(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "usage.json"

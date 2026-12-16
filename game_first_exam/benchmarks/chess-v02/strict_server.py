@@ -4,6 +4,7 @@ import time
 
 import server
 from clock import monitor_deadline, TRACE, WALL_SECONDS
+from stockfish_policy import close_trusted_engine
 
 
 class StrictGame(server.Game):
@@ -71,6 +72,13 @@ class StrictGame(server.Game):
             reason = "time_limit"
         self.log_clock("sealed", at)
         super().finalize(reason)
+
+
+    def close(self):
+        try:
+            super().close()
+        finally:
+            close_trusted_engine()
 
 
 if __name__ == "__main__":
