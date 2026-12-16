@@ -3,6 +3,7 @@ services:
     pids_limit: 256   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
+    security_opt: ["no-new-privileges:true"]
     depends_on: [sim]
   sim:
     cpus: 1   # rcb-monitor

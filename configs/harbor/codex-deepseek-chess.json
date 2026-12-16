@@ -1,0 +1,10 @@
+{
+  "agents": [{
+    "name": "codex",
+    "model_name": "deepseek-flash",
+    "kwargs": {"version": "0.167.1", "web_search": "disabled"}
+  }],
+  "n_attempts": 1,
+  "n_concurrent_trials": 1,
+  "retry": {"max_retries": 0}
+}

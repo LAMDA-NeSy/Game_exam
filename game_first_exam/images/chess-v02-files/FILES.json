@@ -1,0 +1,14 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:chess-v02-files-0.2.0@sha256:5d1f8e272342f1438cff4a675e40cc74b322df0fbe2d19f6f3de2f76e60bc24d",
+  "source": "game_first_exam/benchmarks/chess-v02",
+  "files": {
+    "adapter.py": "e9b59a116cdc0cf6151f7af4124ddd2d02ff46ce9f1c0b649628111c4c18e332",
+    "clock.py": "74f37d71ad3e575ab2f1f6f2aeb4d1a35d168fb0d69fa7390d2095d880e907b3",
+    "instance_schema.py": "6423e40eca7a61e0f882e80363b4d326575733452f979dcb977a8253438ee9a0",
+    "legacy_stockfish_policy.py": "117176e27ae2d5a8935c464f2c7cf696fd0b81331e96af54d03519f5a9cc6eb6",
+    "metric_rules.py": "10866738704e6600912dacaf636743e2c4065743795ebc8bfe7267a09014ffd5",
+    "opponent_policy.py": "2ba921d8811aaf94efe23e98803c69bff0c8325794e76f0d8d2320fda2f46c39",
+    "stockfish_policy.py": "7d1098629b1f82652d243e1e0c2c69d9d3997f4ff291ce5cea0764ec821488f0",
+    "strict_server.py": "781fe8250f078c70fc20a4cc4056b4b072f685db758a2de11e315b781bf11dcd"
+  }
+}

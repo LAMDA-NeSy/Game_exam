@@ -24,7 +24,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 ## 已接入的游戏
 
-当前共有 **6 个 benchmark、43 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 45 个任务目录**。同一原生任务的不同模式单独计数。
+当前共有 **6 个游戏、7 个 benchmark 注册项与 49 个 standard 配置，另有 1 个 privileged 和 1 个 realtime 配置，共 51 个任务目录**。同一原生任务的不同模式单独计数。
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
@@ -34,6 +34,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | Baba Is AI | 2 | — | 移动文字、改变规则、解谜 | 基础关卡与复合关卡的最小 smoke 验证 |
 | MiniHack | 10 | 1 privileged | Room、River、导航、战斗、Quest、Boxoban | 原生 MiniHack/NLE 环境；Room 另有 privileged 版本 |
 | Chess | 1 | — | 标准开局，执白对固定黑方 | [PettingZoo Chess 工程验证](game_first_exam/tasks/chess/README.md) |
+| Chess Research | 6 | — | 两个开局，各对三种固定黑方 | [Chess 研究套件](game_first_exam/tasks/chess-research/README.md) |
 
 套件由 [configs/game_suites/](configs/game_suites/) 定义，可以重叠，数量不能直接相加：
 
@@ -48,7 +49,8 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | `minihack` | 3 | Room/River standard + Room privileged |
 | `minihack-balrog` | 8 | 参考 BALROG 选取的原生 MiniHack 任务 |
 | `chess` | 1 | PettingZoo Chess Standard 工程验证 |
-| `all` | 45 | 所有套件去重后的任务；汇总时应选择一种模式 |
+| `chess-research` | 6 | 三对手、双开局 Chess 研究候选 |
+| `all` | 51 | 所有套件去重后的任务；汇总时应选择一种模式 |
 
 `minihack-balrog` 包含 MazeWalk 9×9、MazeWalk 15×15、Corridor R3、CorridorBattle Dark、Quest Easy、Quest Medium、Boxoban Medium、Boxoban Hard。**使用相同原生环境名称不意味着与 BALROG 的 LLM 输入、prompt、agent、seed 和预算完全相同**，成绩不能直接当作 BALROG 排行榜成绩。
 
@@ -155,7 +157,7 @@ harbor run --game-suite minihack --standard --family room \
 
 | 模式 | 执行方式 | 当前覆盖 |
 |---|---|---|
-| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 6 个游戏、43 个配置 |
+| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 6 个游戏、49 个配置 |
 | `privileged` | agent 可本地探索和规划；最终动作序列由独立 verifier 重新执行 | MiniHack Room |
 | `realtime` | 首次有效动作计划启动固定 tick；程序与模型思考期间游戏继续推进 | Crafter survival i01 |
 

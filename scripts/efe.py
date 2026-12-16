@@ -365,6 +365,11 @@ def run(argv: list[str], app=None) -> int:
         # Only task preparation differs. Native Harbor still layers configs, resolves agents and runs the job.
         # Keep these copies: lock.json refers to their paths for later verification.
         import uuid
+        from chess_policy import STRICT_POLICY
+        if any(plans[name][2].get("tool_policy") == STRICT_POLICY for name in pick):
+            plugin = "game_harbor:GameRecords"
+            if plugin not in rest and f"--plugin={plugin}" not in rest:
+                rest = [*rest, "--plugin", plugin]
         prepull(engine_of(rest))
         output = find_root() / "jobs/prepared" / f"games-{uuid.uuid4().hex}.json"
         cfg = games.prepare(suite, plans, [row for row in selected if row["name"] in pick], output)

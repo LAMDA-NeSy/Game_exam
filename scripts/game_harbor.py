@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from chess_policy import STRICT_POLICY, validate_job
 from game_preflight import validate_task
 from game_reports import write_harbor_report
 from game_runtime import RuntimeCapture, report_code_metadata, runner_metadata, validate_report_code
@@ -47,6 +48,8 @@ class GameRecords:
             validate_task(
                 {"name": task.name, "benchmark": instance["benchmark"], "family": instance["family"]}, task_path=task
             )
+            if instance.get("tool_policy") == STRICT_POLICY:
+                validate_job(job.config, task)
         if not seen:
             raise ValueError("no game tasks")
         self.job = Path(job.job_dir)
@@ -77,7 +80,8 @@ class GameRecords:
         try:
             self.provenance["runtime_images"] = self.capture.finish()
             summary = write_harbor_report(self.job)
-            self.provenance["status"] = "complete" if summary["complete"] else "incomplete"
+            complete = summary["complete"] and self.provenance["runtime_images"]["complete"]
+            self.provenance["status"] = "complete" if complete else "incomplete"
         except Exception as exc:
             # Harbor logs plugin failures but retains its original result. Make
             # report failures explicit on disk too; never manufacture a grade.

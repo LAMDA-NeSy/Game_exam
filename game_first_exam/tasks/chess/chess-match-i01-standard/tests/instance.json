@@ -21,7 +21,7 @@
   "initialization_policy": "native-start-v1",
   "opponent_policy": "hash-legal-v1",
   "opponent_seed": 2117382936,
-  "tool_policy": "public-tools-no-task-solutions-v1",
+  "tool_policy": "self-authored-stdlib-offline-v1",
   "metric_spec": {
     "primary": "match_points",
     "reducer": "family_macro",

@@ -22,7 +22,6 @@ def validate(value):
         'env_id': ENV_ID, 'family': 'standard-start', 'controlled_agent': 'player_0',
         'initialization_policy': 'native-start-v1', 'opponent_policy': 'hash-legal-v1',
         'engine_commit': COMMIT, 'engine_wheel_sha256': WHEEL,
-        'tool_policy': 'public-tools-no-task-solutions-v1',
         'capabilities': {'images': False, 'action_mode': 'enum', 'timing': 'action-stepped',
                          'native_truncation': True},
         'metric_spec': {'primary': 'match_points', 'reducer': 'family_macro',
@@ -31,6 +30,8 @@ def validate(value):
     for field, frozen in expected.items():
         if value[field] != frozen:
             raise ValueError(f'unsupported Chess {field}')
+    if value['tool_policy'] not in ('public-tools-no-task-solutions-v1', 'self-authored-stdlib-offline-v1'):
+        raise ValueError('unsupported Chess tool_policy')
     if type(value['opponent_seed']) is not int or not 0 <= value['opponent_seed'] < 2**31:
         raise ValueError('invalid Chess opponent seed')
     if value['max_steps'] is None:

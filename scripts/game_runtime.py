@@ -10,7 +10,7 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNNER_VERSION = 'game-harbor/1.2.0'
+RUNNER_VERSION = 'game-harbor/1.3.2'
 
 
 def command(argv):

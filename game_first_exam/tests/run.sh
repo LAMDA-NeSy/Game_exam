@@ -16,6 +16,8 @@ case "${1:-common}" in
   chess)
     python3 game_first_exam/tests/test_chess_native.py -v
     python3 game_first_exam/tests/test_chess.py -v
+    python3 game_first_exam/tests/test_chess_research.py -v
+    python3 game_first_exam/tests/test_chess_v02.py -v
     ;;
   minihack)
     export GAME_TEST_BENCHMARK=minihack

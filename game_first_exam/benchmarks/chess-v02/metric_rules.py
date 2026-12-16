@@ -1,0 +1,17 @@
+"""Independently verify the frozen native trace and trusted admission timestamps."""
+import json
+import os
+from pathlib import Path
+
+from chess_native_metrics import validate_metrics as validate_standard
+from chess_research_metrics import validate_metrics as validate_research
+from clock import TRACE, verify_admission
+
+
+def validate_metrics(final, instance):
+    rows = [json.loads(row) for row in (Path(os.environ["CHESS_CLOCK_DIR"]) / TRACE).read_bytes().splitlines()]
+    verify_admission(rows, final)
+    if instance["family"] == "standard-start":
+        validate_standard(final, instance)
+    else:
+        validate_research(final, instance)

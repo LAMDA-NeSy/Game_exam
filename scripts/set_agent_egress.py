@@ -85,7 +85,15 @@ def main(argv: list) -> None:
     if not dirs:
         sys.path.insert(0, str(root / "scripts"))
         import task_conventions as tc
-        dirs = tc.iter_tasks(root / "tasks")
+        dirs = tc.iter_tasks()
+    from chess_policy import strict_task, validate_task_network
+    frozen = [d for d in dirs if strict_task(d)]
+    if frozen and mode != "allowlist":
+        sys.exit("strict Chess tasks do not permit agent egress overrides")
+    for d in frozen:
+        validate_task_network(tomllib.loads((d / "task.toml").read_text()))
+        print(f"skip {d.name}: frozen Chess egress")
+    dirs = [d for d in dirs if d not in frozen]
     if mode == "allowlist":                                       # open egress (the author's choice, or a `public` copy) is kept
         for d in [d for d in dirs if network_of(d) == "open"]:
             print(f'skip {d.name}: open egress (network_mode = "public")')

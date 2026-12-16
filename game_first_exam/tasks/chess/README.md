@@ -1,6 +1,10 @@
 # PettingZoo Chess Standard smoke
 
-The `chess` suite freezes one standard-start match. Its current engineering condition uses White as the sole evaluated player and a deterministic Black policy. The provisional policy permits public tools, including chess engines, subject to the task-specific answer restriction. This condition measures a coding agent operating a chess client with those tools. Tool policy, observation profile, budget and match scoring are pending benchmark review.
+The `chess` suite freezes one standard-start match. The 0.1.4 task description builds on 0.1.3 and the task uses the `self-authored-stdlib-offline-v1` policy. White writes and runs its controller during the session. The public inputs are the GameClient and its observations. The controller may use the Python standard library and preinstalled general-purpose tools. Existing chess engines, libraries, opening books, tablebases, external material and reference solutions are prohibited. The deterministic Black policy and native scoring are frozen as in 0.1.2.
+
+The candidate runs Harbor 0.23.0's native Codex with CLI 0.167.1 and the dedicated `codex-deepseek-chess.json` profile. Harbor uses no-network at setup and verification and allows only `api.deepseek.com` during the agent phase. The image-side launcher replaces the pinned Harbor CLI invocation's sandbox bypass with a named network-disabled permission profile, clears environment overrides and checks sandbox enforcement before sending the model key to Codex. The agent's Python GameClient transports its four public operations over a fixed local file bridge to the simulator. Simulator and verifier carry the chess dependencies. The main image carries general-purpose tools and the checksum-pinned Codex runtime.
+
+Run review jobs with the frozen profile and `game_harbor:GameRecords`. It rejects overrides, retains Harbor's native records and excludes Codex results without the launcher readiness artifact from derived scores. The native Docker egress sidecar and the actual Codex tool execution must pass Linux acceptance before the strict model condition is released. Historical 0.1.1 and 0.1.2 runs used the open tool policy. Their offline scores remain historical engineering evidence.
 
 The simulator uses AEC `classic/chess-v6` (PettingZoo 1.27.0), with chess 1.11.2 on Python 3.12. Source hashes and the simulator's Windows x64 and Linux x86-64 dependency locks are kept with the [adapter](../../benchmarks/chess). The engine receives one reset to the standard board. One client decision executes one native call for White and at most one native call for Black. The policy sorts the native legal map by absolute UCI and indexes it with SHA-256 of the frozen opponent seed, history length and UCI history.
 
@@ -10,4 +14,13 @@ A mask-zero ID within the action space ends the episode through the native wrapp
 
 `match_points` is 100 for White checkmate, 50 for a draw and 0 for loss, illegal move or unfinished games. The independent verifier checks the native rewards, flags, action counts and trace digest. It replays UCI moves with the pinned rules library and checks each legal move set, FEN and the resulting termination. It verifies Black's policy against the recorded action map. The trusted simulator supplies the mapping from PettingZoo action IDs to UCI. Each event includes the actor, legal map, ID and UCI, rewards, flags, decision index, ply and FEN transition. Rejected requests are recorded by the shared service. The shared video captures the initial board and one frame after each public decision.
 
-PettingZoo is MIT licensed. The `chess` distribution declares GPL-3.0-or-later and pygame-ce declares LGPL-2.1. Review obligations for dependency and image redistribution, bundled FFmpeg binaries and all upstream chessboard assets before publishing. The task does not bundle an external chess engine.
+## Source and image distribution
+
+The source handoff contains the benchmark integration, pinned recipes and dependency hashes. The [upstream source manifest](../../benchmarks/chess/SOURCE.json), dependency locks in that directory and the Docker recipes identify the installed components.
+
+- PettingZoo is MIT licensed. Its wheel supplies the chessboard and piece images. Verify their upstream attribution and license coverage against the pinned distribution before publishing a container or separately redistributing the assets.
+- The `chess` distribution declares GPL-3.0-or-later. pygame-ce declares LGPL-2.1. Review exact wheel notices, source obligations and the target build before distributing images with those dependencies.
+- The imageio-ffmpeg Python wrapper declares BSD-2-Clause. Inspect the bundled FFmpeg executable independently for the target platform and keep applicable notices, build configuration and corresponding-source information. The wrapper license alone does not establish the executable terms.
+- The Agent recipe pins the Codex runtime and helper payloads separately from the simulation and verifier stack. Review upstream terms and notices for those binaries before distributing a prebuilt Agent image.
+
+The source handoff and the review of runnable images have separate distribution checks. Neither benchmark uses an external chess engine.

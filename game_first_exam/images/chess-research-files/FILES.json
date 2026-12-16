@@ -1,0 +1,12 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:chess-research-files-0.1.0@sha256:5ba1437840edca805065e724935db72441121dec36e2b92b087903bb482d5884",
+  "source": "game_first_exam/benchmarks/chess-research",
+  "files": {
+    "adapter.py": "c9806c4e5522eeaaf074a8bedb2f51074dcc28f893e615cc7a5b5135f98a8c38",
+    "instance_schema.py": "e9fb54178f616992e7ec9120509e51160c3c23610b7216f4fef9ec3c13287506",
+    "metric_rules.py": "7dea8c6ba3c27a5b5466658364041604b7abffc47e0d263e9ed673ce954ef730",
+    "opponent_policy.py": "a9b469840a29da290c528e4b73611c8950ad7f65b14c7deecf2aaaaf931a4167",
+    "repetition_guard.py": "9b7d0aaec61c911ccecfb85a7ca774136deebdc44c7e62fdb18880336969aeff",
+    "search.py": "23083134aa2a43d993b5022fe306b35b762ccc478dc4ca61f017c1628f09483e"
+  }
+}

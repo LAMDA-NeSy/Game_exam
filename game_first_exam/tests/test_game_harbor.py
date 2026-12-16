@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import hashlib
 import io
 import json
 import shutil
@@ -9,6 +10,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,23 +18,57 @@ from unittest.mock import patch
 
 from harbor.cli.main import app as harbor_app
 from harbor.models.job.config import JobConfig
+from harbor.models.task.config import TaskConfig
+from harbor.models.trial.config import AgentConfig, EnvironmentConfig
 from harbor.publisher.packager import Packager
+from harbor.trial.network_policy import resolve_trial_network_plan
 from typer.testing import CliRunner
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from game_harbor import GameRecords
-from game_reports import write_harbor_report
+from chess_policy import FROZEN_TASK, validate_job, validate_task_network
+from game_reports import summarize_trial, write_harbor_report
 from game_runtime import report_code_metadata
 from prepare_games import load_suite, prepare, select_tasks
 import efe
 import run_games
 
 
+def write_chess_evidence(trial, score, outcome, *, exception=None):
+    instance_sha = "a" * 64
+    rewards = {"success": float(outcome == "win"), "primary_score": score,
+               "steps": 4, "return": float(outcome == "win"), "infra_error": 0}
+    trace = b'{"synthetic_fixture": true}\n'
+    native = {"match_points": score, "outcome": outcome, "agent_decisions": 4,
+              "trace_sha256": hashlib.sha256(trace).hexdigest()}
+    final = {
+        "result_valid": True, "instance_sha256": instance_sha, "metrics": native,
+        "reason": "native_terminated", "steps": 4, "return": rewards["return"],
+    }
+    metrics = {**rewards, "result_valid": True, "native_metrics": native, "reason": final["reason"]}
+    result = {
+        "task_name": FROZEN_TASK.name,
+        "exception_info": {"exception_type": exception} if exception else None,
+        "verifier_result": {"rewards": rewards},
+    }
+    for relative, data in {
+        "result.json": result, "artifacts/data/final.json": final,
+        "verifier/reward.json": rewards, "verifier/metrics.json": metrics,
+    }.items():
+        path = trial / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data))
+    (trial / "artifacts/data/chess_plies.jsonl").write_bytes(trace)
+    return {"agent": "nop", "tasks": {FROZEN_TASK.name: {
+        "benchmark": "chess", "instance_sha256": instance_sha,
+    }}}
+
+
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 43)):
+                                (["--all", "--standard", "--list"], 56)):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
@@ -174,6 +210,168 @@ class GameSelection(unittest.TestCase):
         doubled = self.native_config(["-c", profile, "-c", str(ROOT / "configs/harbor/oracle.json")])
         self.assertEqual(len(doubled.agents), 2)
 
+    def test_chess_profiles_reject_resolved_overrides(self):
+        for profile in ("oracle", "nop", "codex-deepseek-chess"):
+            path = ROOT / "configs/harbor" / f"{profile}.json"
+            config = self.native_config(["-c", str(path)])
+            validate_job(config, FROZEN_TASK)
+        for overrides in (
+            ["--allow-agent-host", "example.com"],
+            ["-a", "codex", "-m", "deepseek-flash"],
+            ["--ak", 'config={"web_search":"live"}'],
+        ):
+            with self.subTest(overrides=overrides):
+                changed = self.native_config(["-c", str(path), *overrides])
+                with self.assertRaisesRegex(ValueError, "frozen Harbor profile"):
+                    validate_job(changed, FROZEN_TASK)
+        for change in (
+            lambda job: job.environment.extra_docker_compose.append(Path("override.yaml")),
+            lambda job: job.environment.extra_allowed_hosts.append("example.com"),
+            lambda job: job.agents[0].env.update({"OPENAI_BASE_URL": "https://example.com"}),
+            lambda job: setattr(job.agents[0], "resume_trajectory", True),
+            lambda job: job.extra_instructions.append("override"),
+        ):
+            changed = config.model_copy(deep=True)
+            change(changed)
+            with self.assertRaisesRegex(ValueError, "frozen Harbor profile"):
+                validate_job(changed, FROZEN_TASK)
+
+    def test_chess_research_profiles_and_canonical_digest(self):
+        _, plans = load_suite("chess-research")
+        self.assertEqual(len(plans), 6)
+        def profile(name):
+            return self.native_config(["-c", str(ROOT / "configs/harbor" / f"{name}.json")])
+        nop, strict, oracle = (profile(name) for name in ("nop", "codex-deepseek-chess", "oracle"))
+        for task, _, _ in plans.values():
+            validate_job(nop, task)
+            validate_job(strict, task)
+            with self.assertRaisesRegex(ValueError, "frozen Harbor profile"):
+                validate_job(oracle, task)
+        with tempfile.TemporaryDirectory() as tmp:
+            cloned = Path(tmp) / task.name
+            shutil.copytree(task, cloned)
+            validate_job(nop, cloned)
+            config = cloned / "tests/instance.json"
+            data = json.loads(config.read_text())
+            data["opponent_seed"] += 1
+            config.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "frozen task"):
+                validate_job(nop, cloned)
+
+    def test_research_bridge_fault_requires_committed_step_and_no_recovery(self):
+        from game_reports import research_bridge_failure
+
+        with tempfile.TemporaryDirectory() as tmp:
+            artifacts = Path(tmp)
+            audit = artifacts / "run/chess-private/bridge-submit.jsonl"
+            episode = artifacts / "data/episode.jsonl"
+            audit.parent.mkdir(parents=True)
+            episode.parent.mkdir(parents=True)
+            self.assertEqual(research_bridge_failure(artifacts), "missing_chess_bridge_audit")
+            error = {"request_id": "round1", "expected_step": 0, "action": "21", "event": "transport_error"}
+            audit.write_text(json.dumps(error) + "\n")
+            unrelated = {"event": "step", "request_id": "round1", "step": 1, "action": "22"}
+            episode.write_text(json.dumps(unrelated) + "\n")
+            self.assertIsNone(research_bridge_failure(artifacts))
+            episode.write_text(json.dumps({**unrelated, "action": "21"}) + "\n")
+            self.assertEqual(research_bridge_failure(artifacts), "chess_committed_reply_unavailable")
+            with audit.open("a") as stream:
+                stream.write(json.dumps({**error, "event": "response_available"}) + "\n")
+            self.assertIsNone(research_bridge_failure(artifacts))
+            audit.write_text(json.dumps({**error, "event": "response_available"}) + "\n"
+                             + json.dumps(error) + "\n")
+            self.assertIsNone(research_bridge_failure(artifacts))
+
+    def test_chess_attribution_is_symmetric_and_requires_verifier_rewards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "result.json"
+            for score, outcome in ((0, "loss"), (50, "draw"), (100, "win")):
+                for exception, valid in (("AgentTimeoutError", True), ("AgentInstallError", False)):
+                    with self.subTest(outcome=outcome, exception=exception):
+                        snapshot = write_chess_evidence(root, score, outcome, exception=exception)
+                        self.assertEqual(summarize_trial(path, snapshot)["valid"], valid)
+            path.write_text(json.dumps({
+                "task_name": FROZEN_TASK.name, "exception_info": {"exception_type": "AgentTimeoutError"},
+            }))
+            self.assertFalse(summarize_trial(path, snapshot)["valid"])
+
+    def test_chess_metrics_must_match_the_verifier_numeric_reward(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "result.json"
+            snapshot = write_chess_evidence(root, 50, "draw")
+            self.assertTrue(summarize_trial(path, snapshot)["valid"])
+            for relative, changed in (
+                ("verifier/reward.json", {"primary_score": 100}),
+                ("verifier/metrics.json", {"primary_score": 100}),
+                ("verifier/metrics.json", {"steps": 5}),
+                ("verifier/metrics.json", {"result_valid": False}),
+                ("artifacts/data/final.json", {"instance_sha256": "b" * 64}),
+                ("artifacts/data/final.json", {"steps": 5}),
+            ):
+                with self.subTest(relative=relative, changed=changed):
+                    file = root / relative
+                    original = file.read_text()
+                    file.write_text(json.dumps({**json.loads(original), **changed}))
+                    row = summarize_trial(path, snapshot)
+                    self.assertFalse(row["valid"])
+                    self.assertEqual(row["invalid_reason"], "chess_verifier_evidence_mismatch")
+                    self.assertEqual(row["error_category"], "evidence")
+                    file.write_text(original)
+            for score, outcome in ((25, "draw"), (0, "draw"), (50, "unknown"), (False, "loss")):
+                with self.subTest(score=score, outcome=outcome):
+                    snapshot = write_chess_evidence(root, score, outcome)
+                    self.assertFalse(summarize_trial(path, snapshot)["valid"])
+            snapshot = write_chess_evidence(root, 0, "loss")
+            (root / "verifier/metrics.json").unlink()
+            self.assertFalse(summarize_trial(path, snapshot)["valid"])
+            for missing in (False, True):
+                with self.subTest(missing=missing):
+                    write_chess_evidence(root, 0, "loss")
+                    trace = root / "artifacts/data/chess_plies.jsonl"
+                    if missing:
+                        trace.unlink()
+                    else:
+                        trace.write_bytes(b"different")
+                    self.assertEqual(summarize_trial(path, snapshot)["invalid_reason"],
+                                     "chess_collected_trace_mismatch")
+
+    def test_chess_task_policy_rejects_host_and_step_overrides(self):
+        _, plans = load_suite("chess")
+        _, config, _ = plans[FROZEN_TASK.name]
+        validate_task_network(config)
+        task = TaskConfig.model_validate(config)
+        plan = resolve_trial_network_plan(task, AgentConfig(), EnvironmentConfig(), None,
+                                          verifier_mode=task.verifier.environment_mode)
+        self.assertEqual(plan.agent_phase.network_mode.value, "allowlist")
+        self.assertEqual(list(plan.agent_phase.allowed_hosts), ["api.deepseek.com"])
+        for phase in (plan.agent_env_baseline, plan.verifier_env_baseline, plan.verifier_phase):
+            self.assertEqual(phase.network_mode.value, "no-network")
+        config["agent"]["allowed_hosts"].append("pypi.org")
+        with self.assertRaisesRegex(ValueError, "frozen agent"):
+            validate_task_network(config)
+        config["agent"]["allowed_hosts"].pop()
+        config["steps"] = [{"name": "override", "agent": {"network_mode": "public"}}]
+        with self.assertRaisesRegex(ValueError, "frozen agent"):
+            validate_task_network(config)
+
+    def test_chess_reporting_requires_sandbox_readiness(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            trial = Path(tmp)
+            path = trial / "result.json"
+            path.write_text(json.dumps({"task_name": FROZEN_TASK.name}))
+            snapshot = {"agent": "codex", "tasks": {FROZEN_TASK.name: {
+                "tool_policy": "self-authored-stdlib-offline-v1"}}}
+            with patch("game_reports.classify", return_value=("failure", "unfinished", None)):
+                row = summarize_trial(path, snapshot)
+                self.assertFalse(row["valid"])
+                self.assertEqual(row["error_category"], "infrastructure")
+                marker = trial / "artifacts/run/chess-private/codex-state"
+                marker.parent.mkdir(parents=True)
+                marker.write_text("ready\n")
+                self.assertTrue(summarize_trial(path, snapshot)["valid"])
+
     def test_plain_native_source_is_still_passed_through(self):
         argv = ["-c", "own-job.json", "--print-config"]
         with patch("efe.prepull"), patch("efe.harbor", return_value=0) as launch:
@@ -242,7 +440,9 @@ class HarborIntegration(unittest.TestCase):
         (trial / "result.json").write_text(
             json.dumps(
                 {
-                    "task_name": self.task.name,
+                    "task_name": tomllib.loads((self.task / "task.toml").read_text(encoding="utf-8"))["task"]["name"],
+                    "task_id": {"path": str(self.task)},
+                    "trial_name": trial.name,
                     "verifier_result": {
                         "rewards": {"success": success, "steps": 4, "return": float(success), "infra_error": 0}
                     },
@@ -288,9 +488,35 @@ class HarborIntegration(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "contents differ"):
             write_harbor_report(self.job)
 
+    def test_trial_agent_configuration_and_result_task_must_match_locks(self):
+        trial = self.add_trial()
+        lock_path = trial / "lock.json"
+        changed = {**self.trial_lock, "agent": {**self.trial_lock["agent"], "model_name": "other"}}
+        lock_path.write_text(json.dumps(changed))
+        with self.assertRaisesRegex(ValueError, "trial agent configuration differs"):
+            write_harbor_report(self.job)
+        lock_path.write_text(json.dumps({**self.trial_lock, "agent_timeout_multiplier": 2}))
+        with self.assertRaisesRegex(ValueError, "trial configuration differs"):
+            write_harbor_report(self.job)
+        lock_path.write_text(json.dumps(self.trial_lock))
+        result_path = trial / "result.json"
+        result = json.loads(result_path.read_text())
+        result_path.write_text(json.dumps({**result, "task_name": "other-task"}))
+        with self.assertRaisesRegex(ValueError, "result task differs"):
+            write_harbor_report(self.job)
+        result_path.write_text(json.dumps({**result, "task_id": {"path": "/somewhere/else"}}))
+        with self.assertRaisesRegex(ValueError, "result task differs"):
+            write_harbor_report(self.job)
+        result_path.write_text(json.dumps({**result, "trial_name": "different-trial"}))
+        with self.assertRaisesRegex(ValueError, "trial name differs"):
+            write_harbor_report(self.job)
+
     def test_duplicates_and_changed_report_code_cannot_rewrite_scores(self):
         trial = self.add_trial()
-        shutil.copytree(trial, self.job / "room__second")
+        second = self.job / "room__second"
+        shutil.copytree(trial, second)
+        result = second / "result.json"
+        result.write_text(json.dumps({**json.loads(result.read_text()), "trial_name": second.name}))
         with self.assertRaisesRegex(ValueError, "multiple attempts"):
             write_harbor_report(self.job)
         shutil.rmtree(self.job / "room__second")
@@ -315,6 +541,16 @@ class HarborIntegration(unittest.TestCase):
         saved = json.loads((self.job / "game-provenance.json").read_text())
         self.assertEqual(saved["status"], "report_error")
         self.assertNotIn("harbor_version", saved["runtime"])
+
+    def test_plugin_requires_image_coverage_for_complete_provenance(self):
+        plugin = GameRecords()
+        plugin.job = self.job
+        plugin.path = self.job / "game-provenance.json"
+        plugin.provenance = {}
+        plugin.capture = SimpleNamespace(finish=lambda: {"complete": False})
+        with patch("game_harbor.write_harbor_report", return_value={"complete": True}):
+            asyncio.run(plugin.on_job_end(None))
+        self.assertEqual(json.loads(plugin.path.read_text())["status"], "incomplete")
 
     def test_plugin_rejects_mixed_execution_modes(self):
         alternate = self.config.tasks[0].model_copy(deep=True)

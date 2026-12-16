@@ -41,6 +41,66 @@ class Reports(unittest.TestCase):
         with self.assertRaises(ValueError):
             aggregate([trial('t0', 1), trial('t0', 0)], records)
 
+    def test_chess_diagnostics_preserve_half_points_and_partial_macro_gate(self):
+        outcomes = (
+            ("h1", "H", 100, "win", 20),
+            ("h2", "H", 50, "draw", 10),
+            ("m1", "M", 0, "illegal_action", 1),
+            ("m2", "M", 50, "draw", 5),
+            ("s1", "S", 0, "unfinished", 0),
+            ("s2", "S", 0, "loss", 2),
+        )
+        outcomes = tuple((f"chess-research-{('french' if index % 2 == 0 else 'italian')}-{family.lower()}-standard",
+                          family, points, outcome, plies)
+                         for index, (_, family, points, outcome, plies) in enumerate(outcomes))
+        records = {name: record("chess-research", family, "match_points")
+                   for name, family, *_ in outcomes}
+
+        def score(rows):
+            return aggregate(rows, records)["benchmarks"]["chess-research"]
+
+        rows = [
+            {**trial(name, points, int(outcome == "win")),
+             "native_metrics": {"match_points": points, "outcome": outcome, "agent_legal_plies": plies,
+                                "agent_decisions": plies + int(outcome == "illegal_action")}}
+            for name, _, points, outcome, plies in outcomes
+        ]
+        group = score(rows)
+        self.assertAlmostEqual(group["macro_primary_score"], 200 / 6)
+        self.assertEqual(group["macro_primary_score"], group["mean_primary_score"])
+        diagnostics = group["chess_diagnostics"]
+        self.assertEqual(diagnostics["outcomes"]["draw"], 2)
+        self.assertEqual(diagnostics["outcomes"]["illegal_action"], 1)
+        self.assertEqual(diagnostics["at_least_one_legal_white_ply"], 5)
+        self.assertEqual(diagnostics["at_least_two_legal_white_plies"], 4)
+        self.assertEqual(diagnostics["legal_plies_observed"], 6)
+        malformed = {**rows[0], "native_metrics": {**rows[0]["native_metrics"], "agent_legal_plies": 129}}
+        recovered = score([malformed, *rows[1:]])
+        self.assertEqual(recovered["chess_diagnostics"]["legal_plies_observed"], 5)
+        self.assertEqual(recovered["macro_primary_score"], group["macro_primary_score"])
+        partial = score([*rows[:3], {**rows[3], "valid": False}])
+        self.assertIsNone(partial["macro_primary_score"])
+        self.assertIsNotNone(partial["observed_macro_primary_score"])
+        self.assertEqual((partial["valid"], partial["infra_errors"], partial["missing"]), (3, 1, 2))
+        with self.assertRaisesRegex(ValueError, "multiple attempts"):
+            score([*rows, rows[0]])
+        one = aggregate(rows[:1], {rows[0]["task"]: records[rows[0]["task"]]})["benchmarks"]["chess-research"]
+        self.assertTrue(one["complete"])
+        self.assertFalse(one["full_research_suite_planned"])
+        self.assertFalse(one["full_research_suite_complete"])
+        self.assertTrue(group["full_research_suite_complete"])
+        self.assertFalse(partial["full_research_suite_complete"])
+        self.assertEqual(one["observed_macro_primary_score"], 100)
+        self.assertIsNone(one["macro_primary_score"])
+        self.assertIsNone(partial["macro_primary_score"])
+        self.assertTrue(partial["full_research_suite_planned"])
+        self.assertIsNone(aggregate(
+            [{**rows[0], "valid": False}], {rows[0]["task"]: records[rows[0]["task"]]}
+        )["benchmarks"]["chess-research"]["macro_primary_score"])
+        records[rows[0]["task"]]["metric_spec"]["success_label"] = "different"
+        with self.assertRaisesRegex(ValueError, "incompatible metric definitions"):
+            score(rows)
+
     def test_family_macro_weights_families_not_episode_counts(self):
         records = {'a': record('textworld', 'one', 'score'), 'b': record('textworld', 'one', 'score'),
                    'c': record('textworld', 'two', 'score')}
