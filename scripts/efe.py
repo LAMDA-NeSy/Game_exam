@@ -368,6 +368,14 @@ def run(argv: list[str], app=None) -> int:
         prepull(engine_of(rest))
         output = find_root() / "jobs/prepared" / f"games-{uuid.uuid4().hex}.json"
         cfg = games.prepare(suite, plans, [row for row in selected if row["name"] in pick], output)
+        programs = {plans[name][2].get("program_protocol") for name in pick} - {None}
+        if programs:
+            from driftline_clock import PROGRAM, PLUGIN
+            clocks = {PROGRAM: PLUGIN}
+            for protocol in sorted(programs):
+                plugin = clocks[protocol]
+                if plugin not in rest and f"--plugin={plugin}" not in rest:
+                    rest += ["--plugin", plugin]
         return harbor(["run", "-c", str(cfg), *rest], app)
 
 

@@ -32,13 +32,13 @@ import run_games
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+                                (["--all", "--standard", "--list"], 44)):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
+            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-", "driftline-"))
                                 for name in names))
             launch.assert_not_called()
             pull.assert_not_called()
@@ -173,6 +173,14 @@ class GameSelection(unittest.TestCase):
         self.assertNotIn("web_search", cfg.agents[0].kwargs)
         doubled = self.native_config(["-c", profile, "-c", str(ROOT / "configs/harbor/oracle.json")])
         self.assertEqual(len(doubled.agents), 2)
+
+    def test_program_clock_is_selected_once(self):
+        clock = "driftline_clock:DriftlineClock"
+        for suite, extra, count in [("driftline", [], 1), ("driftline", ["--plugin", clock], 1), ("minihack", [], 0)]:
+            with self.subTest(suite=suite, extra=extra), patch("efe.prepull"), \
+                    patch("prepare_games.prepare", return_value="job.json"), patch("efe.harbor", return_value=0) as launch:
+                self.assertEqual(efe.run(["--game-suite", suite, "--standard", *extra]), 0)
+                self.assertEqual(launch.call_args.args[0].count(clock), count)
 
     def test_plain_native_source_is_still_passed_through(self):
         argv = ["-c", "own-job.json", "--print-config"]
