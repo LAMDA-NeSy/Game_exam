@@ -1,0 +1,17 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:qqspeed-files-1.3.0@sha256:03ac40d394b4e9e893e0d3e05ce920bd7853730cae6a11bc758c33436a1d418f",
+  "source": "game_first_exam/benchmarks/qqspeed",
+  "files": {
+    "adapter.py": "2be962ce592d10694681c8792cab748ce6b896438bcbc2587cd53482820df6cf",
+    "bridge.js": "f1863fbb745f123d2732b4ee4cfa01886a5a21d56bd1d584c7d42fe286c23465",
+    "game_client.py": "efbe0b4dbd4fa9847557815b9d47e26d05ffed29ebbb910ead5d5a40556dfded",
+    "instance_schema.py": "d38468e5cf926d26a29e5ed71dae37c22500ebc4d51796d23fe4f4a44d152e6e",
+    "metric_rules.py": "c21d47367cec869f5e1a110d41a366a714ee19ce0219d27bae8398bf02fe34bc",
+    "player.js": "d12887f9b220166810bec618aa91d478fce8f31fb746438fde1edbd64f1c4e9d",
+    "practice.py": "4bcd673552dcba267280dcb20d72fdf51682b0f52497e53383c9d1afc2252c15",
+    "program.py": "3db422c6c28e2fbc4f1eb9064b3de9e98a7c578aca4eda8a89dbd99c01e815d0",
+    "race.py": "8f5c8fd8f7a9d7cd9c322a95c1b524c863f5706fcb831f1019dacd03feab56e7",
+    "replay.py": "edcba0db2c8f5c0d94d36ec7acbffcac34be36b671713d39c906730849f1f54a",
+    "sandbox.py": "e87e0a68041b00fbfeecf195fc7588f511408f01ebb34bab5d5b8b6fd6f82f12"
+  }
+}

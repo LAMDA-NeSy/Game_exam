@@ -32,13 +32,13 @@ import run_games
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 42)):
+                                (["--all", "--standard", "--list"], 44)):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
             self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-"))
+            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-", "qqspeed-"))
                                 for name in names))
             launch.assert_not_called()
             pull.assert_not_called()
@@ -140,6 +140,21 @@ class GameSelection(unittest.TestCase):
         result = CliRunner().invoke(app, ["run", *argv, "--print-config"])
         self.assertEqual(result.exit_code, 0, result.output)
         return JobConfig.model_validate_json(result.stdout)
+
+    def test_program_clock_is_selected_once_and_only_for_programs(self):
+        clock = "qqspeed_clock:QQSpeedClock"
+        for suite, extra in (("qqspeed", []), ("qqspeed", ["--plugin", clock]), ("minihack", [])):
+            with (
+                self.subTest(suite=suite, extra=extra),
+                patch("efe.prepull"),
+                patch("prepare_games.prepare", return_value="prepared.json"),
+                patch("efe.harbor", return_value=0) as launch,
+            ):
+                self.assertEqual(efe.run(["--game-suite", suite, "--standard",
+                                          "--plugin", "game_harbor:GameRecords", *extra]), 0)
+                args = launch.call_args.args[0]
+                self.assertEqual(args.count(clock), int(suite == "qqspeed"))
+                self.assertEqual(args.count("game_harbor:GameRecords"), 1)
 
     def test_unified_selection_passes_profiles_to_native_harbor(self):
         with tempfile.TemporaryDirectory() as tmp:
