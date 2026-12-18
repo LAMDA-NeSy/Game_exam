@@ -72,6 +72,7 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
 # benchmark's game_first_exam/benchmarks/<folder>/; BENCHMARKS and BENCHMARK_DIRS below are views of this table, and
 # ci_checks/ci_scope.py --check holds its UNITS / FILES_IMAGE to it. A new benchmark adds one row here.
 BENCHMARK_TABLE = [
+    ("driftline-", "Driftline", "driftline"),
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
@@ -206,6 +207,9 @@ assert set(CUTOFF_NOTE) == set(MODE_REGISTRY), "every mode of MODE_REGISTRY need
 # A benchmark whose service counts the limit its own way has a note of its own (PROTOCOL §5).
 CUTOFF_NOTE_OWN = {}   # (benchmark label, mode) -> its note
 CUTOFF_NOTE_TASK = {}
+CUTOFF_NOTE_OWN["Driftline", "standard"] = (
+    "Harbor times development, practice and uploads together. Check remaining_s in spec(). "
+    "The last accepted submission is sealed at agent exit or timeout. The official run follows collection.")
 CUTOFF_NOTE_TASK["crafter-survival-i01-realtime"] = (
     "The wall-clock budget starts with your session and includes startup, planning and tool execution. "
     "At the cutoff the live episode is sealed and graded. The simulator starts advancing only after the first "
