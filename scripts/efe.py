@@ -368,6 +368,12 @@ def run(argv: list[str], app=None) -> int:
         prepull(engine_of(rest))
         output = find_root() / "jobs/prepared" / f"games-{uuid.uuid4().hex}.json"
         cfg = games.prepare(suite, plans, [row for row in selected if row["name"] in pick], output)
+        from game_schemas import load_schema
+        plugins = {getattr(load_schema(plans[name][2]["benchmark"]), "CLOCK_PLUGIN", None)
+                   for name in pick if plans[name][2].get("program_protocol")}
+        for plugin in sorted(plugins - {None}):
+            if plugin not in rest:
+                rest += ["--plugin", plugin]
         return harbor(["run", "-c", str(cfg), *rest], app)
 
 

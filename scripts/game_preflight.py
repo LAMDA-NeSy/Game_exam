@@ -16,7 +16,7 @@ from mode_config import validate_mode
 
 
 def validate_task(row, task_path=None):
-    load_schema(row['benchmark'])
+    schema = load_schema(row['benchmark'])
     task = Path(task_path) if task_path is not None else tc.task_dir(row['name'])
     config = tomllib.loads((task / 'task.toml').read_text())
     instance = json.loads((task / 'tests/instance.json').read_text())
@@ -27,6 +27,13 @@ def validate_task(row, task_path=None):
         raise ValueError(f'{task.name}: suite and instance disagree')
     mode = tc.mode_of(task)
     expected_protocol = {'standard': PROTOCOL, 'realtime': 'game-realtime/1.0', 'privileged': None}[mode]
+    program = getattr(schema, 'PROGRAM', None)
+    if program:
+        if mode != 'standard' or config['agent']['timeout_sec'] != instance['development_s']:
+            raise ValueError('program mode or clock mismatch')
+        if config['agent'].get('network_mode') != 'allowlist':
+            raise ValueError('restricted practice network required')
+        expected_protocol = program
     if config['metadata'].get('protocol') != expected_protocol or config['metadata']['instance_seed'] != instance['seed']:
         raise ValueError(f'{task.name}: task metadata differs from instance')
     positive(config['agent']['timeout_sec'], 'agent timeout')
@@ -72,8 +79,22 @@ def validate_task(row, task_path=None):
             paths['environment/Dockerfile']['/app/realtime_client.py'] = modes_root / 'realtime_client.py'
             paths['environment/sim/Dockerfile']['/srv/realtime_server.py'] = modes_root / 'realtime_server.py'
             paths['environment/sim/Dockerfile']['/srv/mode_config.py'] = modes_root / 'mode_config.py'
+    if program:
+        root = schema_paths()[row['benchmark']].parent
+        paths['environment/Dockerfile']['/app/game_client.py'] = root / 'game_client.py'
+        sim = paths['environment/sim/Dockerfile']
+        for f in ('server', 'recording', 'encoding'):
+            del sim[f'/srv/{f}.py']
+        for f in schema.SIM_FILES:
+            sim['/srv/' + f] = root / f
+        agent_build = (task / 'environment/Dockerfile').read_text()
+        if any(line.strip().upper().startswith(('ADD ', 'COPY ')) and not line.startswith('COPY --from=')
+               for line in agent_build.splitlines()):
+            raise ValueError('unregistered agent build input')
     for file, expected in paths.items():
         copied, errors = files_image.copied_from(task / file)
+        if program and file == 'environment/Dockerfile' and copied != expected:
+            raise ValueError('unexpected program agent bindings')
         if errors or any(copied.get(target) != source for target, source in expected.items()):
             raise ValueError(f'{task.name}: missing/stale public service binding in {file}: {errors}')
     collectors = config['verifier']['collect']
